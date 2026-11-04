@@ -17,12 +17,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,12 +57,17 @@ import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
 import com.jobguardai.jobguardai.viewmodel.JobSeekerViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun EducationDetailsScreen(
     navController: NavController,
     viewModel: JobSeekerViewModel = viewModel()
 ) {
+    val scope = rememberCoroutineScope()
+    val isSaving by viewModel.isSaving.collectAsState()
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(Unit) {
         viewModel.refreshProfile()
     }
@@ -110,21 +118,46 @@ fun EducationDetailsScreen(
 
         // Display existing saved database education if any
         if (savedEducations.isNotEmpty()) {
-            Text(
-                text = "Saved Qualifications (${savedEducations.size})",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = DeepTealPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Saved Qualifications (${savedEducations.size})",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = DeepTealPrimary
+                )
+                if (activeEduId != null) {
+                    OutlinedButton(
+                        onClick = {
+                            activeEduId = null
+                            degree = ""
+                            college = ""
+                            gradYear = ""
+                            grade = ""
+                        },
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(text = "New", fontSize = 12.sp)
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
 
             savedEducations.forEach { edu ->
+                val isSelectedForEdit = (activeEduId == edu.id)
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 10.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isSelectedForEdit) EmeraldSecondary.copy(alpha = 0.08f) else Color.White
+                    ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Row(
@@ -198,6 +231,23 @@ fun EducationDetailsScreen(
             Spacer(modifier = Modifier.height(10.dp))
         }
 
+        if (errorMessage != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
+            ) {
+                Text(
+                    text = errorMessage ?: "",
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+        }
+
         InputField(
             value = degree,
             onValueChange = { degree = it },
@@ -235,21 +285,33 @@ fun EducationDetailsScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         PrimaryButton(
-            text = "Save & Next",
+            text = if (isSaving) "Saving..." else "Save & Next",
+            enabled = !isSaving,
+            isLoading = isSaving,
             onClick = {
-                if (degree.isNotBlank() && college.isNotBlank()) {
-                    val edu = Education(
-                        id = activeEduId,
-                        degree = degree.trim(),
-                        institution = college.trim(),
-                        fieldOfStudy = "Computer Science",
-                        startYear = (gradYear.toIntOrNull()?.let { (it - 4).toString() }) ?: "",
-                        endYear = gradYear.trim(),
-                        grade = grade.trim()
-                    )
-                    viewModel.updateEducation(listOf(edu))
+                scope.launch {
+                    errorMessage = null
+                    if (degree.isNotBlank() && college.isNotBlank()) {
+                        val edu = Education(
+                            id = activeEduId,
+                            degree = degree.trim(),
+                            institution = college.trim(),
+                            fieldOfStudy = "Computer Science",
+                            startYear = (gradYear.toIntOrNull()?.let { (it - 4).toString() }) ?: "",
+                            endYear = gradYear.trim(),
+                            grade = grade.trim()
+                        )
+                        val res = viewModel.updateEducationSync(listOf(edu))
+                        if (res.isSuccess) {
+                            navController.navigate(ScreenRoutes.SkillsPreferences.route)
+                        } else {
+                            errorMessage = res.exceptionOrNull()?.message ?: "Failed to save education qualification."
+                        }
+                    } else {
+                        // Empty fields: navigate to next step
+                        navController.navigate(ScreenRoutes.SkillsPreferences.route)
+                    }
                 }
-                navController.navigate(ScreenRoutes.SkillsPreferences.route)
             }
         )
     }

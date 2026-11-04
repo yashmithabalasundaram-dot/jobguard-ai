@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         WHERE user_id = :id
     ");
     $stmt->execute([':id' => $currentUser['id']]);
-    $raw = $stmt->fetch();
+    $raw = $stmt->fetch(PDO::FETCH_ASSOC);
     $prefs = [
         'preferred_roles' => $raw['preferred_roles'] ?? '',
         'preferred_locations' => $raw['preferred_locations'] ?? '',
@@ -39,12 +39,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $input = getJsonInput();
 
-    $roles        = isset($input['preferred_roles']) ? sanitizeString(is_array($input['preferred_roles']) ? implode(', ', $input['preferred_roles']) : $input['preferred_roles']) : '';
-    $locations    = isset($input['preferred_locations']) ? sanitizeString(is_array($input['preferred_locations']) ? implode(', ', $input['preferred_locations']) : $input['preferred_locations']) : '';
-    $types        = isset($input['preferred_types']) ? sanitizeString($input['preferred_types']) : '';
-    $salary       = isset($input['expected_salary']) ? sanitizeString($input['expected_salary']) : '';
-    $consent      = isset($input['consent_shared_with_companies']) ? ($input['consent_shared_with_companies'] ? 1 : 0) : 1;
-    $notifEnabled = isset($input['notifications_enabled']) ? ($input['notifications_enabled'] ? 1 : 0) : 1;
+    // 1. Fetch existing preferences to prevent wiping out unsupplied fields
+    $pStmt = $db->prepare("SELECT * FROM user_preferences WHERE user_id = :id");
+    $pStmt->execute([':id' => $currentUser['id']]);
+    $existing = $pStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+    // 2. Safely resolve inputs
+    $roles = array_key_exists('preferred_roles', $input) && $input['preferred_roles'] !== null
+        ? sanitizeString(is_array($input['preferred_roles']) ? implode(', ', $input['preferred_roles']) : $input['preferred_roles']) 
+        : ($existing['preferred_roles'] ?? '');
+
+    $locations = array_key_exists('preferred_locations', $input) && $input['preferred_locations'] !== null
+        ? sanitizeString(is_array($input['preferred_locations']) ? implode(', ', $input['preferred_locations']) : $input['preferred_locations']) 
+        : ($existing['preferred_locations'] ?? '');
+
+    $types = array_key_exists('preferred_types', $input) && $input['preferred_types'] !== null
+        ? sanitizeString($input['preferred_types']) 
+        : ($existing['preferred_types'] ?? '');
+
+    $salary = array_key_exists('expected_salary', $input) && $input['expected_salary'] !== null
+        ? sanitizeString($input['expected_salary']) 
+        : ($existing['expected_salary'] ?? '');
+
+    $consent = array_key_exists('consent_shared_with_companies', $input) && $input['consent_shared_with_companies'] !== null
+        ? ($input['consent_shared_with_companies'] ? 1 : 0) 
+        : (isset($existing['consent_shared_with_companies']) ? (int)$existing['consent_shared_with_companies'] : 1);
+
+    $notifEnabled = array_key_exists('notifications_enabled', $input) && $input['notifications_enabled'] !== null
+        ? ($input['notifications_enabled'] ? 1 : 0) 
+        : (isset($existing['notifications_enabled']) ? (int)$existing['notifications_enabled'] : 1);
 
     $stmt = $db->prepare("
         INSERT INTO user_preferences (user_id, preferred_roles, preferred_locations, preferred_types, expected_salary, consent_shared_with_companies, notifications_enabled)
@@ -55,7 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             preferred_types = VALUES(preferred_types),
             expected_salary = VALUES(expected_salary),
             consent_shared_with_companies = VALUES(consent_shared_with_companies),
-            notifications_enabled = VALUES(notifications_enabled)
+            notifications_enabled = VALUES(notifications_enabled),
+            updated_at = NOW()
     ");
     $stmt->execute([
         ':id'        => $currentUser['id'],

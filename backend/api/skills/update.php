@@ -43,7 +43,7 @@ try {
     $savedSkills = [];
     foreach ($skills as $skill) {
         $skillName = sanitizeString($skill);
-        if (!empty($skillName)) {
+        if (!empty($skillName) && !in_array($skillName, $savedSkills)) {
             $insStmt->execute([
                 ':id'    => $currentUser['id'],
                 ':skill' => $skillName
@@ -51,6 +51,30 @@ try {
             $savedSkills[] = $skillName;
         }
     }
+
+    // 3. Recalculate profile completion
+    $completion = 20;
+    $pCheck = $db->prepare("SELECT headline, bio, location FROM user_profiles WHERE user_id = :uid");
+    $pCheck->execute([':uid' => $currentUser['id']]);
+    $prof = $pCheck->fetch(PDO::FETCH_ASSOC) ?: [];
+    if (!empty($prof['headline'])) $completion += 15;
+    if (!empty($prof['location'])) $completion += 15;
+    if (!empty($prof['bio'])) $completion += 10;
+
+    $edCount = $db->prepare("SELECT COUNT(*) FROM education_details WHERE user_id = :uid");
+    $edCount->execute([':uid' => $currentUser['id']]);
+    if ($edCount->fetchColumn() > 0) $completion += 15;
+
+    if (count($savedSkills) > 0) $completion += 15;
+
+    $resCount = $db->prepare("SELECT COUNT(*) FROM resumes WHERE user_id = :uid");
+    $resCount->execute([':uid' => $currentUser['id']]);
+    if ($resCount->fetchColumn() > 0) $completion += 10;
+
+    $completion = min(100, $completion);
+
+    $upComp = $db->prepare("UPDATE user_profiles SET profile_completion_pct = :pct WHERE user_id = :uid");
+    $upComp->execute([':pct' => $completion, ':uid' => $currentUser['id']]);
 
     $db->commit();
 
@@ -66,4 +90,3 @@ try {
     }
     jsonError('Failed to update skills: ' . $e->getMessage(), 500);
 }
-

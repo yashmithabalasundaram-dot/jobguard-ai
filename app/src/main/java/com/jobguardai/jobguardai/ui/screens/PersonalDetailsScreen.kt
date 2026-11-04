@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,18 +52,29 @@ import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
 import com.jobguardai.jobguardai.viewmodel.JobSeekerViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PersonalDetailsScreen(
     navController: NavController,
     viewModel: JobSeekerViewModel = viewModel()
 ) {
+    val scope = rememberCoroutineScope()
+    val isSaving by viewModel.isSaving.collectAsState()
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(Unit) {
         viewModel.refreshProfile()
     }
 
     val userProfile by viewModel.userProfile.collectAsState()
 
+    var fullName by remember(userProfile?.fullName) {
+        mutableStateOf(userProfile?.fullName ?: "")
+    }
+    var phone by remember(userProfile?.phone) {
+        mutableStateOf(userProfile?.phone ?: "")
+    }
     var headline by remember(userProfile?.headline) {
         mutableStateOf(userProfile?.headline ?: "")
     }
@@ -124,7 +136,7 @@ fun PersonalDetailsScreen(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = userProfile?.fullName?.ifBlank { "Registered Member" } ?: "Registered Member",
+                        text = if (fullName.isNotBlank()) fullName else (userProfile?.fullName?.ifBlank { "Registered Member" } ?: "Registered Member"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         color = TextPrimary
@@ -134,9 +146,10 @@ fun PersonalDetailsScreen(
                         fontSize = 13.sp,
                         color = TextSecondary
                     )
-                    if (!userProfile?.phone.isNullOrBlank()) {
+                    val displayPhone = if (phone.isNotBlank()) phone else userProfile?.phone
+                    if (!displayPhone.isNullOrBlank()) {
                         Text(
-                            text = "Phone: ${userProfile?.phone}",
+                            text = "Phone: $displayPhone",
                             fontSize = 12.sp,
                             color = TextSecondary
                         )
@@ -153,7 +166,41 @@ fun PersonalDetailsScreen(
             }
         }
 
+        if (errorMessage != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
+            ) {
+                Text(
+                    text = errorMessage ?: "",
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
+
+        InputField(
+            value = fullName,
+            onValueChange = { fullName = it },
+            label = "Full Name",
+            placeholder = "Enter your full name"
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        InputField(
+            value = phone,
+            onValueChange = { phone = it },
+            label = "Phone Number",
+            placeholder = "+1 (555) 000-0000"
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         InputField(
             value = headline,
@@ -184,18 +231,27 @@ fun PersonalDetailsScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         PrimaryButton(
-            text = "Save & Next",
+            text = if (isSaving) "Saving..." else "Save & Next",
+            enabled = !isSaving,
+            isLoading = isSaving,
             onClick = {
-                val current = userProfile
-                viewModel.updatePersonalDetails(
-                    name = current?.fullName ?: "",
-                    email = current?.email ?: "",
-                    phone = current?.phone ?: "",
-                    bio = bio.trim(),
-                    headline = headline.trim(),
-                    location = location.trim()
-                )
-                navController.navigate(ScreenRoutes.EducationDetails.route)
+                scope.launch {
+                    errorMessage = null
+                    val current = userProfile
+                    val result = viewModel.updatePersonalDetailsSync(
+                        name = fullName.trim().ifBlank { current?.fullName ?: "" },
+                        email = current?.email ?: "",
+                        phone = phone.trim().ifBlank { current?.phone ?: "" },
+                        bio = bio.trim(),
+                        headline = headline.trim(),
+                        location = location.trim()
+                    )
+                    if (result.isSuccess) {
+                        navController.navigate(ScreenRoutes.EducationDetails.route)
+                    } else {
+                        errorMessage = result.exceptionOrNull()?.message ?: "Failed to save profile. Please try again."
+                    }
+                }
             }
         )
     }

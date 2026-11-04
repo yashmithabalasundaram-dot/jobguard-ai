@@ -276,21 +276,26 @@ class AuthRepository(
         }
     }
 
-    suspend fun updateProfile(updatedUser: JobSeeker) {
-        _currentUser.value = updatedUser
-        try {
-            apiService.updateProfile(
-                UpdateProfileRequest(
-                    full_name = updatedUser.fullName,
-                    phone = updatedUser.phone,
-                    headline = updatedUser.headline,
-                    bio = updatedUser.bio,
-                    location = updatedUser.location
-                )
+    suspend fun updateProfile(updatedUser: JobSeeker): Result<Boolean> {
+        return try {
+            val req = UpdateProfileRequest(
+                full_name = updatedUser.fullName.ifBlank { null },
+                phone = updatedUser.phone.ifBlank { null },
+                headline = updatedUser.headline,
+                bio = updatedUser.bio,
+                location = updatedUser.location
             )
-            refreshUserProfile()
+            val res = apiService.updateProfile(req)
+            if (res.isSuccessful && res.body()?.success == true) {
+                _currentUser.value = updatedUser
+                refreshUserProfile()
+                Result.success(true)
+            } else {
+                val err = res.body()?.message ?: "Failed to update profile"
+                Result.failure(Exception(err))
+            }
         } catch (e: Exception) {
-            // Updated in memory
+            Result.failure(Exception(e.message ?: "Failed to update profile"))
         }
     }
 
