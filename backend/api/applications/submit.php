@@ -50,7 +50,7 @@ if ($existingApp) {
 if (empty($resumeId)) {
     $rStmt = $db->prepare("SELECT id FROM resumes WHERE user_id = :uid ORDER BY is_default DESC, created_at DESC LIMIT 1");
     $rStmt->execute([':uid' => $currentUser['id']]);
-    $resumeId = $rStmt->fetchColumn() ?: 'res_default';
+    $resumeId = $rStmt->fetchColumn() ?: null;
 }
 
 $appId = 'app_' . bin2hex(random_bytes(8));

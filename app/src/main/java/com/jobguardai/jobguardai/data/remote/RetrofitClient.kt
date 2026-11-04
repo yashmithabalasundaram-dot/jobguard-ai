@@ -2,12 +2,45 @@ package com.jobguardai.jobguardai.data.remote
 
 import android.content.Context
 import com.google.gson.GsonBuilder
+import com.google.gson.TypeAdapter
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.google.gson.stream.JsonWriter
 import com.jobguardai.jobguardai.data.local.SessionManager
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+
+class BooleanTypeAdapter : TypeAdapter<Boolean>() {
+    override fun write(out: JsonWriter, value: Boolean?) {
+        if (value == null) {
+            out.nullValue()
+        } else {
+            out.value(value)
+        }
+    }
+
+    override fun read(reader: JsonReader): Boolean {
+        return when (reader.peek()) {
+            JsonToken.BOOLEAN -> reader.nextBoolean()
+            JsonToken.NUMBER -> reader.nextInt() != 0
+            JsonToken.STRING -> {
+                val s = reader.nextString()
+                s.equals("true", ignoreCase = true) || s == "1"
+            }
+            JsonToken.NULL -> {
+                reader.nextNull()
+                false
+            }
+            else -> {
+                reader.skipValue()
+                false
+            }
+        }
+    }
+}
 
 object RetrofitClient {
 
@@ -55,7 +88,10 @@ object RetrofitClient {
 
     fun getApiService(): ApiService {
         return apiServiceInstance ?: synchronized(this) {
+            val booleanAdapter = BooleanTypeAdapter()
             val gson = GsonBuilder()
+                .registerTypeAdapter(Boolean::class.java, booleanAdapter)
+                .registerTypeAdapter(Boolean::class.javaObjectType, booleanAdapter)
                 .setLenient()
                 .create()
 
@@ -71,4 +107,3 @@ object RetrofitClient {
         }
     }
 }
-

@@ -30,6 +30,10 @@ class DashboardViewModel(
         loadDashboard()
     }
 
+    fun refreshStats() {
+        loadDashboard()
+    }
+
     fun loadDashboard() {
         viewModelScope.launch {
             _uiState.value = DashboardUiState.Loading
@@ -63,4 +67,3 @@ class DashboardViewModel(
         }
     }
 }
-

@@ -144,7 +144,8 @@ class AuthRepository(
                 )
                 _currentUser.value = user
                 _isLoggedIn.value = true
-                Result.success(user)
+                refreshUserProfile()
+                Result.success(_currentUser.value ?: user)
             } else {
                 val msg = response.body()?.message ?: "Invalid email or password"
                 Result.failure(Exception(msg))
@@ -252,12 +253,14 @@ class AuthRepository(
                     headline = p?.headline ?: _currentUser.value?.headline ?: "",
                     bio = p?.bio ?: _currentUser.value?.bio ?: "",
                     location = p?.location ?: _currentUser.value?.location ?: "",
+                    educationList = data?.education ?: _currentUser.value?.educationList ?: emptyList(),
                     skillsList = data?.skills ?: _currentUser.value?.skillsList ?: emptyList(),
                     preferredRoles = data?.preferences?.preferred_roles?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
                     preferredLocations = data?.preferences?.preferred_locations?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
                     profileCompletionPct = p?.profile_completion_pct ?: 20
                 )
                 _currentUser.value = updated
+                android.util.Log.d("AuthRepo", "refreshUserProfile SUCCESS: ${updated.fullName}, edu: ${updated.educationList.size}, skills: ${updated.skillsList.size}")
                 sessionManager?.saveUser(
                     id = updated.id,
                     name = updated.fullName,
@@ -265,9 +268,11 @@ class AuthRepository(
                     phone = updated.phone,
                     isVerified = updated.isVerified
                 )
+            } else {
+                android.util.Log.e("AuthRepo", "refreshUserProfile FAIL: code=${response.code()} msg=${response.message()}")
             }
         } catch (e: Exception) {
-            // Keep current value if offline
+            android.util.Log.e("AuthRepo", "refreshUserProfile EXCEPTION: ${e.message}", e)
         }
     }
 

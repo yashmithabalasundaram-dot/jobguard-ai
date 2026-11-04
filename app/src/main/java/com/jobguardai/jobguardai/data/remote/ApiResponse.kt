@@ -32,6 +32,7 @@ data class UserProfileData(
     val profile: ProfileDto? = null,
     val skills: List<String> = emptyList(),
     val preferences: PreferencesDto? = null,
+    val education: List<com.jobguardai.jobguardai.data.model.Education> = emptyList(),
     val default_resume: DefaultResumeDto? = null
 )
 

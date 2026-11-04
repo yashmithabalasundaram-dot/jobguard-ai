@@ -39,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -74,6 +75,10 @@ fun HomeDashboardScreen(
     dashboardViewModel: DashboardViewModel = viewModel()
 ) {
     val uiState by dashboardViewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        dashboardViewModel.refreshStats()
+    }
 
     val greeting = when (val state = uiState) {
         is DashboardUiState.Success -> state.stats.greeting

@@ -43,13 +43,25 @@ $prefStmt = $db->prepare("
     WHERE user_id = :id
 ");
 $prefStmt->execute([':id' => $currentUser['id']]);
-$preferences = $prefStmt->fetch() ?: [
-    'preferred_roles' => 'Android Developer',
-    'preferred_locations' => 'Remote',
-    'preferred_types' => 'Full-Time',
-    'consent_shared_with_companies' => 1,
-    'notifications_enabled' => 1
+$rawPref = $prefStmt->fetch();
+$preferences = [
+    'preferred_roles' => $rawPref['preferred_roles'] ?? '',
+    'preferred_locations' => $rawPref['preferred_locations'] ?? '',
+    'preferred_types' => $rawPref['preferred_types'] ?? '',
+    'expected_salary' => $rawPref['expected_salary'] ?? '',
+    'consent_shared_with_companies' => !empty($rawPref) ? (bool)$rawPref['consent_shared_with_companies'] : true,
+    'notifications_enabled' => !empty($rawPref) ? (bool)$rawPref['notifications_enabled'] : true
 ];
+
+// Fetch Education
+$eduStmt = $db->prepare("
+    SELECT id, degree, institution, field_of_study, start_year, end_year, grade 
+    FROM education_details 
+    WHERE user_id = :id 
+    ORDER BY end_year DESC, created_at DESC
+");
+$eduStmt->execute([':id' => $currentUser['id']]);
+$educationList = $eduStmt->fetchAll();
 
 // Fetch Default Resume
 $resStmt = $db->prepare("
@@ -60,7 +72,7 @@ $resStmt = $db->prepare("
     LIMIT 1
 ");
 $resStmt->execute([':id' => $currentUser['id']]);
-$defaultResume = $resStmt->fetch();
+$defaultResume = $resStmt->fetch() ?: null;
 
 jsonSuccess([
     'user' => [
@@ -73,6 +85,6 @@ jsonSuccess([
     'profile'        => $profile,
     'skills'         => array_column($skills, 'skill_name'),
     'preferences'    => $preferences,
+    'education'      => $educationList,
     'default_resume' => $defaultResume
 ], 'Profile retrieved successfully');
-

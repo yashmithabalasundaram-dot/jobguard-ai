@@ -24,13 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         WHERE user_id = :id
     ");
     $stmt->execute([':id' => $currentUser['id']]);
-    $prefs = $stmt->fetch() ?: [
-        'preferred_roles' => 'Android Developer',
-        'preferred_locations' => 'Remote',
-        'preferred_types' => 'Full-Time, Remote',
-        'expected_salary' => '',
-        'consent_shared_with_companies' => 1,
-        'notifications_enabled' => 1
+    $raw = $stmt->fetch();
+    $prefs = [
+        'preferred_roles' => $raw['preferred_roles'] ?? '',
+        'preferred_locations' => $raw['preferred_locations'] ?? '',
+        'preferred_types' => $raw['preferred_types'] ?? '',
+        'expected_salary' => $raw['expected_salary'] ?? '',
+        'consent_shared_with_companies' => !empty($raw) ? (bool)$raw['consent_shared_with_companies'] : true,
+        'notifications_enabled' => !empty($raw) ? (bool)$raw['notifications_enabled'] : true
     ];
     jsonSuccess($prefs, 'Preferences retrieved');
 }
@@ -40,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $roles        = isset($input['preferred_roles']) ? sanitizeString(is_array($input['preferred_roles']) ? implode(', ', $input['preferred_roles']) : $input['preferred_roles']) : '';
     $locations    = isset($input['preferred_locations']) ? sanitizeString(is_array($input['preferred_locations']) ? implode(', ', $input['preferred_locations']) : $input['preferred_locations']) : '';
-    $types        = isset($input['preferred_types']) ? sanitizeString($input['preferred_types']) : 'Full-Time, Remote';
+    $types        = isset($input['preferred_types']) ? sanitizeString($input['preferred_types']) : '';
     $salary       = isset($input['expected_salary']) ? sanitizeString($input['expected_salary']) : '';
     $consent      = isset($input['consent_shared_with_companies']) ? ($input['consent_shared_with_companies'] ? 1 : 0) : 1;
     $notifEnabled = isset($input['notifications_enabled']) ? ($input['notifications_enabled'] ? 1 : 0) : 1;
@@ -77,4 +78,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 jsonError('Method Not Allowed', 405);
-

@@ -19,16 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $currentUser = requireAuth();
 $input = getJsonInput();
 
-$missing = requireFields($input, ['degree', 'institution']);
-if (!empty($missing)) {
-    jsonError('Missing required fields: ' . implode(', ', $missing), 422);
+$degree       = sanitizeString($input['degree'] ?? '');
+$institution  = sanitizeString($input['institution'] ?? $input['college'] ?? '');
+
+if (empty($degree) || empty($institution)) {
+    jsonError('Missing required fields: degree and institution (or college)', 422);
 }
 
-$degree       = sanitizeString($input['degree']);
-$institution  = sanitizeString($input['institution']);
-$fieldOfStudy = sanitizeString($input['field_of_study'] ?? '');
-$startYear    = sanitizeString($input['start_year'] ?? '');
-$endYear      = sanitizeString($input['end_year'] ?? '');
+$fieldOfStudy = sanitizeString($input['field_of_study'] ?? $input['fieldOfStudy'] ?? '');
+$startYear    = sanitizeString($input['start_year'] ?? $input['startYear'] ?? '');
+$endYear      = sanitizeString($input['end_year'] ?? $input['graduation_year'] ?? $input['endYear'] ?? '');
 $grade        = sanitizeString($input['grade'] ?? '');
 $eduId        = !empty($input['id']) ? trim($input['id']) : ('edu_' . bin2hex(random_bytes(8)));
 
@@ -64,5 +64,4 @@ jsonSuccess([
     'start_year'     => $startYear,
     'end_year'       => $endYear,
     'grade'          => $grade
-], 'Education record saved successfully');
-
+], 'Education qualification saved successfully');

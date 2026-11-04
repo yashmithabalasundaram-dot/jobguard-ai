@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,10 @@ fun ApplicationTrackerScreen(
     navController: NavController,
     applicationViewModel: ApplicationViewModel = viewModel()
 ) {
+    LaunchedEffect(Unit) {
+        applicationViewModel.refreshApplications()
+    }
+
     val applications by applicationViewModel.applications.collectAsState()
 
     Column(

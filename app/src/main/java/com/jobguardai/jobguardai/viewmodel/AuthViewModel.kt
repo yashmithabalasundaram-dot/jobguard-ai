@@ -25,6 +25,16 @@ class AuthViewModel(private val repository: AuthRepository = AuthRepository()) :
     val isLoggedIn = repository.isLoggedIn
     val lastGeneratedOtp = repository.lastGeneratedOtp
 
+    init {
+        refreshUserProfile()
+    }
+
+    fun refreshUserProfile() {
+        viewModelScope.launch {
+            repository.refreshUserProfile()
+        }
+    }
+
     fun login(email: String, pass: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading

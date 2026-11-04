@@ -6,19 +6,14 @@ import com.jobguardai.jobguardai.ai.ScamDetectionEngine
 import com.jobguardai.jobguardai.data.model.Job
 import com.jobguardai.jobguardai.data.repository.JobRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class JobViewModel(private val repository: JobRepository = JobRepository()) : ViewModel() {
 
-    val allJobs: StateFlow<List<Job>> = repository.getJobs()
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-    val savedJobs: StateFlow<List<Job>> = repository.getSavedJobs()
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val allJobs: StateFlow<List<Job>> = repository.liveJobs
+    val savedJobs: StateFlow<List<Job>> = repository.savedJobsList
 
     private val _selectedJob = MutableStateFlow<Job?>(null)
     val selectedJob: StateFlow<Job?> = _selectedJob.asStateFlow()
@@ -28,6 +23,23 @@ class JobViewModel(private val repository: JobRepository = JobRepository()) : Vi
 
     private val _filterRole = MutableStateFlow("All")
     val filterRole: StateFlow<String> = _filterRole.asStateFlow()
+
+    init {
+        refreshAllJobs()
+        refreshSavedJobs()
+    }
+
+    fun refreshAllJobs() {
+        viewModelScope.launch {
+            repository.getJobs().collect { }
+        }
+    }
+
+    fun refreshSavedJobs() {
+        viewModelScope.launch {
+            repository.getSavedJobs().collect { }
+        }
+    }
 
     fun selectJob(jobId: String) {
         viewModelScope.launch {
@@ -54,7 +66,10 @@ class JobViewModel(private val repository: JobRepository = JobRepository()) : Vi
 
     fun toggleSave(job: Job) {
         viewModelScope.launch {
+            val newSaved = !job.isSaved
+            _selectedJob.value = _selectedJob.value?.copy(isSaved = newSaved)
             repository.toggleSaveJob(job.id, job.isSaved)
+            refreshSavedJobs()
         }
     }
 

@@ -5,10 +5,10 @@ import com.google.gson.annotations.SerializedName
 data class Education(
     @SerializedName("id") val id: String? = null,
     @SerializedName("degree") val degree: String,
-    @SerializedName("institution") val institution: String,
+    @SerializedName("institution", alternate = ["college"]) val institution: String,
     @SerializedName("field_of_study", alternate = ["fieldOfStudy"]) val fieldOfStudy: String = "",
-    @SerializedName("start_year", alternate = ["startYear"]) val startYear: String = "",
-    @SerializedName("end_year", alternate = ["endYear"]) val endYear: String = "",
+    @SerializedName("start_year", alternate = ["startYear", "start_date"]) val startYear: String = "",
+    @SerializedName("end_year", alternate = ["endYear", "graduation_year", "end_date"]) val endYear: String = "",
     @SerializedName("grade") val grade: String = ""
 )
 
