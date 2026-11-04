@@ -11,6 +11,7 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 class BooleanTypeAdapter : TypeAdapter<Boolean>() {
@@ -45,8 +46,9 @@ class BooleanTypeAdapter : TypeAdapter<Boolean>() {
 object RetrofitClient {
 
     // Default Android Emulator loopback to host PC XAMPP Apache
-    // For physical device testing, change to your PC's local LAN IP (e.g. "http://192.168.1.5/jobguard_ai/backend/api/")
+    // For physical device testing, automatic fallback to host PC LAN IP is included below
     var BASE_URL = "http://10.0.2.2/jobguard_ai/backend/api/"
+    const val LAN_HOST = "172.23.54.137"
 
     private var appContext: Context? = null
     private var apiServiceInstance: ApiService? = null
@@ -70,7 +72,21 @@ object RetrofitClient {
 
             requestBuilder.addHeader("Accept", "application/json")
             val request = requestBuilder.build()
-            chain.proceed(request)
+
+            try {
+                chain.proceed(request)
+            } catch (e: IOException) {
+                // If emulator loopback 10.0.2.2 fails (e.g. running on a physical Android device),
+                // automatically fallback to host PC LAN IP address!
+                val urlStr = request.url().toString()
+                if (urlStr.contains("10.0.2.2")) {
+                    val fallbackUrl = urlStr.replace("10.0.2.2", LAN_HOST)
+                    val fallbackReq = request.newBuilder().url(fallbackUrl).build()
+                    chain.proceed(fallbackReq)
+                } else {
+                    throw e
+                }
+            }
         }
 
         return OkHttpClient.Builder()
