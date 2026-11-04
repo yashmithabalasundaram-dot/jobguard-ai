@@ -1,7 +1,11 @@
 package com.jobguardai.jobguardai.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,13 +17,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,8 +39,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,51 +55,119 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.jobguardai.jobguardai.ui.components.InputField
+import com.jobguardai.jobguardai.ui.components.PasswordInputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
 import com.jobguardai.jobguardai.ui.theme.BackgroundLight
 import com.jobguardai.jobguardai.ui.theme.DeepTealPrimary
 import com.jobguardai.jobguardai.ui.theme.EmeraldSecondary
-import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
+import com.jobguardai.jobguardai.ui.theme.MutedGreyGreenText
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
 import com.jobguardai.jobguardai.ui.theme.WarningRed
 import com.jobguardai.jobguardai.viewmodel.AuthViewModel
+import com.jobguardai.jobguardai.viewmodel.NotificationsViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsPrivacyScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel = viewModel(),
+    notificationsViewModel: NotificationsViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
+    // Preferences & Settings State
+    val notifPrefs by notificationsViewModel.preferences.collectAsState()
+    val activityHistory by notificationsViewModel.activityHistory.collectAsState()
+    val isSavingPrefs by notificationsViewModel.isSaving.collectAsState()
+
     var scamAlerts by remember { mutableStateOf(true) }
     var resumeConsent by remember { mutableStateOf(true) }
 
+    var emailAlerts by remember { mutableStateOf(true) }
+    var whatsappAlerts by remember { mutableStateOf(false) }
+    var inAppAlerts by remember { mutableStateOf(true) }
+    var preferredRoles by remember { mutableStateOf("") }
+    var whatsappNumber by remember { mutableStateOf("") }
+
+    // Sync from server preferences once loaded
+    LaunchedEffect(notifPrefs) {
+        notifPrefs?.let {
+            emailAlerts = it.email_alerts_enabled
+            whatsappAlerts = it.whatsapp_alerts_enabled
+            inAppAlerts = it.in_app_alerts_enabled
+            preferredRoles = it.preferred_roles ?: ""
+            whatsappNumber = it.whatsapp_number ?: ""
+        }
+    }
+
+    // Password Form State
     var showPasswordForm by remember { mutableStateOf(false) }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
+    var confirmNewPassword by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var isChangingPassword by remember { mutableStateOf(false) }
+
+    // Logout Confirmation Dialog State
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    // FAQs Expansion State
+    var expandedFaqIndex by remember { mutableStateOf<Int?>(null) }
+
+    // Logout Dialog
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = {
+                Text(text = "Are you sure?", fontWeight = FontWeight.Bold, color = TextPrimary)
+            },
+            text = {
+                Text(
+                    text = "Do you really want to log out of your JobGuard AI account?",
+                    color = TextSecondary,
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        authViewModel.logout()
+                        Toast.makeText(context, "Signed out successfully", Toast.LENGTH_SHORT).show()
+                        navController.navigate(ScreenRoutes.Login.route) {
+                            popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = true }
+                        }
+                    }
+                ) {
+                    Text(text = "Log Out", color = WarningRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(text = "Cancel", color = TextSecondary)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundLight)
-            .padding(20.dp)
+            .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
+        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -94,7 +177,7 @@ fun SettingsPrivacyScreen(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Settings & Privacy",
+                text = "Settings & History",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -103,7 +186,117 @@ fun SettingsPrivacyScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Privacy and Preferences Card
+        // 1. NOTIFICATION PREFERENCES (Email, WhatsApp, In-App)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Notifications,
+                        contentDescription = null,
+                        tint = DeepTealPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Notification & Alert Channels", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "Email Alerts", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text(text = "Receive application status updates & job matches via email", fontSize = 12.sp, color = TextSecondary)
+                    }
+                    Switch(
+                        checked = emailAlerts,
+                        onCheckedChange = { emailAlerts = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = EmeraldSecondary)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "WhatsApp Alerts", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text(text = "Instant interview shortlists & urgent alerts via WhatsApp", fontSize = 12.sp, color = TextSecondary)
+                    }
+                    Switch(
+                        checked = whatsappAlerts,
+                        onCheckedChange = { whatsappAlerts = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = EmeraldSecondary)
+                    )
+                }
+
+                if (whatsappAlerts) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    InputField(
+                        value = whatsappNumber,
+                        onValueChange = { whatsappNumber = it },
+                        label = "WhatsApp Number",
+                        placeholder = "+1 (555) 000-0000"
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "By enabling, you consent to receive JobGuard AI notifications via WhatsApp.",
+                        fontSize = 11.sp,
+                        color = MutedGreyGreenText
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "In-App Push Alerts", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text(text = "Badges and notifications within the JobGuard AI app", fontSize = 12.sp, color = TextSecondary)
+                    }
+                    Switch(
+                        checked = inAppAlerts,
+                        onCheckedChange = { inAppAlerts = it },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = EmeraldSecondary)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                InputField(
+                    value = preferredRoles,
+                    onValueChange = { preferredRoles = it },
+                    label = "Preferred Alert Roles / Keywords",
+                    placeholder = "e.g. Android Developer, Kotlin, Cloud"
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                PrimaryButton(
+                    text = if (isSavingPrefs) "Saving Preferences..." else "Save Notification Settings",
+                    onClick = {
+                        notificationsViewModel.updatePreferences(
+                            emailAlerts = emailAlerts,
+                            whatsappAlerts = whatsappAlerts,
+                            inAppAlerts = inAppAlerts,
+                            preferredRoles = preferredRoles,
+                            whatsappNumber = whatsappNumber
+                        ) { success ->
+                            if (success) {
+                                Toast.makeText(context, "Notification preferences updated!", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, "Failed to save preferences", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 2. PRIVACY & SECURITY
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -118,15 +311,15 @@ fun SettingsPrivacyScreen(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Security & Privacy Preferences", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                    Text(text = "Privacy & Safety", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "AI Scam Alerts", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text(text = "Warn about suspicious jobs & unverified recruiters", fontSize = 12.sp, color = TextSecondary)
+                        Text(text = "AI Scam Shield", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text(text = "Actively detect fraudulent recruiters and suspicious postings", fontSize = 12.sp, color = TextSecondary)
                     }
                     Switch(
                         checked = scamAlerts,
@@ -135,12 +328,12 @@ fun SettingsPrivacyScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = "Verified Employer Visibility", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text(text = "Allow verified recruiters to view your profile and resume", fontSize = 12.sp, color = TextSecondary)
+                        Text(text = "Permit verified employers to browse your resume summary", fontSize = 12.sp, color = TextSecondary)
                     }
                     Switch(
                         checked = resumeConsent,
@@ -153,7 +346,7 @@ fun SettingsPrivacyScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Password & Authentication Card
+        // 3. ACCOUNT SECURITY (Password Change with Eye Toggle)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -179,33 +372,41 @@ fun SettingsPrivacyScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(text = "Change Password", color = DeepTealPrimary)
+                        Text(text = "Change Password", color = DeepTealPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 } else {
-                    InputField(
+                    PasswordInputField(
                         value = currentPassword,
                         onValueChange = {
                             currentPassword = it
                             passwordError = null
                         },
                         label = "Current Password",
-                        placeholder = "••••••••",
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                        placeholder = "••••••••"
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                    InputField(
+                    PasswordInputField(
                         value = newPassword,
                         onValueChange = {
                             newPassword = it
                             passwordError = null
                         },
                         label = "New Password",
-                        placeholder = "Minimum 8 characters",
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                        placeholder = "Minimum 8 characters"
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    PasswordInputField(
+                        value = confirmNewPassword,
+                        onValueChange = {
+                            confirmNewPassword = it
+                            passwordError = null
+                        },
+                        label = "Confirm New Password",
+                        placeholder = "Re-enter new password"
                     )
 
                     if (passwordError != null) {
@@ -215,49 +416,258 @@ fun SettingsPrivacyScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    PrimaryButton(
-                        text = if (isChangingPassword) "Saving..." else "Save New Password",
-                        onClick = {
-                            if (currentPassword.isBlank() || newPassword.isBlank()) {
-                                passwordError = "All fields are required"
-                                return@PrimaryButton
-                            }
-                            if (newPassword.length < 8) {
-                                passwordError = "New password must be at least 8 characters"
-                                return@PrimaryButton
-                            }
-                            isChangingPassword = true
-                            passwordError = null
-                            coroutineScope.launch {
-                                val res = authViewModel.changePassword(currentPassword, newPassword)
-                                isChangingPassword = false
-                                res.onSuccess {
-                                    Toast.makeText(context, "Password changed successfully!", Toast.LENGTH_SHORT).show()
-                                    showPasswordForm = false
-                                    currentPassword = ""
-                                    newPassword = ""
-                                }.onFailure { e ->
-                                    passwordError = e.message ?: "Failed to change password"
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                showPasswordForm = false
+                                currentPassword = ""
+                                newPassword = ""
+                                confirmNewPassword = ""
+                                passwordError = null
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(text = "Cancel", color = TextSecondary)
+                        }
+
+                        PrimaryButton(
+                            text = if (isChangingPassword) "Updating..." else "Save Password",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                if (currentPassword.isBlank() || newPassword.isBlank()) {
+                                    passwordError = "All fields are required"
+                                    return@PrimaryButton
+                                }
+                                if (newPassword.length < 8) {
+                                    passwordError = "New password must be at least 8 characters"
+                                    return@PrimaryButton
+                                }
+                                if (confirmNewPassword.isNotBlank() && newPassword != confirmNewPassword) {
+                                    passwordError = "New passwords do not match"
+                                    return@PrimaryButton
+                                }
+                                isChangingPassword = true
+                                passwordError = null
+                                coroutineScope.launch {
+                                    val res = authViewModel.changePassword(currentPassword, newPassword)
+                                    isChangingPassword = false
+                                    res.onSuccess {
+                                        Toast.makeText(context, "Password changed successfully!", Toast.LENGTH_SHORT).show()
+                                        showPasswordForm = false
+                                        currentPassword = ""
+                                        newPassword = ""
+                                        confirmNewPassword = ""
+                                    }.onFailure { e ->
+                                        passwordError = e.message ?: "Failed to change password"
+                                    }
                                 }
                             }
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 4. USER HISTORY & RECENT ACTIVITY
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.History,
+                            contentDescription = null,
+                            tint = DeepTealPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = "Search & Job History", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                    }
+
+                    val searches = activityHistory?.searches ?: emptyList()
+                    if (searches.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                notificationsViewModel.clearSearchHistory {
+                                    Toast.makeText(context, "Search history cleared", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        ) {
+                            Icon(imageVector = Icons.Default.DeleteSweep, contentDescription = null, tint = WarningRed, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = "Clear", color = WarningRed, fontSize = 12.sp)
                         }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                val searches = activityHistory?.searches ?: emptyList()
+                if (searches.isEmpty()) {
+                    Text(
+                        text = "No recent searches recorded yet.",
+                        fontSize = 13.sp,
+                        color = TextSecondary
                     )
+                } else {
+                    Text(text = "Recent Searches:", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    searches.take(5).forEach { s ->
+                        Text(
+                            text = "• ${s.query} (${s.last_searched_at.take(10)})",
+                            fontSize = 12.sp,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                val viewedJobs = activityHistory?.recently_viewed_jobs ?: emptyList()
+                if (viewedJobs.isNotEmpty()) {
+                    Text(text = "Recently Viewed Jobs:", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    viewedJobs.take(3).forEach { vj ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    navController.navigate(ScreenRoutes.JobDetails.createRoute(vj.job_id))
+                                },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = vj.title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextPrimary)
+                                Text(text = "${vj.company_name} • ${vj.location}", fontSize = 11.sp, color = TextSecondary)
+                            }
+                            Text(text = vj.job_type, fontSize = 11.sp, color = DeepTealPrimary)
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 5. HELP, FAQS & AI ASSISTANT
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.HelpOutline,
+                        contentDescription = null,
+                        tint = DeepTealPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Help & Support", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // AI Assistant Link Banner
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = EmeraldSecondary.copy(alpha = 0.12f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            navController.navigate(ScreenRoutes.AIHelpAssistant.route)
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(DeepTealPrimary, RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "Chat with AI Career Coach", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepTealPrimary)
+                            Text(text = "Get real-time resume tips & interview prep", fontSize = 12.sp, color = TextSecondary)
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(text = "Frequently Asked Questions:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val faqs = listOf(
+                    "How does JobGuard AI detect scam jobs?" to "We cross-reference verified employer domains, evaluate salary anomalies, and run AI heuristics against known recruitment scam patterns.",
+                    "How is my resume ATS score calculated?" to "The score evaluates keyword matches with target job vacancies, structured headings, parsing clarity, and quantifiable metric impact.",
+                    "Is my phone number shared with third parties?" to "No. Your contact number is only used for verified job alerts you explicitly opt into (SMS/WhatsApp)."
+                )
+
+                faqs.forEachIndexed { index, (q, a) ->
+                    val isExpanded = expandedFaqIndex == index
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clickable {
+                                expandedFaqIndex = if (isExpanded) null else index
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(text = q, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextPrimary, modifier = Modifier.weight(1f))
+                            Icon(
+                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = null,
+                                tint = TextSecondary
+                            )
+                        }
+                        AnimatedVisibility(visible = isExpanded) {
+                            Text(
+                                text = a,
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Sign Out Button
+        // 6. LOGOUT BUTTON (Triggers confirmation dialog)
         OutlinedButton(
             onClick = {
-                authViewModel.logout()
-                Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show()
-                navController.navigate(ScreenRoutes.Login.route) {
-                    popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = true }
-                }
+                showLogoutDialog = true
             },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = WarningRed)
         ) {
@@ -265,13 +675,7 @@ fun SettingsPrivacyScreen(
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = "Sign Out of JobGuard AI", fontWeight = FontWeight.Bold)
         }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun SettingsPrivacyScreenPreview() {
-    JobguardAiTheme {
-        SettingsPrivacyScreen(rememberNavController())
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }

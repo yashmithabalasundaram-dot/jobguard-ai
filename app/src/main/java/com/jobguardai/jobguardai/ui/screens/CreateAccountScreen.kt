@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.jobguardai.jobguardai.ui.components.InputField
+import com.jobguardai.jobguardai.ui.components.PasswordInputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
 import com.jobguardai.jobguardai.ui.theme.BackgroundLight
@@ -52,6 +53,7 @@ fun CreateAccountScreen(
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
 
     val uiState by authViewModel.uiState.collectAsState()
@@ -98,7 +100,7 @@ fun CreateAccountScreen(
             value = email,
             onValueChange = { email = it },
             label = "Email Address",
-            placeholder = "alex@example.com",
+            placeholder = "name@example.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
@@ -114,13 +116,20 @@ fun CreateAccountScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        InputField(
+        PasswordInputField(
             value = password,
             onValueChange = { password = it },
             label = "Password",
-            placeholder = "••••••••",
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            placeholder = "••••••••"
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        PasswordInputField(
+            value = confirmPassword,
+            onValueChange = { confirmPassword = it },
+            label = "Confirm Password",
+            placeholder = "••••••••"
         )
 
         val errorMessage = localError ?: (uiState as? AuthUiState.Error)?.message
@@ -144,6 +153,10 @@ fun CreateAccountScreen(
             onClick = {
                 if (fullName.isBlank() || email.isBlank() || password.isBlank()) {
                     localError = "Please fill in all required fields."
+                } else if (password.length < 6) {
+                    localError = "Password must be at least 6 characters long."
+                } else if (confirmPassword.isNotBlank() && password != confirmPassword) {
+                    localError = "Passwords do not match."
                 } else {
                     localError = null
                     authViewModel.register(fullName.trim(), email.trim(), phone.trim(), password)

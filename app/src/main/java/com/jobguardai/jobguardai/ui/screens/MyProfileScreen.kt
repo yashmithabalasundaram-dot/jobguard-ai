@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +47,35 @@ fun MyProfileScreen(
     authViewModel: AuthViewModel = viewModel()
 ) {
     val user by authViewModel.currentUser.collectAsState()
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text(text = "Are you sure?", fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = { Text(text = "Do you really want to log out of your JobGuard AI account?", color = TextSecondary) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        authViewModel.logout()
+                        navController.navigate(ScreenRoutes.Login.route) {
+                            popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = true }
+                        }
+                    }
+                ) {
+                    Text(text = "Log Out", color = Color.Red, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(text = "Cancel", color = TextSecondary)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
 
     val name = user?.fullName?.ifBlank { "JobGuard Member" } ?: "JobGuard Member"
     val headline = user?.headline?.ifBlank { "Add your professional headline" } ?: "Add your professional headline"
@@ -88,10 +122,7 @@ fun MyProfileScreen(
         PrimaryButton(
             text = "Log Out",
             onClick = {
-                authViewModel.logout()
-                navController.navigate(ScreenRoutes.Login.route) {
-                    popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = true }
-                }
+                showLogoutDialog = true
             },
             containerColor = Color.Red.copy(alpha = 0.85f)
         )

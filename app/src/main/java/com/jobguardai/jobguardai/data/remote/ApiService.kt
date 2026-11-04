@@ -151,4 +151,30 @@ interface ApiService {
 
     @POST("notifications/mark_read.php")
     suspend fun markNotificationRead(@Body request: IdRequest? = null): Response<ApiResponse<Any>>
+
+    @GET("notifications/preferences.php")
+    suspend fun getNotificationPreferences(): Response<ApiResponse<NotificationPreferencesDto>>
+
+    @POST("notifications/preferences.php")
+    suspend fun updateNotificationPreferences(@Body request: NotificationPreferencesDto): Response<ApiResponse<NotificationPreferencesDto>>
+
+    // --- User Activity & History ---
+    @GET("history/activity.php")
+    suspend fun getUserActivity(@Query("section") section: String = "all"): Response<ApiResponse<ActivityHistoryData>>
+
+    @POST("history/activity.php?action=record_view")
+    suspend fun recordJobView(@Body body: Map<String, String>): Response<ApiResponse<Any>>
+
+    @POST("history/activity.php?action=clear_search_history")
+    suspend fun clearSearchHistory(): Response<ApiResponse<Any>>
+
+    // --- AI Career Help Assistant Chat ---
+    @GET("ai/chat.php")
+    suspend fun getChatMessages(): Response<ApiResponse<AIChatData>>
+
+    @POST("ai/chat.php")
+    suspend fun sendChatMessage(@Body request: Map<String, String>): Response<ApiResponse<AIChatData>>
+
+    @POST("ai/chat.php?action=clear")
+    suspend fun clearChatMessages(): Response<ApiResponse<AIChatData>>
 }

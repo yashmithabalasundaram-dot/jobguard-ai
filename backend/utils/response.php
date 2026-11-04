@@ -30,6 +30,21 @@ function jsonError($message = 'An error occurred', $code = 400, $errors = null) 
     exit;
 }
 
+function sendJsonResponse($code, $success, $message, $data = null) {
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    $payload = [
+        'success' => (bool)$success,
+        'status'  => $code,
+        'message' => $message
+    ];
+    if ($data !== null) {
+        $payload['data'] = $data;
+    }
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 function getJsonInput() {
     $raw = file_get_contents('php://input');
     if (empty($raw)) {

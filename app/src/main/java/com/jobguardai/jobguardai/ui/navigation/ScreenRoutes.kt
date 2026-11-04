@@ -41,4 +41,5 @@ sealed class ScreenRoutes(val route: String) {
     object Notifications : ScreenRoutes("notifications")
     object MyProfile : ScreenRoutes("my_profile")
     object SettingsPrivacy : ScreenRoutes("settings_privacy")
+    object AIHelpAssistant : ScreenRoutes("ai_help_assistant")
 }

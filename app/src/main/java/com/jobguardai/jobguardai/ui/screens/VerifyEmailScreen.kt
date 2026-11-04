@@ -61,7 +61,7 @@ fun VerifyEmailScreen(
     authViewModel: AuthViewModel = viewModel()
 ) {
     val lastOtp by authViewModel.lastGeneratedOtp.collectAsState()
-    var otpCode by remember { mutableStateOf(lastOtp ?: "9701") }
+    var otpCode by remember { mutableStateOf(lastOtp ?: "") }
     var isVerifying by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()

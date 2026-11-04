@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.jobguardai.jobguardai.ui.components.InputField
+import com.jobguardai.jobguardai.ui.components.PasswordInputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
 import com.jobguardai.jobguardai.ui.theme.BackgroundLight
@@ -61,6 +62,7 @@ fun ResetPasswordScreen(
     var email by remember { mutableStateOf("") }
     var resetToken by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     var isTokenSent by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -116,7 +118,7 @@ fun ResetPasswordScreen(
                     errorMessage = null
                 },
                 label = "Registered Email",
-                placeholder = "alex@example.com",
+                placeholder = "name@example.com",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
 
@@ -162,16 +164,26 @@ fun ResetPasswordScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            InputField(
+            PasswordInputField(
                 value = newPassword,
                 onValueChange = {
                     newPassword = it
                     errorMessage = null
                 },
                 label = "New Password",
-                placeholder = "Minimum 8 characters",
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                placeholder = "Minimum 8 characters"
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            PasswordInputField(
+                value = confirmPassword,
+                onValueChange = {
+                    confirmPassword = it
+                    errorMessage = null
+                },
+                label = "Confirm New Password",
+                placeholder = "Re-enter new password"
             )
 
             if (errorMessage != null) {
@@ -190,6 +202,10 @@ fun ResetPasswordScreen(
                     }
                     if (newPassword.length < 8) {
                         errorMessage = "Password must be at least 8 characters"
+                        return@PrimaryButton
+                    }
+                    if (confirmPassword.isNotBlank() && newPassword != confirmPassword) {
+                        errorMessage = "Passwords do not match"
                         return@PrimaryButton
                     }
                     isLoading = true

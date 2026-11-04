@@ -93,6 +93,20 @@ try {
 
     $db->commit();
 
+    // Trigger multi-channel alerts (Email & WhatsApp per user preferences)
+    require_once dirname(__DIR__, 2) . '/services/NotificationService.php';
+    try {
+        NotificationService::dispatch(
+            $currentUser['id'],
+            "Application Confirmed: {$job['title']}",
+            "Your application for {$job['title']} at {$job['company_name']} has been successfully delivered and is under review.",
+            'ApplicationStatus',
+            ['email', 'whatsapp']
+        );
+    } catch (Exception $notifErr) {
+        error_log("Failed to dispatch external notifications: " . $notifErr->getMessage());
+    }
+
     jsonSuccess([
         'id'          => $appId,
         'jobId'       => $jobId,

@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.jobguardai.jobguardai.ui.components.InputField
+import com.jobguardai.jobguardai.ui.components.PasswordInputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
 import com.jobguardai.jobguardai.ui.theme.BackgroundLight
@@ -95,13 +96,11 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        InputField(
+        PasswordInputField(
             value = password,
             onValueChange = { password = it },
             label = "Password",
-            placeholder = "••••••••",
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            placeholder = "••••••••"
         )
 
         Spacer(modifier = Modifier.height(8.dp))

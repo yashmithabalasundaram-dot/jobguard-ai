@@ -36,6 +36,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -274,6 +275,38 @@ fun HomeDashboardScreen(
                     QuickNavChip("Upload Resume", Icons.Default.UploadFile) { navController.navigate(ScreenRoutes.UploadResume.route) }
                     QuickNavChip("Placements", Icons.Default.School) { navController.navigate(ScreenRoutes.PlacementOpportunities.route) }
                     QuickNavChip("Skill Gaps", Icons.Default.AutoAwesome) { navController.navigate(ScreenRoutes.SkillGapAnalysis.route) }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // AI Assistant Quick Bar
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
+                    border = BorderStroke(1.dp, SubtleGreyGreenBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { navController.navigate(ScreenRoutes.AIHelpAssistant.route) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(DeepTealPrimary, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("AI Career Coach Available", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DarkCharcoalText)
+                            Text("Ask interview questions, ATS tips, or salary advice", fontSize = 11.sp, color = MutedGreyGreenText)
+                        }
+                        Text("Chat ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldSecondary)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))

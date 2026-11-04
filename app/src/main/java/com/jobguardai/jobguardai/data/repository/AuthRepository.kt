@@ -24,26 +24,33 @@ class AuthRepository(
     private val apiService: ApiService = RetrofitClient.getApiService(),
     private val sessionManager: SessionManager? = RetrofitClient.getSessionManager()
 ) {
-    private val _currentUser = MutableStateFlow<JobSeeker?>(
-        if (sessionManager?.isLoggedIn() == true && !sessionManager.getUserId().isNullOrBlank()) {
-            JobSeeker(
+    companion object {
+        private val _currentUser = MutableStateFlow<JobSeeker?>(null)
+        val sharedCurrentUser: StateFlow<JobSeeker?> = _currentUser.asStateFlow()
+
+        private val _isLoggedIn = MutableStateFlow(false)
+        val sharedIsLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
+
+        private val _lastGeneratedOtp = MutableStateFlow<String?>(null)
+        val sharedLastGeneratedOtp: StateFlow<String?> = _lastGeneratedOtp.asStateFlow()
+    }
+
+    init {
+        if (_currentUser.value == null && sessionManager?.isLoggedIn() == true && !sessionManager.getUserId().isNullOrBlank()) {
+            _currentUser.value = JobSeeker(
                 id = sessionManager.getUserId() ?: "",
                 fullName = sessionManager.getUserName(),
                 email = sessionManager.getUserEmail(),
                 phone = sessionManager.getUserPhone(),
                 isVerified = sessionManager.isUserVerified()
             )
-        } else {
-            null
+            _isLoggedIn.value = true
         }
-    )
-    val currentUser: StateFlow<JobSeeker?> = _currentUser.asStateFlow()
+    }
 
-    private val _isLoggedIn = MutableStateFlow(sessionManager?.isLoggedIn() ?: false)
-    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
-
-    private val _lastGeneratedOtp = MutableStateFlow<String?>(null)
-    val lastGeneratedOtp: StateFlow<String?> = _lastGeneratedOtp.asStateFlow()
+    val currentUser: StateFlow<JobSeeker?> = sharedCurrentUser
+    val isLoggedIn: StateFlow<Boolean> = sharedIsLoggedIn
+    val lastGeneratedOtp: StateFlow<String?> = sharedLastGeneratedOtp
 
     suspend fun register(name: String, email: String, phone: String, pass: String): Result<JobSeeker> {
         if (name.isBlank() || email.isBlank() || pass.isBlank()) {

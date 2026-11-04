@@ -219,6 +219,24 @@ fun UploadResumeScreen(
                     navController.navigate(ScreenRoutes.AIAnalysisProgress.route)
                 }
             )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    navController.navigate(ScreenRoutes.HomeDashboard.route) {
+                        popUpTo(ScreenRoutes.CreateAccount.route) { inclusive = true }
+                    }
+                },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(
+                    text = "Skip for now & go to Dashboard ›",
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
     }
 }

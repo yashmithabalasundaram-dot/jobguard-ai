@@ -129,3 +129,84 @@ data class SavedToggleData(
     val is_saved: Boolean
 )
 
+
+
+// --- Notification Preferences & Advanced Feature DTOs ---
+
+data class NotificationPreferencesDto(
+    val user_id: String? = null,
+    val email_alerts_enabled: Boolean = true,
+    val whatsapp_alerts_enabled: Boolean = false,
+    val in_app_alerts_enabled: Boolean = true,
+    val preferred_roles: String? = "",
+    val preferred_locations: String? = "",
+    val min_salary: String? = "",
+    val whatsapp_number: String? = "",
+    val whatsapp_verified: Boolean = false,
+    val consent_given_at: String? = null
+)
+
+data class ActivityHistoryData(
+    val searches: List<SearchHistoryDto> = emptyList(),
+    val recently_viewed_jobs: List<ViewedJobDto> = emptyList(),
+    val applications: List<ApplicationWithHistoryDto> = emptyList(),
+    val resumes: List<ResumeHistoryDto> = emptyList()
+)
+
+data class SearchHistoryDto(
+    val query: String,
+    val last_searched_at: String,
+    val search_count: Int = 1
+)
+
+data class ViewedJobDto(
+    val job_id: String,
+    val viewed_at: String,
+    val title: String,
+    val company_name: String,
+    val location: String,
+    val job_type: String,
+    val salary_range: String,
+    val company_logo: String = ""
+)
+
+data class ApplicationWithHistoryDto(
+    val id: String,
+    val job_id: String,
+    val status: String,
+    val applied_date: String,
+    val title: String,
+    val company_name: String,
+    val location: String,
+    val company_logo: String = "",
+    val history_timeline: List<StatusHistoryItemDto> = emptyList()
+)
+
+data class StatusHistoryItemDto(
+    val status: String,
+    val created_at: String,
+    val notes: String? = null
+)
+
+data class ResumeHistoryDto(
+    val id: String,
+    val file_name: String,
+    val file_size: String,
+    val is_primary: Boolean,
+    val uploaded_at: String,
+    val ats_score: Int? = null
+)
+
+data class AIChatData(
+    val conversation_id: String,
+    val title: String = "Career Assistant Chat",
+    val messages: List<AIChatMessageDto> = emptyList(),
+    val latest_response: String? = null
+)
+
+data class AIChatMessageDto(
+    val id: String,
+    val sender: String, // "user", "ai", "system"
+    val message: String,
+    val created_at: String
+)

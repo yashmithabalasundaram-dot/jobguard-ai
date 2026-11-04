@@ -32,6 +32,11 @@ class JobViewModel(private val repository: JobRepository = JobRepository()) : Vi
     fun selectJob(jobId: String) {
         viewModelScope.launch {
             _selectedJob.value = repository.getJobById(jobId)
+            try {
+                com.jobguardai.jobguardai.data.remote.RetrofitClient.getApiService().recordJobView(mapOf("job_id" to jobId))
+            } catch (e: Exception) {
+                // Ignore view recording errors
+            }
         }
     }
 
