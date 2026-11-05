@@ -107,6 +107,21 @@ if ($method === 'GET') {
         $response['activity_logs'] = $lStmt->fetchAll();
     }
 
+    // 6. AI Resume & Skill Analysis History
+    if ($section === 'all' || $section === 'ai_history') {
+        $aiStmt = $db->prepare("
+            SELECT ra.id, ra.resume_id, ra.overall_score as ats_score, ra.analyzed_at as created_at,
+                   r.file_name
+            FROM resume_analysis ra
+            JOIN resumes r ON ra.resume_id = r.id
+            WHERE r.user_id = :uid
+            ORDER BY ra.analyzed_at DESC
+            LIMIT 10
+        ");
+        $aiStmt->execute([':uid' => $userId]);
+        $response['ai_analysis_history'] = $aiStmt->fetchAll();
+    }
+
     sendJsonResponse(200, true, "User activity and history retrieved", $response);
 }
 

@@ -30,6 +30,7 @@ class Resume:
         self.missing_sections = missing_sections
         self.improvement_suggestions = improvement_suggestions
         self.overall_score = overall_score
+        self.overallScore = overall_score
 
     def to_dict(self) -> Dict:
         return {
@@ -73,7 +74,7 @@ class ResumeAnalyzerModule:
             parsed_text=raw_text,
             extracted_skills=list(set(extracted_skills)),
             extracted_education=["B.S. Computer Science / Information Technology"],
-            extractedExperience=["Mobile App Developer Internships & Open-Source Contributions"],
+            extracted_experience=["Mobile App Developer Internships & Open-Source Contributions"],
             missing_sections=["Certifications", "Quantified Project Outcomes"],
             improvement_suggestions=[
                 "Add measurable impact metrics (e.g. 'Reduced load time by 40%')",

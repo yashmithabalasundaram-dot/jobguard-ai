@@ -58,8 +58,6 @@ abstract class AppDatabase : RoomDatabase() {
 
         private suspend fun populateInitialData(database: AppDatabase) {
             val jobDao = database.jobDao()
-            val resumeDao = database.resumeDao()
-            val appDao = database.jobApplicationDao()
 
             val initialJobs = listOf(
                 Job(
@@ -96,7 +94,7 @@ abstract class AppDatabase : RoomDatabase() {
                         "Experience with StateFlow, ViewModel, and Navigation Compose"
                     ),
                     skills = listOf("Jetpack Compose", "Figma", "Kotlin", "Material 3", "UI Animations"),
-                    isSaved = true,
+                    isSaved = false,
                     matchScore = 88,
                     deadline = "20 Nov 2025"
                 ),
@@ -140,39 +138,6 @@ abstract class AppDatabase : RoomDatabase() {
                 )
             )
             jobDao.insertJobs(initialJobs)
-
-            val initialResume = Resume(
-                id = "res_1",
-                fileName = "Alex_Morgan_Resume_2025.pdf",
-                fileUri = "content://com.android.providers.downloads.documents/document/resume_1.pdf",
-                uploadDate = "12 Oct 2025",
-                fileSize = "1.4 MB",
-                parsedText = "Alex Morgan - Senior Android Engineer. Proficient in Kotlin, Jetpack Compose, MVVM, Room, Coroutines, Git, CI/CD, and REST APIs.",
-                extractedSkills = listOf("Kotlin", "Jetpack Compose", "Coroutines", "MVVM Architecture", "Room DB", "REST APIs", "Git"),
-                extractedEducation = listOf("B.S. Computer Science - Stanford University (2020-2024)"),
-                extractedExperience = listOf("Android Developer Intern - TechCorp (2023-2024)", "Mobile Project Lead - Campus App (2022-2023)"),
-                missingSections = listOf("Certifications", "Quantified Achievements in Past Work"),
-                improvementSuggestions = listOf(
-                    "Add measurable metrics to project outcomes (e.g., 'Improved app speed by 35%')",
-                    "Include links to live GitHub repositories or Google Play apps",
-                    "Highlight experience with modern Kotlin Flow and dependency injection (Hilt)"
-                ),
-                overallScore = 88,
-                isDefault = true
-            )
-            resumeDao.insertResume(initialResume)
-
-            val initialApp = JobApplication(
-                id = "app_101",
-                jobId = "job_1",
-                jobTitle = "Senior Android Developer",
-                companyName = "TechCorp Solutions",
-                appliedDate = "Today",
-                status = "Under Review",
-                resumeId = "res_1",
-                coverNote = "I am excited to contribute my expertise in Jetpack Compose and Kotlin Coroutines to TechCorp."
-            )
-            appDao.insertApplication(initialApp)
         }
     }
 }

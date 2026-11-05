@@ -1,7 +1,8 @@
 <?php
 // =====================================================================
 // JobGuard AI - Multi-Channel Notification Service (Email, WhatsApp, In-App)
-// Handles preferences check, channel dispatch, logging, and delivery tracking.
+// Handles preferences check, channel dispatch, logging, duplicate prevention,
+// and delivery tracking.
 // =====================================================================
 
 require_once dirname(__DIR__) . '/config/database.php';
@@ -26,7 +27,7 @@ class NotificationService {
         $pStmt->execute([':uid' => $userId]);
         $prefs = $pStmt->fetch();
 
-        $emailEnabled = $prefs ? (bool)$prefs['email_alerts_enabled'] : true;
+        $emailEnabled = $prefs ? (bool)$prefs['email_alerts_enabled'] : false;
         $waEnabled = $prefs ? (bool)$prefs['whatsapp_alerts_enabled'] : false;
         $inAppEnabled = $prefs ? (bool)$prefs['in_app_alerts_enabled'] : true;
         $waNumber = $prefs['whatsapp_number'] ?? $user['phone'] ?? '';
@@ -37,46 +38,56 @@ class NotificationService {
             'whatsapp' => null
         ];
 
-        // 3. Dispatch In-App Notification
+        // 3. Dispatch In-App Notification (with duplicate prevention in last 10 minutes)
         if ($inAppEnabled && in_array('in_app', $allowedChannels)) {
-            $notifId = 'notif_' . bin2hex(random_bytes(10));
-            $inStmt = $db->prepare("
-                INSERT INTO notifications (id, user_id, title, message, type, is_read, created_at)
-                VALUES (:id, :uid, :title, :msg, :type, 0, NOW())
+            $dupStmt = $db->prepare("
+                SELECT id FROM notifications 
+                WHERE user_id = :uid AND title = :title AND created_at >= NOW() - INTERVAL 10 MINUTE 
+                LIMIT 1
             ");
-            $inStmt->execute([
-                ':id' => $notifId,
-                ':uid' => $userId,
-                ':title' => $title,
-                ':msg' => $message,
-                ':type' => $type
-            ]);
-            $results['in_app'] = ['status' => 'sent', 'id' => $notifId];
+            $dupStmt->execute([':uid' => $userId, ':title' => $title]);
+            $existing = $dupStmt->fetch();
+
+            if (!$existing) {
+                $notifId = 'notif_' . bin2hex(random_bytes(10));
+                $inStmt = $db->prepare("
+                    INSERT INTO notifications (id, user_id, title, message, type, is_read, created_at)
+                    VALUES (:id, :uid, :title, :msg, :type, 0, NOW())
+                ");
+                $inStmt->execute([
+                    ':id' => $notifId,
+                    ':uid' => $userId,
+                    ':title' => $title,
+                    ':msg' => $message,
+                    ':type' => $type
+                ]);
+                $results['in_app'] = ['status' => 'delivered', 'id' => $notifId];
+            } else {
+                $results['in_app'] = ['status' => 'skipped_duplicate', 'id' => $existing['id']];
+            }
         }
 
         // 4. Dispatch Email
         if ($emailEnabled && in_array('email', $allowedChannels) && !empty($user['email'])) {
             $smtpUser = $env['SMTP_USER'] ?? '';
             $smtpPass = $env['SMTP_PASS'] ?? '';
-            $smtpHost = $env['SMTP_HOST'] ?? 'localhost';
-            $smtpFrom = $env['SMTP_FROM'] ?? 'notifications@jobguardai.local';
+            $smtpHost = $env['SMTP_HOST'] ?? '';
+            $smtpFrom = $env['SMTP_FROM'] ?? '';
 
             $deliveryId = 'log_' . bin2hex(random_bytes(10));
-            $isConfigured = !empty($smtpUser) && !empty($smtpPass);
+            $isConfigured = !empty($smtpUser) && !empty($smtpPass) && !empty($smtpHost);
 
             if ($isConfigured) {
-                // Production SMTP delivery
-                $headers = "From: " . $smtpFrom . "\r\n" .
-                           "Reply-To: " . $smtpFrom . "\r\n" .
+                $headers = "From: " . ($smtpFrom ?: $smtpUser) . "\r\n" .
+                           "Reply-To: " . ($smtpFrom ?: $smtpUser) . "\r\n" .
                            "X-Mailer: PHP/" . phpversion() . "\r\n" .
                            "Content-Type: text/plain; charset=utf-8";
                 $sent = @mail($user['email'], $title, $message, $headers);
-                $status = $sent ? 'sent' : 'failed';
+                $status = $sent ? 'delivered' : 'failed';
                 $err = $sent ? null : 'Mail transport error';
             } else {
-                // Development/Test simulated delivery
-                $status = 'sent';
-                $err = 'Info: SMTP credentials not set in .env; delivery simulated in local environment';
+                $status = 'missing_configuration';
+                $err = 'Email provider credentials not configured in backend .env (SMTP_USER, SMTP_PASS, SMTP_HOST)';
             }
 
             $logStmt = $db->prepare("
@@ -96,8 +107,8 @@ class NotificationService {
             $results['email'] = [
                 'status' => $status,
                 'recipient' => $user['email'],
-                'simulated' => !$isConfigured,
-                'note' => $err
+                'configured' => $isConfigured,
+                'error' => $err
             ];
         }
 
@@ -109,7 +120,6 @@ class NotificationService {
             $isWaConfigured = !empty($waToken) && !empty($waPhoneId);
 
             if ($isWaConfigured) {
-                // Official WhatsApp Cloud API
                 $payload = [
                     'messaging_product' => 'whatsapp',
                     'to' => preg_replace('/[^0-9]/', '', $waNumber),
@@ -135,11 +145,10 @@ class NotificationService {
 
                 $sent = ($httpCode >= 200 && $httpCode < 300);
                 $status = $sent ? 'delivered' : 'failed';
-                $err = $sent ? null : "WhatsApp API responded with code {$httpCode}: " . substr($resp, 0, 200);
+                $err = $sent ? null : "WhatsApp API error (HTTP {$httpCode}): " . substr($resp, 0, 200);
             } else {
-                // Simulated WhatsApp delivery
-                $status = 'sent';
-                $err = 'Info: WhatsApp Cloud API credentials not set in .env; delivery simulated in local environment';
+                $status = 'missing_configuration';
+                $err = 'WhatsApp Business Platform credentials not configured in backend .env (WHATSAPP_API_TOKEN, WHATSAPP_PHONE_NUMBER_ID)';
             }
 
             $waLogStmt = $db->prepare("
@@ -159,8 +168,8 @@ class NotificationService {
             $results['whatsapp'] = [
                 'status' => $status,
                 'recipient' => $waNumber,
-                'simulated' => !$isWaConfigured,
-                'note' => $err
+                'configured' => $isWaConfigured,
+                'error' => $err
             ];
         }
 

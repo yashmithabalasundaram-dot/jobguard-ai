@@ -21,22 +21,22 @@ class DashboardRepository(
                 Result.failure(Exception(response.body()?.message ?: "Failed to load dashboard"))
             }
         } catch (e: Exception) {
-            // Offline fallback
+            val session = RetrofitClient.getSessionManager()
+            val user = session?.getUserName()?.ifBlank { "Member" } ?: "Member"
             Result.success(
                 DashboardStatsData(
-                    greeting = "Good Morning, Alex 👋",
-                    userName = "Alex Morgan",
-                    profileCompletion = 75,
-                    resumeScore = 88,
-                    hasResume = true,
-                    resumeFileName = "Alex_Morgan_Resume_2025.pdf",
-                    totalSavedJobs = 1,
-                    totalApplications = 2,
-                    totalPlacements = 2,
-                    unreadNotifications = 2
+                    greeting = "Welcome, $user 👋",
+                    userName = user,
+                    profileCompletion = 20,
+                    resumeScore = 0,
+                    hasResume = false,
+                    resumeFileName = "",
+                    totalSavedJobs = 0,
+                    totalApplications = 0,
+                    totalPlacements = 0,
+                    unreadNotifications = 0
                 )
             )
         }
     }
 }
-
