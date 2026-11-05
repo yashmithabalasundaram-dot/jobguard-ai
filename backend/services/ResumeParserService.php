@@ -65,7 +65,7 @@ class ResumeParserService {
     /**
      * Analyzes raw parsed text to extract structured sections and compute ATS score
      */
-    public static function analyze($rawText, $fileName = '') {
+    public static function analyze($rawText, $fileName = '', $targetRole = '') {
         $text = trim($rawText);
 
         $catalog = [
@@ -73,7 +73,8 @@ class ResumeParserService {
             'Coroutines', 'Flow', 'StateFlow', 'Room', 'Retrofit', 'REST API',
             'Git', 'CI/CD', 'Unit Testing', 'Figma', 'UI/UX', 'Python',
             'Swift', 'Flutter', 'React Native', 'Docker', 'Kubernetes', 'SQL',
-            'Firebase', 'GraphQL', 'TypeScript', 'JavaScript', 'AWS', 'C++'
+            'Firebase', 'GraphQL', 'TypeScript', 'JavaScript', 'AWS', 'C++',
+            'Hilt', 'Dagger', 'Koin', 'Clean Architecture', 'RxJava'
         ];
 
         $extractedSkills = [];
@@ -90,14 +91,50 @@ class ResumeParserService {
 
         // Detect education
         $extractedEdu = [];
-        if (preg_match('/(bachelor|master|b\.s\.|b\.tech|m\.s\.|phd|degree|university|college|institute)/i', $text)) {
-            $extractedEdu[] = "Higher Education / University Degree";
+        if (preg_match('/(bachelor|b\.s\.|b\.tech|b\.e\.|master|m\.s\.|m\.tech|phd|degree|computer science|information technology)/i', $text, $eduM)) {
+            $extractedEdu[] = "B.S. / Higher Degree in Computer Science or Related Field";
         }
 
         // Detect experience
         $extractedExp = [];
-        if (preg_match('/(intern|developer|engineer|lead|architect|project|experience|years|worked)/i', $text)) {
-            $extractedExp[] = "Software Development / Engineering Experience";
+        if (preg_match('/(intern|developer|engineer|lead|architect|software|mobile|android)/i', $text)) {
+            $extractedExp[] = "Hands-on Software Development & Mobile Engineering Experience";
+        }
+
+        // Detect projects
+        $extractedProjects = [];
+        if (preg_match('/(project|app|application|portfolio|github|repository|developed|built)/i', $text)) {
+            $extractedProjects[] = "Mobile App & Engineering Projects Identified in Resume";
+        }
+
+        // Detect certifications
+        $extractedCerts = [];
+        if (preg_match('/(certified|certification|associate android developer|google cloud|aws certified)/i', $text, $certM)) {
+            $extractedCerts[] = "Professional Technical Certifications";
+        }
+
+        // Detect or infer target role
+        $detectedRole = $targetRole;
+        if (empty($detectedRole)) {
+            if (in_array('Jetpack Compose', $extractedSkills) || in_array('Kotlin', $extractedSkills) || in_array('Android SDK', $extractedSkills)) {
+                $detectedRole = 'Senior Android Developer';
+            } elseif (in_array('UI/UX', $extractedSkills) || in_array('Figma', $extractedSkills)) {
+                $detectedRole = 'Mobile UI/UX Engineer';
+            } else {
+                $detectedRole = 'Software Engineer';
+            }
+        }
+
+        // Identify Strengths
+        $strengths = [];
+        if (count($extractedSkills) >= 4) {
+            $strengths[] = "Strong core technical foundation with relevant skills (" . implode(', ', array_slice($extractedSkills, 0, 4)) . ").";
+        }
+        if (!empty($extractedEdu)) {
+            $strengths[] = "Formal computer science or engineering degree present.";
+        }
+        if (!empty($extractedExp)) {
+            $strengths[] = "Clear evidence of professional development or project execution.";
         }
 
         // Check for missing sections
@@ -106,44 +143,49 @@ class ResumeParserService {
             $missing[] = "Education Details";
         }
         if (empty($extractedExp)) {
-            $missing[] = "Work Experience or Projects";
+            $missing[] = "Work Experience or Internships";
         }
-        if (!preg_match('/(certificat|award|honor|license)/i', $text)) {
+        if (empty($extractedCerts)) {
             $missing[] = "Industry Certifications & Professional Accreditations";
         }
         if (!preg_match('/(\d+%\s*increase|\d+%\s*improvement|\$\d+|\d+\s*users|reduced\s*by\s*\d+%)/i', $text)) {
-            $missing[] = "Quantified Impact Metrics (e.g., 'Improved startup time by 28%')";
+            $missing[] = "Quantified Impact Metrics (e.g. 'Reduced crash rate by 35%')";
         }
         if (!preg_match('/(github\.com|play\.google\.com|portfolio|linkedin\.com)/i', $text)) {
             $missing[] = "Live App Links or Public GitHub Repository URLs";
         }
 
-        // Suggestions
+        // Suggestions with evidence
         $suggestions = [];
-        if (in_array("Quantified Impact Metrics (e.g., 'Improved startup time by 28%')", $missing)) {
-            $suggestions[] = "Quantify achievements in your work history with concrete metrics (e.g. 'Reduced memory leaks by 40%').";
+        if (in_array("Quantified Impact Metrics (e.g. 'Reduced crash rate by 35%')", $missing)) {
+            $suggestions[] = "Quantify achievements in your work history with concrete metrics (e.g. 'Improved startup performance by 28% across 50k users').";
         }
         if (in_array("Live App Links or Public GitHub Repository URLs", $missing)) {
-            $suggestions[] = "Add clickable links to your published Google Play Store applications or active GitHub repos.";
+            $suggestions[] = "Add clickable links to your published Google Play Store applications or active GitHub repos to demonstrate practical proof of skill.";
         }
-        $suggestions[] = "Highlight experience with modern reactive state management (StateFlow) and Dependency Injection (Hilt).";
+        if (!in_array('Hilt', $extractedSkills) && !in_array('Hilt DI', $extractedSkills)) {
+            $suggestions[] = "Highlight experience with modern Dependency Injection (Hilt/Dagger) and reactive StateFlow to match top-tier enterprise vacancies.";
+        }
 
         // Calculate score
-        $baseScore = 70;
-        $baseScore += min(15, count($extractedSkills) * 2);
+        $baseScore = 65;
+        $baseScore += min(20, count($extractedSkills) * 3);
         if (empty($missing)) $baseScore += 10;
-        elseif (count($missing) == 1) $baseScore += 5;
-        $score = min(96, max(55, $baseScore));
+        elseif (count($missing) <= 2) $baseScore += 5;
+        $score = min(96, max(50, $baseScore));
 
         return [
             'overall_score'           => $score,
+            'target_role'             => $detectedRole,
             'extracted_skills'        => $extractedSkills,
             'extracted_education'     => $extractedEdu,
             'extracted_experience'    => $extractedExp,
+            'extracted_projects'      => $extractedProjects,
+            'extracted_certifications'=> $extractedCerts,
+            'strengths'               => $strengths,
             'missing_sections'        => $missing,
             'improvement_suggestions' => $suggestions,
             'parsed_text'             => substr($text, 0, 1000)
         ];
     }
 }
-

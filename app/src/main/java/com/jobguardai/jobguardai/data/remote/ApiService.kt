@@ -97,6 +97,9 @@ interface ApiService {
     @GET("jobs/recommendations.php")
     suspend fun getRecommendedJobs(): Response<ApiResponse<List<Job>>>
 
+    @GET("jobs/match_resume.php")
+    suspend fun matchResume(): Response<ApiResponse<JobMatchResponseData>>
+
     // --- Saved Jobs ---
     @GET("saved_jobs/list.php")
     suspend fun getSavedJobs(): Response<ApiResponse<List<Job>>>
@@ -138,6 +141,22 @@ interface ApiService {
 
     @GET("ai/skill_gap.php")
     suspend fun getSkillGapAnalysis(@Query("target_role") targetRole: String? = null): Response<ApiResponse<SkillGapData>>
+
+    // --- Roadmap Endpoints ---
+    @GET("ai/roadmap.php")
+    suspend fun getRoadmap(
+        @Query("action") action: String = "current",
+        @Query("type") type: String? = null
+    ): Response<ApiResponse<RoadmapResponseData>>
+
+    @POST("ai/roadmap.php?action=generate")
+    suspend fun generateRoadmap(@Body request: GenerateRoadmapRequest): Response<ApiResponse<RoadmapResponseData>>
+
+    @POST("ai/roadmap.php?action=update_task")
+    suspend fun updateRoadmapTask(@Body request: UpdateRoadmapTaskRequest): Response<ApiResponse<Map<String, Any>>>
+
+    @POST("ai/roadmap.php?action=toggle_status")
+    suspend fun toggleRoadmapStatus(@Body request: ToggleRoadmapStatusRequest): Response<ApiResponse<Map<String, Any>>>
 
     @GET("courses/detail.php")
     suspend fun getCourseById(@Query("id") id: String): Response<ApiResponse<Course>>

@@ -89,6 +89,37 @@ data class JobDto(
     val externalUrl: String = ""
 )
 
+data class JobMatchDto(
+    val id: String,
+    val title: String,
+    val company: String,
+    val companyLogo: String = "",
+    val location: String,
+    val type: String,
+    val salary: String,
+    val experience: String,
+    val description: String,
+    val requirements: List<String> = emptyList(),
+    val skills: List<String> = emptyList(),
+    val matchedSkills: List<String> = emptyList(),
+    val missingSkills: List<String> = emptyList(),
+    val matchScore: Int = 85,
+    val explanation: String = "",
+    val isSaved: Boolean = false,
+    val isScamFlagged: Boolean = false,
+    val scamReason: String? = null,
+    val deadline: String = "",
+    val externalUrl: String = "",
+    val lastVerifiedDate: String = ""
+)
+
+data class JobMatchResponseData(
+    val totalMatched: Int = 0,
+    val userSkills: List<String> = emptyList(),
+    val resumeOverallScore: Int? = null,
+    val recommendations: List<JobMatchDto> = emptyList()
+)
+
 data class DashboardStatsData(
     val greeting: String,
     val userName: String,
@@ -103,12 +134,22 @@ data class DashboardStatsData(
     val recommendedJobs: List<JobDto> = emptyList()
 )
 
+data class UserChoiceDto(
+    val id: String,
+    val title: String,
+    val description: String,
+    val badge: String = "",
+    val targetRoute: String = ""
+)
+
 data class SkillGapData(
     val targetRole: String,
+    val userSkills: List<String> = emptyList(),
     val matchedSkills: List<String> = emptyList(),
     val missingSkills: List<String> = emptyList(),
     val readinessPercentage: Int = 0,
-    val recommendedCourses: List<CourseDto> = emptyList()
+    val recommendedCourses: List<CourseDto> = emptyList(),
+    val userChoices: List<UserChoiceDto> = emptyList()
 )
 
 data class CourseDto(
@@ -130,7 +171,47 @@ data class SavedToggleData(
     val is_saved: Boolean
 )
 
+// --- Roadmap DTOs ---
 
+data class RoadmapTaskDto(
+    val id: String,
+    val roadmapId: String,
+    val weekNumber: Int = 1,
+    val priorityOrder: Int = 1,
+    val skillName: String,
+    val title: String,
+    val learningObjective: String,
+    val beginnerExplanation: String,
+    val practiceProject: String,
+    val estimatedHours: Int = 4,
+    val resourceTitle: String = "",
+    val resourceUrl: String = "",
+    val isCheckpoint: Boolean = false,
+    val status: String = "not_started",
+    val completedAt: String? = null
+)
+
+data class RoadmapDto(
+    val id: String,
+    val targetRole: String,
+    val roadmapType: String, // "before_applying" or "while_working"
+    val weeklyHours: Int = 10,
+    val status: String = "active", // "active", "paused", "completed"
+    val readinessScore: Int = 50,
+    val completionPct: Int = 0,
+    val completedTasks: Int = 0,
+    val totalTasks: Int = 0,
+    val completedHours: Int = 0,
+    val totalHours: Int = 0,
+    val createdAt: String? = null,
+    val updatedAt: String? = null
+)
+
+data class RoadmapResponseData(
+    val hasRoadmap: Boolean = false,
+    val roadmap: RoadmapDto? = null,
+    val tasks: List<RoadmapTaskDto> = emptyList()
+)
 
 // --- Notification Preferences & Advanced Feature DTOs ---
 

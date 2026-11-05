@@ -85,3 +85,17 @@ data class UploadResumeJsonRequest(
     val parsed_text: String
 )
 
+data class GenerateRoadmapRequest(
+    val roadmap_type: String = "before_applying",
+    val target_role: String = "Senior Android Developer",
+    val weekly_hours: Int = 10
+)
+
+data class UpdateRoadmapTaskRequest(
+    val task_id: String,
+    val status: String
+)
+
+data class ToggleRoadmapStatusRequest(
+    val roadmap_id: String
+)
