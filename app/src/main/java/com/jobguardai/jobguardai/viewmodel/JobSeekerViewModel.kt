@@ -17,41 +17,103 @@ class JobSeekerViewModel(private val repository: AuthRepository = AuthRepository
     private val _saveStatus = MutableStateFlow<String?>(null)
     val saveStatus: StateFlow<String?> = _saveStatus.asStateFlow()
 
-    fun updatePersonalDetails(name: String, email: String, phone: String, bio: String, headline: String, location: String) {
+    private val _isSaving = MutableStateFlow(false)
+    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
+    init {
+        refreshProfile()
+    }
+
+    fun refreshProfile() {
         viewModelScope.launch {
+            repository.refreshUserProfile()
+        }
+    }
+
+    suspend fun updatePersonalDetailsSync(
+        name: String,
+        email: String,
+        phone: String,
+        bio: String,
+        headline: String,
+        location: String
+    ): Result<Boolean> {
+        _isSaving.value = true
+        return try {
             val current = userProfile.value ?: JobSeeker()
             val updated = current.copy(
-                fullName = name,
-                email = email,
-                phone = phone,
+                fullName = name.ifBlank { current.fullName },
+                email = email.ifBlank { current.email },
+                phone = phone.ifBlank { current.phone },
                 bio = bio,
                 headline = headline,
                 location = location
             )
-            repository.updateProfile(updated)
-            _saveStatus.value = "Personal details updated"
+            val res = repository.updateProfile(updated)
+            if (res.isSuccess) {
+                _saveStatus.value = "Personal details updated successfully"
+            }
+            res
+        } finally {
+            _isSaving.value = false
+        }
+    }
+
+    fun updatePersonalDetails(name: String, email: String, phone: String, bio: String, headline: String, location: String) {
+        viewModelScope.launch {
+            updatePersonalDetailsSync(name, email, phone, bio, headline, location)
+        }
+    }
+
+    suspend fun updateEducationSync(educationList: List<Education>): Result<Boolean> {
+        _isSaving.value = true
+        return try {
+            var lastResult: Result<Boolean> = Result.success(true)
+            for (edu in educationList) {
+                val res = repository.saveEducation(edu)
+                if (res.isFailure) {
+                    lastResult = res
+                    break
+                }
+            }
+            if (lastResult.isSuccess) {
+                _saveStatus.value = "Education details saved successfully"
+            }
+            lastResult
+        } finally {
+            _isSaving.value = false
         }
     }
 
     fun updateEducation(educationList: List<Education>) {
         viewModelScope.launch {
-            val current = userProfile.value ?: JobSeeker()
-            val updated = current.copy(educationList = educationList)
-            repository.updateProfile(updated)
-            _saveStatus.value = "Education details saved"
+            updateEducationSync(educationList)
+        }
+    }
+
+    suspend fun updateSkillsAndPreferencesSync(
+        skills: List<String>,
+        roles: List<String>,
+        locations: List<String>
+    ): Result<Boolean> {
+        _isSaving.value = true
+        return try {
+            val skRes = repository.updateSkills(skills)
+            if (skRes.isFailure) return skRes
+
+            val prefRes = repository.updatePreferences(roles, locations)
+            if (prefRes.isFailure) return prefRes
+
+            _saveStatus.value = "Skills & Preferences saved successfully"
+            Result.success(true)
+        } finally {
+            _isSaving.value = false
         }
     }
 
     fun updateSkillsAndPreferences(skills: List<String>, roles: List<String>, locations: List<String>) {
         viewModelScope.launch {
-            val current = userProfile.value ?: JobSeeker()
-            val updated = current.copy(
-                skillsList = skills,
-                preferredRoles = roles,
-                preferredLocations = locations
-            )
-            repository.updateProfile(updated)
-            _saveStatus.value = "Skills & Preferences saved"
+            updateSkillsAndPreferencesSync(skills, roles, locations)
         }
     }
 }

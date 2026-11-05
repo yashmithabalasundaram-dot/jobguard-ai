@@ -17,12 +17,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.jobguardai.jobguardai.data.local.SessionManager
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
 import com.jobguardai.jobguardai.ui.theme.DeepTealPrimary
 import com.jobguardai.jobguardai.ui.theme.EmeraldSecondary
@@ -33,10 +35,19 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(navController: NavController) {
+    val context = LocalContext.current
+
     LaunchedEffect(Unit) {
         delay(1500)
-        navController.navigate(ScreenRoutes.Onboarding.route) {
-            popUpTo(ScreenRoutes.Splash.route) { inclusive = true }
+        val session = SessionManager.getInstance(context)
+        if (session.isLoggedIn()) {
+            navController.navigate(ScreenRoutes.HomeDashboard.route) {
+                popUpTo(ScreenRoutes.Splash.route) { inclusive = true }
+            }
+        } else {
+            navController.navigate(ScreenRoutes.Onboarding.route) {
+                popUpTo(ScreenRoutes.Splash.route) { inclusive = true }
+            }
         }
     }
 

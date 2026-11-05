@@ -32,10 +32,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -60,23 +63,49 @@ import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
 import com.jobguardai.jobguardai.ui.theme.MintGreenHighlight
 import com.jobguardai.jobguardai.ui.theme.MutedGreyGreenText
 import com.jobguardai.jobguardai.ui.theme.SubtleGreyGreenBorder
-import com.jobguardai.jobguardai.viewmodel.ApplicationViewModel
-import com.jobguardai.jobguardai.viewmodel.JobSeekerViewModel
-import com.jobguardai.jobguardai.viewmodel.JobViewModel
+import com.jobguardai.jobguardai.viewmodel.DashboardUiState
+import com.jobguardai.jobguardai.viewmodel.DashboardViewModel
 
 @Composable
 fun HomeDashboardScreen(
     navController: NavController,
-    jobViewModel: JobViewModel = viewModel(),
-    jobSeekerViewModel: JobSeekerViewModel = viewModel(),
-    applicationViewModel: ApplicationViewModel = viewModel()
+    dashboardViewModel: DashboardViewModel = viewModel()
 ) {
-    val userProfile by jobSeekerViewModel.userProfile.collectAsState()
-    val jobs by jobViewModel.allJobs.collectAsState()
-    val savedJobs by jobViewModel.savedJobs.collectAsState()
-    val applications by applicationViewModel.applications.collectAsState()
+    val uiState by dashboardViewModel.uiState.collectAsState()
 
-    val userName = userProfile?.fullName?.ifBlank { "Alex Morgan" } ?: "Alex Morgan"
+    LaunchedEffect(Unit) {
+        dashboardViewModel.refreshStats()
+    }
+
+    val greeting = when (val state = uiState) {
+        is DashboardUiState.Success -> state.stats.greeting
+        else -> "Welcome to JobGuard AI 👋"
+    }
+
+    val profilePct = when (val state = uiState) {
+        is DashboardUiState.Success -> state.stats.profileCompletion
+        else -> 0
+    }
+
+    val savedCount = when (val state = uiState) {
+        is DashboardUiState.Success -> state.stats.totalSavedJobs.toString()
+        else -> "0"
+    }
+
+    val appCount = when (val state = uiState) {
+        is DashboardUiState.Success -> state.stats.totalApplications.toString()
+        else -> "0"
+    }
+
+    val placementCount = when (val state = uiState) {
+        is DashboardUiState.Success -> state.stats.totalPlacements.toString()
+        else -> "0"
+    }
+
+    val jobsList = when (val state = uiState) {
+        is DashboardUiState.Success -> state.recommendedJobs
+        else -> emptyList()
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -105,7 +134,7 @@ fun HomeDashboardScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Good Morning, $userName 👋",
+                            text = greeting,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -120,7 +149,7 @@ fun HomeDashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "AI Guard Active • ${jobs.size} Matches Available",
+                                text = "AI Guard Active • Live MySQL Backend",
                                 fontSize = 12.sp,
                                 color = MintGreenHighlight,
                                 fontWeight = FontWeight.SemiBold
@@ -175,7 +204,7 @@ fun HomeDashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MintGreenHighlight),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, SubtleGreyGreenBorder)
+                    border = BorderStroke(1.dp, SubtleGreyGreenBorder)
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -195,13 +224,13 @@ fun HomeDashboardScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "88% Profile Optimization",
+                            text = "$profilePct% Profile Optimization",
                             color = DarkCharcoalText,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Your resume matches top mobile engineering vacancies.",
+                            text = if (profilePct > 30) "Your profile is optimized for verified engineering vacancies." else "Complete your profile & upload a resume to maximize match score.",
                             color = MutedGreyGreenText,
                             fontSize = 12.sp
                         )
@@ -227,14 +256,14 @@ fun HomeDashboardScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Real-time Quick Stats Row
+                // Quick Stats Row (Real Backend Counts)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    StatCard("Saved Jobs", "${savedJobs.size}", Modifier.weight(1f)) { navController.navigate(ScreenRoutes.SavedJobs.route) }
-                    StatCard("Applications", "${applications.size}", Modifier.weight(1f)) { navController.navigate(ScreenRoutes.ApplicationTracker.route) }
-                    StatCard("Placements", "2", Modifier.weight(1f)) { navController.navigate(ScreenRoutes.PlacementOpportunities.route) }
+                    StatCard("Saved Jobs", savedCount, Modifier.weight(1f)) { navController.navigate(ScreenRoutes.SavedJobs.route) }
+                    StatCard("Applications", appCount, Modifier.weight(1f)) { navController.navigate(ScreenRoutes.ApplicationTracker.route) }
+                    StatCard("Placements", placementCount, Modifier.weight(1f)) { navController.navigate(ScreenRoutes.PlacementOpportunities.route) }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -250,6 +279,38 @@ fun HomeDashboardScreen(
                     QuickNavChip("Skill Gaps", Icons.Default.AutoAwesome) { navController.navigate(ScreenRoutes.SkillGapAnalysis.route) }
                 }
 
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // AI Assistant Quick Bar
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
+                    border = BorderStroke(1.dp, SubtleGreyGreenBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { navController.navigate(ScreenRoutes.AIHelpAssistant.route) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(DeepTealPrimary, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("AI Career Coach Available", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DarkCharcoalText)
+                            Text("Ask interview questions, ATS tips, or salary advice", fontSize = 11.sp, color = MutedGreyGreenText)
+                        }
+                        Text("Chat ›", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldSecondary)
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
@@ -260,16 +321,26 @@ fun HomeDashboardScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(jobs) { job ->
-                        JobCard(
-                            job = job,
-                            onClick = { navController.navigate(ScreenRoutes.JobDetails.createRoute(job.id)) },
-                            onSaveClick = { jobViewModel.toggleSave(job) }
-                        )
+                if (uiState is DashboardUiState.Loading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = EmeraldSecondary)
+                    }
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        items(jobsList) { job ->
+                            JobCard(
+                                job = job,
+                                onClick = { navController.navigate(ScreenRoutes.JobDetails.createRoute(job.id)) }
+                            )
+                        }
                     }
                 }
             }
@@ -283,7 +354,7 @@ fun StatCard(label: String, count: String, modifier: Modifier = Modifier, onClic
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = androidx.compose.foundation.BorderStroke(1.dp, SubtleGreyGreenBorder),
+        border = BorderStroke(1.dp, SubtleGreyGreenBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(

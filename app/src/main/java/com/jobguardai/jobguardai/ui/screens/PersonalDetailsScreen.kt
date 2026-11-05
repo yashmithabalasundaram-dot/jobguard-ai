@@ -1,21 +1,39 @@
 package com.jobguardai.jobguardai.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,26 +44,46 @@ import androidx.navigation.compose.rememberNavController
 import com.jobguardai.jobguardai.ui.components.InputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
+import com.jobguardai.jobguardai.ui.theme.AccessibleSuccessGreen
 import com.jobguardai.jobguardai.ui.theme.BackgroundLight
+import com.jobguardai.jobguardai.ui.theme.DeepTealPrimary
 import com.jobguardai.jobguardai.ui.theme.EmeraldSecondary
 import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
 import com.jobguardai.jobguardai.viewmodel.JobSeekerViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PersonalDetailsScreen(
     navController: NavController,
-    jobSeekerViewModel: JobSeekerViewModel = viewModel()
+    viewModel: JobSeekerViewModel = viewModel()
 ) {
-    val currentProfile by jobSeekerViewModel.userProfile.collectAsState()
+    val scope = rememberCoroutineScope()
+    val isSaving by viewModel.isSaving.collectAsState()
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    var fullName by remember(currentProfile) { mutableStateOf(currentProfile?.fullName ?: "Alex Morgan") }
-    var email by remember(currentProfile) { mutableStateOf(currentProfile?.email ?: "alex.morgan@example.com") }
-    var phone by remember(currentProfile) { mutableStateOf(currentProfile?.phone ?: "+1 (555) 019-2834") }
-    var headline by remember(currentProfile) { mutableStateOf(currentProfile?.headline ?: "Android Developer | Jetpack Compose") }
-    var location by remember(currentProfile) { mutableStateOf(currentProfile?.location ?: "San Francisco, CA") }
-    var bio by remember(currentProfile) { mutableStateOf(currentProfile?.bio ?: "Passionate mobile developer building modern Android apps with Kotlin and MVVM.") }
+    LaunchedEffect(Unit) {
+        viewModel.refreshProfile()
+    }
+
+    val userProfile by viewModel.userProfile.collectAsState()
+
+    var fullName by remember(userProfile?.fullName) {
+        mutableStateOf(userProfile?.fullName ?: "")
+    }
+    var phone by remember(userProfile?.phone) {
+        mutableStateOf(userProfile?.phone ?: "")
+    }
+    var headline by remember(userProfile?.headline) {
+        mutableStateOf(userProfile?.headline ?: "")
+    }
+    var location by remember(userProfile?.location) {
+        mutableStateOf(userProfile?.location ?: "")
+    }
+    var bio by remember(userProfile?.bio) {
+        mutableStateOf(userProfile?.bio ?: "")
+    }
 
     Column(
         modifier = Modifier
@@ -68,22 +106,89 @@ fun PersonalDetailsScreen(
             color = TextSecondary
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Authenticated User Identity Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = EmeraldSecondary.copy(alpha = 0.15f),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "User",
+                            tint = DeepTealPrimary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (fullName.isNotBlank()) fullName else (userProfile?.fullName?.ifBlank { "Registered Member" } ?: "Registered Member"),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = userProfile?.email ?: "",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    val displayPhone = if (phone.isNotBlank()) phone else userProfile?.phone
+                    if (!displayPhone.isNullOrBlank()) {
+                        Text(
+                            text = "Phone: $displayPhone",
+                            fontSize = 12.sp,
+                            color = TextSecondary
+                        )
+                    }
+                }
+                if (userProfile?.isVerified == true) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = "Verified",
+                        tint = AccessibleSuccessGreen,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        if (errorMessage != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
+            ) {
+                Text(
+                    text = errorMessage ?: "",
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         InputField(
             value = fullName,
             onValueChange = { fullName = it },
             label = "Full Name",
-            placeholder = "e.g. Alex Morgan"
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        InputField(
-            value = email,
-            onValueChange = { email = it },
-            label = "Email Address",
-            placeholder = "alex@example.com"
+            placeholder = "Enter your full name"
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -126,18 +231,27 @@ fun PersonalDetailsScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         PrimaryButton(
-            text = "Save & Next",
+            text = if (isSaving) "Saving..." else "Save & Next",
+            enabled = !isSaving,
             containerColor = EmeraldSecondary,
             onClick = {
-                jobSeekerViewModel.updatePersonalDetails(
-                    name = fullName.ifBlank { "Alex Morgan" },
-                    email = email.ifBlank { "alex.morgan@example.com" },
-                    phone = phone,
-                    bio = bio,
-                    headline = headline,
-                    location = location
-                )
-                navController.navigate(ScreenRoutes.EducationDetails.route)
+                scope.launch {
+                    errorMessage = null
+                    val current = userProfile
+                    val result = viewModel.updatePersonalDetailsSync(
+                        name = fullName.trim().ifBlank { current?.fullName ?: "" },
+                        email = current?.email ?: "",
+                        phone = phone.trim().ifBlank { current?.phone ?: "" },
+                        bio = bio.trim(),
+                        headline = headline.trim(),
+                        location = location.trim()
+                    )
+                    if (result.isSuccess) {
+                        navController.navigate(ScreenRoutes.EducationDetails.route)
+                    } else {
+                        errorMessage = result.exceptionOrNull()?.message ?: "Failed to save profile. Please try again."
+                    }
+                }
             }
         )
     }

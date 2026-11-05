@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jobguardai.jobguardai.ui.components.BottomNavigationBar
 import com.jobguardai.jobguardai.ui.screens.AIAnalysisProgressScreen
+import com.jobguardai.jobguardai.ui.screens.AIHelpAssistantScreen
 import com.jobguardai.jobguardai.ui.screens.AILearningRoadmapScreen
 import com.jobguardai.jobguardai.ui.screens.AIResumeBuilderScreen
 import com.jobguardai.jobguardai.ui.screens.ApplicationSubmittedScreen
@@ -112,7 +113,7 @@ fun AppNavigation(
                     route = ScreenRoutes.JobDetails.route,
                     arguments = listOf(navArgument("jobId") { type = NavType.StringType })
                 ) { backStackEntry ->
-                    val jobId = backStackEntry.arguments?.getString("jobId") ?: "job_1"
+                    val jobId = backStackEntry.arguments?.getString("jobId") ?: "1"
                     JobDetailsScreen(navController = navController, jobId = jobId)
                 }
                 composable(ScreenRoutes.SavedJobs.route) {
@@ -139,7 +140,7 @@ fun AppNavigation(
                     route = ScreenRoutes.ReviewApplication.route,
                     arguments = listOf(navArgument("jobId") { type = NavType.StringType })
                 ) { backStackEntry ->
-                    val jobId = backStackEntry.arguments?.getString("jobId") ?: "job_1"
+                    val jobId = backStackEntry.arguments?.getString("jobId") ?: "1"
                     ReviewApplicationScreen(navController = navController, jobId = jobId)
                 }
                 composable(ScreenRoutes.ApplicationSubmitted.route) {
@@ -172,6 +173,9 @@ fun AppNavigation(
                 }
                 composable(ScreenRoutes.SettingsPrivacy.route) {
                     SettingsPrivacyScreen(navController = navController)
+                }
+                composable(ScreenRoutes.AIHelpAssistant.route) {
+                    AIHelpAssistantScreen(navController = navController)
                 }
             }
         }
