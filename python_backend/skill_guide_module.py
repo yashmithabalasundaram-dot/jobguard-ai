@@ -105,3 +105,5 @@ class SkillGuideModule:
             "resume_addition_tips": f"Add bullet point: Spearheaded integration of {skill_name}, improving maintainability and user response times by 30%."
         }
 
+    generate_guide = get_guide
+
