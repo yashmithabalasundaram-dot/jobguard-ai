@@ -30,12 +30,22 @@ sealed class ScreenRoutes(val route: String) {
     object ReviewApplication : ScreenRoutes("review_application/{jobId}") {
         fun createRoute(jobId: String) = "review_application/$jobId"
     }
+    object CustomizedResume : ScreenRoutes("customized_resume/{jobId}") {
+        fun createRoute(jobId: String) = "customized_resume/$jobId"
+    }
     object ApplicationSubmitted : ScreenRoutes("application_submitted")
     object ApplicationTracker : ScreenRoutes("application_tracker")
     object SkillGapAnalysis : ScreenRoutes("skill_gap_analysis")
     object AILearningRoadmap : ScreenRoutes("ai_learning_roadmap")
+    object FreeCourses : ScreenRoutes("free_courses")
     object CourseDetails : ScreenRoutes("course_details/{courseId}") {
         fun createRoute(courseId: String) = "course_details/$courseId"
+    }
+    object SkillGuide : ScreenRoutes("skill_guide/{skillName}") {
+        fun createRoute(skillName: String) = "skill_guide/$skillName"
+    }
+    object SkillAssessment : ScreenRoutes("skill_assessment/{skillName}") {
+        fun createRoute(skillName: String) = "skill_assessment/$skillName"
     }
     object AIResumeBuilder : ScreenRoutes("ai_resume_builder")
     object Notifications : ScreenRoutes("notifications")

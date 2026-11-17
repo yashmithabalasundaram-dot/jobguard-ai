@@ -275,7 +275,7 @@ fun HomeDashboardScreen(
                 ) {
                     QuickNavChip("Search Jobs", Icons.Default.Search) { navController.navigate(ScreenRoutes.SearchJobs.route) }
                     QuickNavChip("Upload Resume", Icons.Default.UploadFile) { navController.navigate(ScreenRoutes.UploadResume.route) }
-                    QuickNavChip("Placements", Icons.Default.School) { navController.navigate(ScreenRoutes.PlacementOpportunities.route) }
+                    QuickNavChip("Free Courses", Icons.Default.School) { navController.navigate(ScreenRoutes.FreeCourses.route) }
                     QuickNavChip("Skill Gaps", Icons.Default.AutoAwesome) { navController.navigate(ScreenRoutes.SkillGapAnalysis.route) }
                 }
 

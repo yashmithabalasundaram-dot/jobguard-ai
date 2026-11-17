@@ -139,10 +139,32 @@ interface ApiService {
     @GET("resume/default.php")
     suspend fun getDefaultResume(): Response<ApiResponse<Resume>>
 
+    @POST("resume/update_parsed.php")
+    suspend fun updateParsedResume(@Body request: UpdateParsedResumeRequest): Response<ApiResponse<Map<String, Any>>>
+
+    @POST("resume/customize.php?action=generate")
+    suspend fun customizeResume(@Body request: CustomizeResumeRequest): Response<ApiResponse<CustomizationResponseData>>
+
+    @GET("resume/customize.php?action=get")
+    suspend fun getCustomizedResume(@Query("job_id") jobId: String): Response<ApiResponse<CustomizationResponseData>>
+
+    @POST("resume/customize.php?action=update")
+    suspend fun updateCustomizedResume(@Body request: UpdateCustomizedResumeRequest): Response<ApiResponse<Map<String, Any>>>
+
+    @GET("resume/customize.php?action=export_text")
+    suspend fun exportCustomizedResume(@Query("id") id: String): Response<ApiResponse<Map<String, String>>>
+
+    // --- AI Application Assistant ---
+    @POST("applications/apply_ai.php")
+    suspend fun applyWithAI(@Body request: ApplyWithAIRequest): Response<ApiResponse<ApplyAIResponseData>>
+
+    @GET("jobs/monitor_alerts.php")
+    suspend fun monitorJobAlerts(): Response<ApiResponse<Map<String, Any>>>
+
+    // --- AI Career Growth & Skill Development ---
     @GET("ai/skill_gap.php")
     suspend fun getSkillGapAnalysis(@Query("target_role") targetRole: String? = null): Response<ApiResponse<SkillGapData>>
 
-    // --- Roadmap Endpoints ---
     @GET("ai/roadmap.php")
     suspend fun getRoadmap(
         @Query("action") action: String = "current",
@@ -158,8 +180,31 @@ interface ApiService {
     @POST("ai/roadmap.php?action=toggle_status")
     suspend fun toggleRoadmapStatus(@Body request: ToggleRoadmapStatusRequest): Response<ApiResponse<Map<String, Any>>>
 
+    // --- Free Courses & Learning Guides ---
+    @GET("courses/free_recommendations.php")
+    suspend fun getFreeCourseRecommendations(
+        @Query("skills") skills: String? = null,
+        @Query("level") level: String? = null
+    ): Response<ApiResponse<FreeCoursesResponseData>>
+
     @GET("courses/detail.php")
     suspend fun getCourseById(@Query("id") id: String): Response<ApiResponse<Course>>
+
+    @GET("ai/skill_guide.php")
+    suspend fun getSkillLearningGuide(@Query("skill") skill: String): Response<ApiResponse<SkillLearningGuideDto>>
+
+    // --- Skill Assessment & Resume Re-Evaluation ---
+    @GET("ai/skill_assessment.php?action=get")
+    suspend fun getSkillAssessment(@Query("skill") skill: String): Response<ApiResponse<SkillAssessmentDto>>
+
+    @POST("ai/skill_assessment.php?action=submit")
+    suspend fun submitSkillAssessment(@Body request: SubmitAssessmentRequest): Response<ApiResponse<AssessmentResultDto>>
+
+    @POST("ai/skill_assessment.php?action=confirm_skill")
+    suspend fun confirmVerifiedSkill(@Body request: ConfirmSkillRequest): Response<ApiResponse<Map<String, Any>>>
+
+    @POST("resume/re_evaluate.php")
+    suspend fun reEvaluateResume(@Body request: ReEvaluateResumeRequest): Response<ApiResponse<ReEvaluationResponseData>>
 
     // --- Dashboard & Notifications ---
     @GET("dashboard/stats.php")

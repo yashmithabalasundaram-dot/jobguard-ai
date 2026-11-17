@@ -99,3 +99,52 @@ data class UpdateRoadmapTaskRequest(
 data class ToggleRoadmapStatusRequest(
     val roadmap_id: String
 )
+
+// --- Smart Job Application Requests ---
+
+data class UpdateParsedResumeRequest(
+    val resume_id: String? = null,
+    val extracted_skills: List<String> = emptyList(),
+    val extracted_education: List<String> = emptyList(),
+    val extracted_experience: List<String> = emptyList(),
+    val target_role: String = "Senior Android Developer"
+)
+
+data class CustomizeResumeRequest(
+    val job_id: String
+)
+
+data class UpdateCustomizedResumeRequest(
+    val id: String,
+    val status: String = "approved",
+    val customized_summary: String? = null,
+    val user_notes: String? = null
+)
+
+data class ApplyWithAIRequest(
+    val job_id: String,
+    val customized_resume_id: String? = null,
+    val include_cover_letter: Boolean = true,
+    val cover_note: String? = null,
+    val confirm_submission: Boolean = false
+)
+
+// --- Skill Assessment & Re-Evaluation Requests ---
+
+data class SubmitAssessmentRequest(
+    val assessment_id: String,
+    val answers: Map<String, Int> = emptyMap(),
+    val project_submission_link: String? = null,
+    val project_description: String? = null
+)
+
+data class ConfirmSkillRequest(
+    val attempt_id: String
+)
+
+data class ReEvaluateResumeRequest(
+    val new_skills: List<String> = emptyList(),
+    val new_project_title: String? = null,
+    val new_project_desc: String? = null,
+    val new_certification: String? = null
+)

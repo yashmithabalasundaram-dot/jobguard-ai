@@ -6,10 +6,18 @@ import com.jobguardai.jobguardai.ai.SkillGapAnalyzer
 import com.jobguardai.jobguardai.ai.SkillGapResult
 import com.jobguardai.jobguardai.data.model.Course
 import com.jobguardai.jobguardai.data.remote.ApiService
+import com.jobguardai.jobguardai.data.remote.AssessmentResultDto
+import com.jobguardai.jobguardai.data.remote.ConfirmSkillRequest
+import com.jobguardai.jobguardai.data.remote.FreeCourseDto
 import com.jobguardai.jobguardai.data.remote.GenerateRoadmapRequest
 import com.jobguardai.jobguardai.data.remote.JobMatchDto
+import com.jobguardai.jobguardai.data.remote.ReEvaluateResumeRequest
+import com.jobguardai.jobguardai.data.remote.ReEvaluationResponseData
 import com.jobguardai.jobguardai.data.remote.RetrofitClient
 import com.jobguardai.jobguardai.data.remote.RoadmapResponseData
+import com.jobguardai.jobguardai.data.remote.SkillAssessmentDto
+import com.jobguardai.jobguardai.data.remote.SkillLearningGuideDto
+import com.jobguardai.jobguardai.data.remote.SubmitAssessmentRequest
 import com.jobguardai.jobguardai.data.remote.ToggleRoadmapStatusRequest
 import com.jobguardai.jobguardai.data.remote.UpdateRoadmapTaskRequest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +55,37 @@ class CareerCoachViewModel(
 
     private val _weeklyHours = MutableStateFlow(10)
     val weeklyHours: StateFlow<Int> = _weeklyHours.asStateFlow()
+
+    // --- Free Courses & Platform Catalog ---
+    private val _freeCourses = MutableStateFlow<List<FreeCourseDto>>(emptyList())
+    val freeCourses: StateFlow<List<FreeCourseDto>> = _freeCourses.asStateFlow()
+
+    private val _isLoadingCourses = MutableStateFlow(false)
+    val isLoadingCourses: StateFlow<Boolean> = _isLoadingCourses.asStateFlow()
+
+    // --- Skill Learning Guide (10-Point Actionable Guide) ---
+    private val _currentSkillGuide = MutableStateFlow<SkillLearningGuideDto?>(null)
+    val currentSkillGuide: StateFlow<SkillLearningGuideDto?> = _currentSkillGuide.asStateFlow()
+
+    private val _isLoadingGuide = MutableStateFlow(false)
+    val isLoadingGuide: StateFlow<Boolean> = _isLoadingGuide.asStateFlow()
+
+    // --- Skill Assessment & Verification ---
+    private val _currentAssessment = MutableStateFlow<SkillAssessmentDto?>(null)
+    val currentAssessment: StateFlow<SkillAssessmentDto?> = _currentAssessment.asStateFlow()
+
+    private val _assessmentResult = MutableStateFlow<AssessmentResultDto?>(null)
+    val assessmentResult: StateFlow<AssessmentResultDto?> = _assessmentResult.asStateFlow()
+
+    private val _isSubmittingAssessment = MutableStateFlow(false)
+    val isSubmittingAssessment: StateFlow<Boolean> = _isSubmittingAssessment.asStateFlow()
+
+    // --- Resume Re-Evaluation ---
+    private val _reEvaluationResult = MutableStateFlow<ReEvaluationResponseData?>(null)
+    val reEvaluationResult: StateFlow<ReEvaluationResponseData?> = _reEvaluationResult.asStateFlow()
+
+    private val _isReEvaluating = MutableStateFlow(false)
+    val isReEvaluating: StateFlow<Boolean> = _isReEvaluating.asStateFlow()
 
     fun setRoadmapType(type: String) {
         _selectedRoadmapType.value = type
@@ -167,7 +206,6 @@ class CareerCoachViewModel(
             try {
                 val res = apiService.updateRoadmapTask(UpdateRoadmapTaskRequest(task_id = taskId, status = newStatus))
                 if (res.isSuccessful && res.body()?.success == true) {
-                    // Update local state smoothly
                     val current = _roadmapState.value
                     if (current != null) {
                         val updatedTasks = current.tasks.map { task ->
@@ -228,6 +266,115 @@ class CareerCoachViewModel(
         }
     }
 
+    fun loadFreeCourses(skills: String? = null, level: String? = null) {
+        viewModelScope.launch {
+            _isLoadingCourses.value = true
+            try {
+                val res = apiService.getFreeCourseRecommendations(skills, level)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val data = res.body()!!.data
+                    if (data != null) {
+                        _freeCourses.value = data.courses
+                    }
+                }
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isLoadingCourses.value = false
+            }
+        }
+    }
+
+    fun loadSkillGuide(skill: String) {
+        viewModelScope.launch {
+            _isLoadingGuide.value = true
+            try {
+                val res = apiService.getSkillLearningGuide(skill)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _currentSkillGuide.value = res.body()!!.data
+                }
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isLoadingGuide.value = false
+            }
+        }
+    }
+
+    fun loadSkillAssessment(skill: String) {
+        viewModelScope.launch {
+            try {
+                val res = apiService.getSkillAssessment(skill)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _currentAssessment.value = res.body()!!.data
+                    _assessmentResult.value = null
+                }
+            } catch (e: Exception) {
+                // Handled
+            }
+        }
+    }
+
+    fun submitSkillAssessment(assessmentId: String, answers: Map<String, Int>, projectLink: String?, projectDesc: String?) {
+        viewModelScope.launch {
+            _isSubmittingAssessment.value = true
+            try {
+                val res = apiService.submitSkillAssessment(
+                    SubmitAssessmentRequest(
+                        assessment_id = assessmentId,
+                        answers = answers,
+                        project_submission_link = projectLink,
+                        project_description = projectDesc
+                    )
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _assessmentResult.value = res.body()!!.data
+                }
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isSubmittingAssessment.value = false
+            }
+        }
+    }
+
+    fun confirmVerifiedSkill(attemptId: String, onConfirmed: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val res = apiService.confirmVerifiedSkill(ConfirmSkillRequest(attempt_id = attemptId))
+                if (res.isSuccessful && res.body()?.success == true) {
+                    onConfirmed()
+                }
+            } catch (e: Exception) {
+                // Handled
+            }
+        }
+    }
+
+    fun reEvaluateResume(newSkills: List<String>, projectTitle: String?, projectDesc: String?, certName: String?) {
+        viewModelScope.launch {
+            _isReEvaluating.value = true
+            try {
+                val res = apiService.reEvaluateResume(
+                    ReEvaluateResumeRequest(
+                        new_skills = newSkills,
+                        new_project_title = projectTitle,
+                        new_project_desc = projectDesc,
+                        new_certification = certName
+                    )
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _reEvaluationResult.value = res.body()!!.data
+                    loadMatchedJobs()
+                }
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isReEvaluating.value = false
+            }
+        }
+    }
+
     fun selectCourse(course: Course) {
         _selectedCourse.value = course
     }
@@ -244,7 +391,7 @@ class CareerCoachViewModel(
                     }
                 }
             } catch (e: Exception) {
-                // Fallback
+                // Handled
             }
             if (_selectedCourse.value == null) {
                 _selectedCourse.value = Course(

@@ -33,8 +33,10 @@ fun PrimaryButton(
     enabled: Boolean = true,
     isLoading: Boolean = false,
     useGradient: Boolean = false,
-    containerColor: Color = EmeraldSecondary
+    containerColor: Color = EmeraldSecondary,
+    backgroundColor: Color = containerColor
 ) {
+    val effectiveColor = if (backgroundColor != containerColor) backgroundColor else containerColor
     val buttonModifier = modifier
         .widthIn(max = 600.dp)
         .fillMaxWidth()
@@ -76,9 +78,9 @@ fun PrimaryButton(
             modifier = buttonModifier,
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = containerColor,
+                containerColor = effectiveColor,
                 contentColor = Color.White,
-                disabledContainerColor = containerColor.copy(alpha = 0.5f)
+                disabledContainerColor = effectiveColor.copy(alpha = 0.5f)
             )
         ) {
             if (isLoading) {

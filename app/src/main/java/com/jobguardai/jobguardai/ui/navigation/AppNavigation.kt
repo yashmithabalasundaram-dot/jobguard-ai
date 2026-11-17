@@ -22,7 +22,9 @@ import com.jobguardai.jobguardai.ui.screens.ApplicationTrackerScreen
 import com.jobguardai.jobguardai.ui.screens.CompanyProfileScreen
 import com.jobguardai.jobguardai.ui.screens.CourseDetailsScreen
 import com.jobguardai.jobguardai.ui.screens.CreateAccountScreen
+import com.jobguardai.jobguardai.ui.screens.CustomizedResumeScreen
 import com.jobguardai.jobguardai.ui.screens.EducationDetailsScreen
+import com.jobguardai.jobguardai.ui.screens.FreeCoursesScreen
 import com.jobguardai.jobguardai.ui.screens.HomeDashboardScreen
 import com.jobguardai.jobguardai.ui.screens.JobDetailsScreen
 import com.jobguardai.jobguardai.ui.screens.JobFiltersScreen
@@ -39,7 +41,9 @@ import com.jobguardai.jobguardai.ui.screens.ReviewApplicationScreen
 import com.jobguardai.jobguardai.ui.screens.SavedJobsScreen
 import com.jobguardai.jobguardai.ui.screens.SearchJobsScreen
 import com.jobguardai.jobguardai.ui.screens.SettingsPrivacyScreen
+import com.jobguardai.jobguardai.ui.screens.SkillAssessmentScreen
 import com.jobguardai.jobguardai.ui.screens.SkillGapAnalysisScreen
+import com.jobguardai.jobguardai.ui.screens.SkillGuideScreen
 import com.jobguardai.jobguardai.ui.screens.SkillsPreferencesScreen
 import com.jobguardai.jobguardai.ui.screens.SplashScreen
 import com.jobguardai.jobguardai.ui.screens.UploadResumeScreen
@@ -143,6 +147,13 @@ fun AppNavigation(
                     val jobId = backStackEntry.arguments?.getString("jobId") ?: "1"
                     ReviewApplicationScreen(navController = navController, jobId = jobId)
                 }
+                composable(
+                    route = ScreenRoutes.CustomizedResume.route,
+                    arguments = listOf(navArgument("jobId") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val jobId = backStackEntry.arguments?.getString("jobId") ?: "1"
+                    CustomizedResumeScreen(navController = navController, jobId = jobId)
+                }
                 composable(ScreenRoutes.ApplicationSubmitted.route) {
                     ApplicationSubmittedScreen(navController = navController)
                 }
@@ -155,12 +166,29 @@ fun AppNavigation(
                 composable(ScreenRoutes.AILearningRoadmap.route) {
                     AILearningRoadmapScreen(navController = navController)
                 }
+                composable(ScreenRoutes.FreeCourses.route) {
+                    FreeCoursesScreen(navController = navController)
+                }
                 composable(
                     route = ScreenRoutes.CourseDetails.route,
                     arguments = listOf(navArgument("courseId") { type = NavType.StringType })
                 ) { backStackEntry ->
                     val courseId = backStackEntry.arguments?.getString("courseId") ?: "course_1"
                     CourseDetailsScreen(navController = navController, courseId = courseId)
+                }
+                composable(
+                    route = ScreenRoutes.SkillGuide.route,
+                    arguments = listOf(navArgument("skillName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val skillName = backStackEntry.arguments?.getString("skillName") ?: "Jetpack Compose"
+                    SkillGuideScreen(navController = navController, skillName = skillName)
+                }
+                composable(
+                    route = ScreenRoutes.SkillAssessment.route,
+                    arguments = listOf(navArgument("skillName") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val skillName = backStackEntry.arguments?.getString("skillName") ?: "Jetpack Compose"
+                    SkillAssessmentScreen(navController = navController, skillName = skillName)
                 }
                 composable(ScreenRoutes.AIResumeBuilder.route) {
                     AIResumeBuilderScreen(navController = navController)

@@ -41,7 +41,7 @@ import com.jobguardai.jobguardai.ui.theme.TypedBlackText
 fun InputField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
+    label: String = "",
     placeholder: String = "",
     modifier: Modifier = Modifier,
     leadingIcon: @Composable (() -> Unit)? = null,
@@ -49,17 +49,20 @@ fun InputField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     isError: Boolean = false,
     errorMessage: String? = null
 ) {
     Column(modifier = modifier.widthIn(max = 600.dp).fillMaxWidth()) {
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = DarkCharcoalText
-        )
-        Spacer(modifier = Modifier.height(6.dp))
+        if (label.isNotBlank()) {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = DarkCharcoalText
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -69,6 +72,7 @@ fun InputField(
             visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
             singleLine = singleLine,
+            maxLines = maxLines,
             isError = isError,
             textStyle = TextStyle(
                 color = TypedBlackText, // CRITICAL: Explicitly Black (#000000) for user-typed input

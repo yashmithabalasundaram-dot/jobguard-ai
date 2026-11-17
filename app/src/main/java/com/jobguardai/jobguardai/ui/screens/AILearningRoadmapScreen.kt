@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
@@ -118,15 +119,43 @@ fun AILearningRoadmapScreen(
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "AI Learning Roadmap",
+                    text = "AI Roadmap",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
             }
 
-            IconButton(onClick = { viewModel.loadCurrentRoadmap(selectedType) }) {
-                Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = DeepTealPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(DeepTealPrimary.copy(alpha = 0.1f))
+                        .clickable { navController.navigate(ScreenRoutes.FreeCourses.route) }
+                        .padding(horizontal = 8.dp, vertical = 5.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.MenuBook,
+                            contentDescription = null,
+                            tint = DeepTealPrimary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Free Courses",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DeepTealPrimary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                IconButton(onClick = { viewModel.loadCurrentRoadmap(selectedType) }) {
+                    Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = DeepTealPrimary)
+                }
             }
         }
 
@@ -329,6 +358,12 @@ fun AILearningRoadmapScreen(
                         onOpenUrl = { url ->
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                             context.startActivity(intent)
+                        },
+                        onOpenGuide = { skill ->
+                            navController.navigate(ScreenRoutes.SkillGuide.createRoute(skill))
+                        },
+                        onTakeAssessment = { skill ->
+                            navController.navigate(ScreenRoutes.SkillAssessment.createRoute(skill))
                         }
                     )
                 }
@@ -342,7 +377,9 @@ private fun TaskCard(
     task: RoadmapTaskDto,
     isWhileWorking: Boolean,
     onToggleStatus: () -> Unit,
-    onOpenUrl: (String) -> Unit
+    onOpenUrl: (String) -> Unit,
+    onOpenGuide: (String) -> Unit,
+    onTakeAssessment: (String) -> Unit
 ) {
     val isCompleted = (task.status == "completed")
     val isInProgress = (task.status == "in_progress")
@@ -447,7 +484,67 @@ private fun TaskCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Action row: 10-Point Guide & Take Assessment
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(DeepTealPrimary.copy(alpha = 0.08f))
+                        .clickable { onOpenGuide(task.skillName) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.MenuBook,
+                            contentDescription = null,
+                            tint = DeepTealPrimary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "10-Point Guide",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DeepTealPrimary
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(EmeraldSecondary.copy(alpha = 0.12f))
+                        .clickable { onTakeAssessment(task.skillName) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Quiz,
+                            contentDescription = null,
+                            tint = EmeraldSecondary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Take Assessment",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = EmeraldSecondary
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Footer Row: Official Course Link & Interactive Status Toggle
             Row(

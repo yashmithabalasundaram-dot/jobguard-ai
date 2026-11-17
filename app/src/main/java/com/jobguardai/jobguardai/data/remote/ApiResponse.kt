@@ -292,3 +292,127 @@ data class AIChatMessageDto(
     val message: String,
     val created_at: String
 )
+
+// --- Smart Job Application DTOs ---
+
+data class CustomizedResumeDto(
+    val id: String,
+    val job_id: String,
+    val original_resume_id: String,
+    val original_file_name: String = "",
+    val target_job_title: String,
+    val target_company: String,
+    val customized_summary: String,
+    val highlighted_skills: List<String> = emptyList(),
+    val reordered_experience: List<Any> = emptyList(),
+    val tailored_projects: List<Any> = emptyList(),
+    val suggested_improvements: List<String> = emptyList(),
+    val status: String = "draft",
+    val user_notes: String? = "",
+    val created_at: String? = null,
+    val updated_at: String? = null
+)
+
+data class CoverLetterDto(
+    val id: String,
+    val company_name: String,
+    val job_title: String,
+    val recipient_name: String? = "Hiring Team",
+    val letter_content: String,
+    val created_at: String? = null
+)
+
+data class CustomizationResponseData(
+    val has_customization: Boolean = false,
+    val customized_resume: CustomizedResumeDto? = null,
+    val cover_letter: CoverLetterDto? = null
+)
+
+data class ApplyAIResponseData(
+    val ready_for_review: Boolean? = false,
+    val requires_confirmation: Boolean? = false,
+    val application_method: String = "integrated",
+    val job_summary: Map<String, Any>? = null,
+    val applicant_summary: Map<String, Any>? = null,
+    val resume_details: Map<String, Any>? = null,
+    val cover_letter_details: Map<String, Any>? = null,
+    val notice: String? = null,
+    val application_id: String? = null,
+    val external_reference_id: String? = null,
+    val status: String? = null,
+    val redirect_url: String? = null
+)
+
+data class FreeCourseDto(
+    val id: String,
+    val title: String,
+    val platformName: String,
+    val provider: String,
+    val duration: String,
+    val level: String,
+    val skillCategory: String,
+    val contentPricingType: String, // "completely_free", "free_with_paid_certificate", "free_audit"
+    val pricingBadge: String = "100% Free",
+    val certificateIncluded: Boolean = false,
+    val description: String = "",
+    val url: String = "",
+    val modules: List<String> = emptyList(),
+    val skillsCovered: List<String> = emptyList(),
+    val relevanceScore: Int = 0
+)
+
+data class FreeCoursesResponseData(
+    val total_recommended: Int = 0,
+    val target_gaps: List<String> = emptyList(),
+    val courses: List<FreeCourseDto> = emptyList()
+)
+
+data class SkillLearningGuideDto(
+    val skillName: String,
+    val meaning: String,
+    val whyItMatters: String,
+    val prerequisites: List<String> = emptyList(),
+    val orderedTopics: List<String> = emptyList(),
+    val recommendedResources: List<Map<String, String>> = emptyList(),
+    val practicalExercises: List<String> = emptyList(),
+    val miniProjects: List<String> = emptyList(),
+    val portfolioProject: String = "",
+    val employerDemonstrationGuide: String = "",
+    val resumeAdditionTips: String = ""
+)
+
+data class AssessmentQuestionDto(
+    val id: String,
+    val question: String,
+    val options: List<String> = emptyList()
+)
+
+data class SkillAssessmentDto(
+    val assessment_id: String,
+    val skill_name: String,
+    val title: String,
+    val difficulty_level: String = "Intermediate",
+    val passing_score: Int = 70,
+    val questions: List<AssessmentQuestionDto> = emptyList(),
+    val practical_task: String = "",
+    val previous_attempt: Map<String, Any>? = null
+)
+
+data class AssessmentResultDto(
+    val attempt_id: String,
+    val skill_name: String,
+    val score_percent: Int,
+    val passed: Boolean,
+    val feedback: String,
+    val can_confirm_skill: Boolean
+)
+
+data class ReEvaluationResponseData(
+    val previous_score: Int,
+    val updated_score: Int,
+    val score_gain: Int,
+    val total_skills_count: Int,
+    val new_skills_added: List<String> = emptyList(),
+    val improvement_narrative: String,
+    val newly_matched_vacancies: List<Map<String, Any>> = emptyList()
+)

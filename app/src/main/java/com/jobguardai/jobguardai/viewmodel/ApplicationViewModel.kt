@@ -4,6 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jobguardai.jobguardai.data.model.Job
 import com.jobguardai.jobguardai.data.model.JobApplication
+import com.jobguardai.jobguardai.data.remote.ApiService
+import com.jobguardai.jobguardai.data.remote.ApplyAIResponseData
+import com.jobguardai.jobguardai.data.remote.ApplyWithAIRequest
+import com.jobguardai.jobguardai.data.remote.CoverLetterDto
+import com.jobguardai.jobguardai.data.remote.CustomizeResumeRequest
+import com.jobguardai.jobguardai.data.remote.CustomizedResumeDto
+import com.jobguardai.jobguardai.data.remote.RetrofitClient
+import com.jobguardai.jobguardai.data.remote.UpdateCustomizedResumeRequest
 import com.jobguardai.jobguardai.data.repository.ApplicationRepository
 import com.jobguardai.jobguardai.domain.usecase.ApplyForJobUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +26,10 @@ sealed class ApplicationState {
     data class Error(val message: String) : ApplicationState()
 }
 
-class ApplicationViewModel(private val repository: ApplicationRepository = ApplicationRepository()) : ViewModel() {
+class ApplicationViewModel(
+    private val repository: ApplicationRepository = ApplicationRepository(),
+    private val apiService: ApiService = RetrofitClient.getApiService()
+) : ViewModel() {
 
     private val applyUseCase = ApplyForJobUseCase(repository)
 
@@ -26,6 +37,29 @@ class ApplicationViewModel(private val repository: ApplicationRepository = Appli
 
     private val _submissionState = MutableStateFlow<ApplicationState>(ApplicationState.Idle)
     val submissionState: StateFlow<ApplicationState> = _submissionState.asStateFlow()
+
+    // --- Customized Resume State ---
+    private val _customizedResume = MutableStateFlow<CustomizedResumeDto?>(null)
+    val customizedResume: StateFlow<CustomizedResumeDto?> = _customizedResume.asStateFlow()
+
+    private val _coverLetter = MutableStateFlow<CoverLetterDto?>(null)
+    val coverLetter: StateFlow<CoverLetterDto?> = _coverLetter.asStateFlow()
+
+    private val _isLoadingCustomization = MutableStateFlow(false)
+    val isLoadingCustomization: StateFlow<Boolean> = _isLoadingCustomization.asStateFlow()
+
+    // --- Apply With AI State ---
+    private val _applyAiPreview = MutableStateFlow<ApplyAIResponseData?>(null)
+    val applyAiPreview: StateFlow<ApplyAIResponseData?> = _applyAiPreview.asStateFlow()
+
+    private val _applyAiResult = MutableStateFlow<ApplyAIResponseData?>(null)
+    val applyAiResult: StateFlow<ApplyAIResponseData?> = _applyAiResult.asStateFlow()
+
+    private val _isApplyingAi = MutableStateFlow(false)
+    val isApplyingAi: StateFlow<Boolean> = _isApplyingAi.asStateFlow()
+
+    private val _applyAiError = MutableStateFlow<String?>(null)
+    val applyAiError: StateFlow<String?> = _applyAiError.asStateFlow()
 
     init {
         refreshApplications()
@@ -48,5 +82,134 @@ class ApplicationViewModel(private val repository: ApplicationRepository = Appli
                 _submissionState.value = ApplicationState.Error(it.message ?: "Submission failed")
             }
         }
+    }
+
+    fun loadCustomizedResume(jobId: String) {
+        viewModelScope.launch {
+            _isLoadingCustomization.value = true
+            try {
+                val res = apiService.getCustomizedResume(jobId)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val data = res.body()!!.data
+                    if (data != null && data.has_customization) {
+                        _customizedResume.value = data.customized_resume
+                        _coverLetter.value = data.cover_letter
+                        return@launch
+                    }
+                }
+                // Generate if none exists
+                generateCustomizedResume(jobId)
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isLoadingCustomization.value = false
+            }
+        }
+    }
+
+    fun generateCustomizedResume(jobId: String) {
+        viewModelScope.launch {
+            _isLoadingCustomization.value = true
+            try {
+                val res = apiService.customizeResume(CustomizeResumeRequest(job_id = jobId))
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val data = res.body()!!.data
+                    _customizedResume.value = data?.customized_resume
+                    _coverLetter.value = data?.cover_letter
+                }
+            } catch (e: Exception) {
+                // Handled
+            } finally {
+                _isLoadingCustomization.value = false
+            }
+        }
+    }
+
+    fun updateCustomizedResumeStatus(id: String, status: String, summary: String? = null, notes: String? = null) {
+        viewModelScope.launch {
+            try {
+                val res = apiService.updateCustomizedResume(
+                    UpdateCustomizedResumeRequest(id = id, status = status, customized_summary = summary, user_notes = notes)
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val cur = _customizedResume.value
+                    if (cur != null) {
+                        _customizedResume.value = cur.copy(
+                            status = status,
+                            customized_summary = summary ?: cur.customized_summary,
+                            user_notes = notes ?: cur.user_notes
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                // Handled
+            }
+        }
+    }
+
+    fun prepareApplyWithAI(jobId: String, customizedResumeId: String? = null) {
+        viewModelScope.launch {
+            _isApplyingAi.value = true
+            _applyAiError.value = null
+            _applyAiPreview.value = null
+            try {
+                val res = apiService.applyWithAI(
+                    ApplyWithAIRequest(
+                        job_id = jobId,
+                        customized_resume_id = customizedResumeId,
+                        include_cover_letter = true,
+                        confirm_submission = false
+                    )
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _applyAiPreview.value = res.body()!!.data
+                } else {
+                    _applyAiError.value = res.body()?.message ?: "Failed to generate application preview"
+                }
+            } catch (e: Exception) {
+                _applyAiError.value = e.message ?: "Network error preparing application preview"
+            } finally {
+                _isApplyingAi.value = false
+            }
+        }
+    }
+
+    fun confirmApplyWithAI(
+        jobId: String,
+        customizedResumeId: String? = null,
+        includeCoverLetter: Boolean = true,
+        coverNote: String? = null
+    ) {
+        viewModelScope.launch {
+            _isApplyingAi.value = true
+            _applyAiError.value = null
+            try {
+                val res = apiService.applyWithAI(
+                    ApplyWithAIRequest(
+                        job_id = jobId,
+                        customized_resume_id = customizedResumeId,
+                        include_cover_letter = includeCoverLetter,
+                        cover_note = coverNote,
+                        confirm_submission = true
+                    )
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _applyAiResult.value = res.body()!!.data
+                    refreshApplications()
+                } else {
+                    _applyAiError.value = res.body()?.message ?: "Application submission was not approved by provider"
+                }
+            } catch (e: Exception) {
+                _applyAiError.value = e.message ?: "Network error submitting application"
+            } finally {
+                _isApplyingAi.value = false
+            }
+        }
+    }
+
+    fun clearApplyAiState() {
+        _applyAiPreview.value = null
+        _applyAiResult.value = null
+        _applyAiError.value = null
     }
 }
