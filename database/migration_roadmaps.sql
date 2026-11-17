@@ -67,3 +67,4 @@ VALUES
 
 ('course_room', 'Data Persistence with Room & Offline-First Caching', 'Android Developers Official', '4 Hours', 'Intermediate', 'Room', 'Store and cache relational data locally with Room SQLite abstraction and observe changes via Flow.', 'https://developer.android.com/training/data-storage/room', '["Entities, DAOs, and Database Builder","TypeConverters and Migrations","Reactive Queries with Kotlin Flow","Network-Bound Resource Pattern"]', 1)
 ON DUPLICATE KEY UPDATE title=VALUES(title), url=VALUES(url), description=VALUES(description);
+

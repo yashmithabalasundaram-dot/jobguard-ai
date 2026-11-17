@@ -144,3 +144,4 @@ jsonSuccess([
     'resumeOverallScore'=> $resumeAnalysis ? intval($resumeAnalysis['overall_score']) : null,
     'recommendations'   => $matchedResults
 ], 'Resume matched against real available jobs successfully');
+
