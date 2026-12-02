@@ -13,12 +13,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jobguardai.jobguardai.ui.components.BottomNavigationBar
+import com.jobguardai.jobguardai.ui.components.TrendingAppBackground
 import com.jobguardai.jobguardai.ui.screens.AIAnalysisProgressScreen
 import com.jobguardai.jobguardai.ui.screens.AIHelpAssistantScreen
 import com.jobguardai.jobguardai.ui.screens.AILearningRoadmapScreen
 import com.jobguardai.jobguardai.ui.screens.AIResumeBuilderScreen
 import com.jobguardai.jobguardai.ui.screens.ApplicationSubmittedScreen
 import com.jobguardai.jobguardai.ui.screens.ApplicationTrackerScreen
+import com.jobguardai.jobguardai.ui.screens.CareerPortalViewerScreen
 import com.jobguardai.jobguardai.ui.screens.CompanyProfileScreen
 import com.jobguardai.jobguardai.ui.screens.CourseDetailsScreen
 import com.jobguardai.jobguardai.ui.screens.CreateAccountScreen
@@ -29,6 +31,7 @@ import com.jobguardai.jobguardai.ui.screens.HomeDashboardScreen
 import com.jobguardai.jobguardai.ui.screens.JobDetailsScreen
 import com.jobguardai.jobguardai.ui.screens.JobFiltersScreen
 import com.jobguardai.jobguardai.ui.screens.LoginScreen
+import com.jobguardai.jobguardai.ui.screens.MainTabPagerScreen
 import com.jobguardai.jobguardai.ui.screens.MyProfileScreen
 import com.jobguardai.jobguardai.ui.screens.NotificationsScreen
 import com.jobguardai.jobguardai.ui.screens.OnboardingScreen
@@ -53,17 +56,19 @@ import com.jobguardai.jobguardai.ui.screens.VerifyEmailScreen
 fun AppNavigation(
     navController: NavHostController = rememberNavController()
 ) {
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        bottomBar = {
-            BottomNavigationBar(navController = navController)
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+    TrendingAppBackground {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            bottomBar = {
+                BottomNavigationBar(navController = navController)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
             NavHost(
                 navController = navController,
                 startDestination = ScreenRoutes.Splash.route
@@ -105,10 +110,10 @@ fun AppNavigation(
                     ResumeAnalysisResultsScreen(navController = navController)
                 }
                 composable(ScreenRoutes.HomeDashboard.route) {
-                    HomeDashboardScreen(navController = navController)
+                    MainTabPagerScreen(navController = navController, initialTab = 0)
                 }
                 composable(ScreenRoutes.SearchJobs.route) {
-                    SearchJobsScreen(navController = navController)
+                    MainTabPagerScreen(navController = navController, initialTab = 1)
                 }
                 composable(ScreenRoutes.JobFilters.route) {
                     JobFiltersScreen(navController = navController)
@@ -121,7 +126,7 @@ fun AppNavigation(
                     JobDetailsScreen(navController = navController, jobId = jobId)
                 }
                 composable(ScreenRoutes.SavedJobs.route) {
-                    SavedJobsScreen(navController = navController)
+                    MainTabPagerScreen(navController = navController, initialTab = 2)
                 }
                 composable(
                     route = ScreenRoutes.CompanyProfile.route,
@@ -158,7 +163,7 @@ fun AppNavigation(
                     ApplicationSubmittedScreen(navController = navController)
                 }
                 composable(ScreenRoutes.ApplicationTracker.route) {
-                    ApplicationTrackerScreen(navController = navController)
+                    MainTabPagerScreen(navController = navController, initialTab = 3)
                 }
                 composable(ScreenRoutes.SkillGapAnalysis.route) {
                     SkillGapAnalysisScreen(navController = navController)
@@ -196,8 +201,11 @@ fun AppNavigation(
                 composable(ScreenRoutes.Notifications.route) {
                     NotificationsScreen(navController = navController)
                 }
+                composable(ScreenRoutes.OfficeVault.route) {
+                    MainTabPagerScreen(navController = navController, initialTab = 4)
+                }
                 composable(ScreenRoutes.MyProfile.route) {
-                    MyProfileScreen(navController = navController)
+                    MainTabPagerScreen(navController = navController, initialTab = 5)
                 }
                 composable(ScreenRoutes.SettingsPrivacy.route) {
                     SettingsPrivacyScreen(navController = navController)
@@ -205,7 +213,39 @@ fun AppNavigation(
                 composable(ScreenRoutes.AIHelpAssistant.route) {
                     AIHelpAssistantScreen(navController = navController)
                 }
+                composable(ScreenRoutes.AdminScrapingStatus.route) {
+                    com.jobguardai.jobguardai.ui.screens.AdminScrapingStatusScreen(navController = navController)
+                }
+                composable(
+                    route = ScreenRoutes.CareerPortalViewer.route,
+                    arguments = listOf(
+                        navArgument("url") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("jobId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("title") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("company") { type = NavType.StringType; defaultValue = "" }
+                    )
+                ) { backStackEntry ->
+                    val url = backStackEntry.arguments?.getString("url")?.let {
+                        try { java.net.URLDecoder.decode(it, "UTF-8") } catch (_: Exception) { it }
+                    } ?: ""
+                    val jobId = backStackEntry.arguments?.getString("jobId") ?: ""
+                    val title = backStackEntry.arguments?.getString("title")?.let {
+                        try { java.net.URLDecoder.decode(it, "UTF-8") } catch (_: Exception) { it }
+                    } ?: ""
+                    val company = backStackEntry.arguments?.getString("company")?.let {
+                        try { java.net.URLDecoder.decode(it, "UTF-8") } catch (_: Exception) { it }
+                    } ?: ""
+
+                    CareerPortalViewerScreen(
+                        navController = navController,
+                        portalUrl = url,
+                        jobId = jobId,
+                        jobTitle = title,
+                        companyName = company
+                    )
+                }
             }
+        }
         }
     }
 }

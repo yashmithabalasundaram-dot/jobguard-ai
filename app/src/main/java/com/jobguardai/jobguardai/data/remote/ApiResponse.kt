@@ -1,5 +1,7 @@
 package com.jobguardai.jobguardai.data.remote
 
+import com.google.gson.annotations.SerializedName
+
 data class ApiResponse<T>(
     val success: Boolean,
     val status: Int,
@@ -70,15 +72,18 @@ data class JobSearchData(
 )
 
 data class JobDto(
-    val id: String,
-    val title: String,
-    val company: String,
+    val id: String = "",
+    val title: String = "",
+    val company: String = "",
+    val companyWebsite: String? = "",
+    val companyEmail: String? = "",
+    val companyPhone: String? = "",
     val companyLogo: String = "",
-    val location: String,
-    val type: String,
-    val salary: String,
-    val experience: String,
-    val description: String,
+    val location: String = "Remote",
+    val type: String = "Full-Time",
+    val salary: String = "Competitive",
+    val experience: String = "Not Specified",
+    val description: String = "",
     val requirements: List<String> = emptyList(),
     val skills: List<String> = emptyList(),
     val isSaved: Boolean = false,
@@ -86,7 +91,85 @@ data class JobDto(
     val scamReason: String? = null,
     val matchScore: Int = 85,
     val deadline: String = "",
-    val externalUrl: String = ""
+    val externalUrl: String = "",
+    val workMode: String? = "Remote",
+    val sourceName: String? = "Verified Partner",
+    val sourceId: String? = "",
+    val salaryMin: Int? = null,
+    val salaryMax: Int? = null,
+    val postedDate: String? = null
+)
+
+// --- Dynamic Search Filters DTOs ---
+data class JobFiltersData(
+    val locations: List<String> = emptyList(),
+    val workModes: List<String> = emptyList(),
+    val jobTypes: List<String> = emptyList(),
+    val topSkills: List<String> = emptyList(),
+    val sources: List<JobSourceDto> = emptyList(),
+    val salaryRanges: List<SalaryRangeDto> = emptyList()
+)
+
+data class JobSourceDto(
+    val id: String,
+    val source_name: String = "",
+    val source_type: String = "",
+    val total_collected: Int = 0
+)
+
+data class SalaryRangeDto(
+    val label: String,
+    val min: Int
+)
+
+// --- Admin Scraping & Crawler Monitor DTOs ---
+data class AdminScrapingStatusData(
+    val overview: ScrapingOverviewDto,
+    val sources: List<AdminJobSourceDto> = emptyList(),
+    @SerializedName("recent_logs", alternate = ["recentLogs"]) val recent_logs: List<ScrapingLogDto> = emptyList()
+)
+
+data class ScrapingOverviewDto(
+    @SerializedName("total_vacancies", alternate = ["totalVacancies"]) val totalVacancies: Int = 0,
+    @SerializedName("active_vacancies", alternate = ["activeVacancies"]) val activeVacancies: Int = 0,
+    @SerializedName("expired_vacancies", alternate = ["expiredVacancies"]) val expiredVacancies: Int = 0,
+    @SerializedName("flagged_suspicious", alternate = ["flaggedSuspicious"]) val flaggedSuspicious: Int = 0,
+    @SerializedName("supported_sources_count", alternate = ["supportedSourcesCount"]) val supportedSourcesCount: Int = 0,
+    @SerializedName("total_duplicates_resolved", alternate = ["totalDuplicatesResolved"]) val totalDuplicatesResolved: Int = 0,
+    @SerializedName("system_status", alternate = ["systemStatus"]) val systemStatus: String = "Operational",
+    @SerializedName("last_updated", alternate = ["lastUpdated"]) val lastUpdated: String = ""
+)
+
+data class AdminJobSourceDto(
+    val id: String,
+    @SerializedName("source_name", alternate = ["sourceName"]) val source_name: String = "",
+    @SerializedName("source_type", alternate = ["sourceType"]) val source_type: String = "",
+    @SerializedName("base_url", alternate = ["baseUrl"]) val base_url: String? = null,
+    val enabled: Int = 1,
+    @SerializedName("scraping_status", alternate = ["scrapingStatus"]) val scraping_status: String = "idle",
+    @SerializedName("last_scraped_at", alternate = ["lastScrapedAt"]) val last_scraped_at: String? = null,
+    @SerializedName("total_collected", alternate = ["totalCollected"]) val total_collected: Int = 0,
+    @SerializedName("scrape_interval_minutes", alternate = ["scrapeIntervalMinutes"]) val scrape_interval_minutes: Int = 360,
+    @SerializedName("error_message", alternate = ["errorMessage"]) val error_message: String? = null
+)
+
+data class ScrapingLogDto(
+    val id: String,
+    @SerializedName("source_id", alternate = ["sourceId"]) val source_id: String = "",
+    @SerializedName("source_name", alternate = ["sourceName"]) val source_name: String? = null,
+    @SerializedName("started_at", alternate = ["startedAt"]) val started_at: String = "",
+    @SerializedName("completed_at", alternate = ["completedAt"]) val completed_at: String? = null,
+    @SerializedName("collected_count", alternate = ["collectedCount"]) val collected_count: Int = 0,
+    @SerializedName("updated_count", alternate = ["updatedCount"]) val updated_count: Int = 0,
+    @SerializedName("duplicate_count", alternate = ["duplicateCount"]) val duplicate_count: Int = 0,
+    val status: String = "success",
+    @SerializedName("error_message", alternate = ["errorMessage"]) val error_message: String? = null
+)
+
+data class TriggerScrapeResponseData(
+    val triggered_source: String = "all",
+    val return_code: Int = 0,
+    val console_output: List<String> = emptyList()
 )
 
 data class JobMatchDto(
@@ -118,6 +201,21 @@ data class JobMatchResponseData(
     val userSkills: List<String> = emptyList(),
     val resumeOverallScore: Int? = null,
     val recommendations: List<JobMatchDto> = emptyList()
+)
+
+data class SingleJobMatchData(
+    val job_id: String = "",
+    val job_title: String = "",
+    val company_name: String = "",
+    val compatibility_score: Int = 80,
+    val recommendation_choice: String = "Recommended Match",
+    val matched_skills: List<String> = emptyList(),
+    val missing_skills: List<String> = emptyList(),
+    val mandatory_passed: Boolean = true,
+    val explanation: String = "",
+    val application_url: String = "",
+    val ai_application_pitch: String = "",
+    val key_advice: List<String> = emptyList()
 )
 
 data class DashboardStatsData(
@@ -415,4 +513,18 @@ data class ReEvaluationResponseData(
     val new_skills_added: List<String> = emptyList(),
     val improvement_narrative: String,
     val newly_matched_vacancies: List<Map<String, Any>> = emptyList()
+)
+
+data class OfficeDocumentDto(
+    val id: String,
+    val user_id: String? = null,
+    val title: String,
+    val category: String = "Other",
+    val original_filename: String = "",
+    val mime_type: String = "application/octet-stream",
+    val file_size: Long = 0L,
+    val sha256_hash: String = "",
+    val is_encrypted: Boolean = true,
+    val notes: String? = null,
+    val created_at: String = ""
 )

@@ -49,7 +49,17 @@ sealed class ScreenRoutes(val route: String) {
     }
     object AIResumeBuilder : ScreenRoutes("ai_resume_builder")
     object Notifications : ScreenRoutes("notifications")
+    object OfficeVault : ScreenRoutes("office_vault")
     object MyProfile : ScreenRoutes("my_profile")
     object SettingsPrivacy : ScreenRoutes("settings_privacy")
     object AIHelpAssistant : ScreenRoutes("ai_help_assistant")
+    object AdminScrapingStatus : ScreenRoutes("admin_scraping_status")
+    object CareerPortalViewer : ScreenRoutes("career_portal_viewer?url={url}&jobId={jobId}&title={title}&company={company}") {
+        fun createRoute(url: String, jobId: String, title: String = "", company: String = ""): String {
+            val encodedUrl = java.net.URLEncoder.encode(url, "UTF-8")
+            val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+            val encodedCompany = java.net.URLEncoder.encode(company, "UTF-8")
+            return "career_portal_viewer?url=$encodedUrl&jobId=$jobId&title=$encodedTitle&company=$encodedCompany"
+        }
+    }
 }

@@ -30,18 +30,24 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.jobguardai.jobguardai.data.local.SessionManager
+import com.jobguardai.jobguardai.data.remote.RetrofitClient
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -164,24 +170,79 @@ fun SettingsPrivacyScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundLight)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
     ) {
-        // Header
-        Row(
+        // Pinned / Sticky Header
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            color = BackgroundLight,
+            shadowElevation = 2.dp
         ) {
-            IconButton(onClick = { navController.popBackStack() }) {
-                Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Settings & History",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Settings & History",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+        // 0. APPEARANCE (Dark Theme / Light Theme)
+        val isDarkTheme by com.jobguardai.jobguardai.ui.theme.ThemeManager.isDarkTheme.collectAsState()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Text(text = "App Appearance", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = "Choose between Light Theme and Dark Blue & Lavender Theme", fontSize = 12.sp, color = TextSecondary)
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { com.jobguardai.jobguardai.ui.theme.ThemeManager.setDarkTheme(context, false) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (!isDarkTheme) EmeraldSecondary else Color.Transparent,
+                            contentColor = if (!isDarkTheme) Color.White else DeepTealPrimary
+                        )
+                    ) {
+                        Text("☀️ Light Theme", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { com.jobguardai.jobguardai.ui.theme.ThemeManager.setDarkTheme(context, true) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (isDarkTheme) DeepTealPrimary else Color.Transparent,
+                            contentColor = if (isDarkTheme) Color.White else DeepTealPrimary
+                        )
+                    ) {
+                        Text("🌙 Dark Theme", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -209,7 +270,12 @@ fun SettingsPrivacyScreen(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = "Email Alerts", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text(text = "Receive application status updates & job matches via email", fontSize = 12.sp, color = TextSecondary)
+                        val userEmail = remember { com.jobguardai.jobguardai.data.local.SessionManager.getInstance(context).getUserEmail() }
+                        Text(
+                            text = if (userEmail.isNotBlank()) "Automated E2E alerts for applied, interview & selected jobs ($userEmail)" else "Automated E2E alerts for applied, interview & selected jobs",
+                            fontSize = 12.sp,
+                            color = TextSecondary
+                        )
                     }
                     Switch(
                         checked = emailAlerts,
@@ -234,12 +300,24 @@ fun SettingsPrivacyScreen(
 
                 if (whatsappAlerts) {
                     Spacer(modifier = Modifier.height(10.dp))
+                    val liveWaCheck = remember(whatsappNumber) {
+                        if (whatsappNumber.isNotBlank()) com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(whatsappNumber) else null
+                    }
                     InputField(
                         value = whatsappNumber,
                         onValueChange = { whatsappNumber = it },
-                        label = "WhatsApp Number",
-                        placeholder = "+1 (555) 000-0000"
+                        label = "WhatsApp Number *",
+                        placeholder = "+91 9876543210"
                     )
+                    if (liveWaCheck != null && !liveWaCheck.isValid) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = liveWaCheck.error ?: "Invalid phone number",
+                            fontSize = 12.sp,
+                            color = Color(0xFFDC2626),
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "By enabling, you consent to receive JobGuard AI notifications via WhatsApp.",
@@ -276,6 +354,13 @@ fun SettingsPrivacyScreen(
                 PrimaryButton(
                     text = if (isSavingPrefs) "Saving Preferences..." else "Save Notification Settings",
                     onClick = {
+                        if (whatsappAlerts) {
+                            val waCheck = com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(whatsappNumber)
+                            if (!waCheck.isValid) {
+                                Toast.makeText(context, waCheck.error ?: "Invalid phone number", Toast.LENGTH_LONG).show()
+                                return@PrimaryButton
+                            }
+                        }
                         notificationsViewModel.updatePreferences(
                             emailAlerts = emailAlerts,
                             whatsappAlerts = whatsappAlerts,
@@ -284,12 +369,20 @@ fun SettingsPrivacyScreen(
                             whatsappNumber = whatsappNumber
                         ) { success ->
                             if (success) {
-                                Toast.makeText(context, "Notification preferences updated!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Automated encrypted alert preferences saved!", Toast.LENGTH_SHORT).show()
                             } else {
                                 Toast.makeText(context, "Failed to save preferences", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Only JobGuard AI sends automated end-to-end encrypted alerts when you apply, get shortlisted for an interview, or receive a selection update.",
+                    fontSize = 11.sp,
+                    color = MutedGreyGreenText,
+                    lineHeight = 15.sp
                 )
             }
         }
@@ -611,6 +704,38 @@ fun SettingsPrivacyScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Scraping & Crawler Monitor Link Banner
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = DeepTealPrimary.copy(alpha = 0.08f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            navController.navigate(ScreenRoutes.AdminScrapingStatus.route)
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(DeepTealPrimary, RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(imageVector = Icons.Default.Security, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "Vacancy Crawler & Scraping Engine", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepTealPrimary)
+                            Text(text = "Monitor live sources, run crawls & check deduplication", fontSize = 12.sp, color = TextSecondary)
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(text = "Frequently Asked Questions:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
@@ -658,7 +783,108 @@ fun SettingsPrivacyScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 5b. SERVER & PHONE CONNECTION CARD
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Wifi,
+                        contentDescription = null,
+                        tint = DeepTealPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Phone & Emulator Server Bridge", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                val session = remember { SessionManager.getInstance(context) }
+                var customServerInput by remember { mutableStateOf(session.getServerIp()) }
+                var testStatus by remember { mutableStateOf<String?>(null) }
+                var isTesting by remember { mutableStateOf(false) }
+
+                Text(
+                    text = "Connected Server: ${RetrofitClient.currentWorkingHost ?: "Auto-detecting (127.0.0.1 / ${RetrofitClient.LAN_HOST})"}",
+                    fontSize = 13.sp,
+                    color = DeepTealPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Seamlessly connects on physical phone (via Wi-Fi ADB 127.0.0.1 / LAN ${RetrofitClient.LAN_HOST}) and Android emulator (10.0.2.2).",
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    lineHeight = 16.sp
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = customServerInput,
+                    onValueChange = {
+                        customServerInput = it
+                        session.saveServerIp(it)
+                        RetrofitClient.currentWorkingHost = if (it.isNotBlank()) it.trim() else null
+                    },
+                    label = { Text("Custom Server IP (Optional)", fontSize = 12.sp) },
+                    placeholder = { Text("e.g. 172.23.54.137 or 192.168.1.100", fontSize = 12.sp) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = {
+                            coroutineScope.launch {
+                                isTesting = true
+                                testStatus = "Testing..."
+                                try {
+                                    val res = RetrofitClient.getApiService().searchJobs(limit = 1)
+                                    if (res.isSuccessful) {
+                                        testStatus = " Connected (${RetrofitClient.currentWorkingHost ?: "OK"})"
+                                    } else {
+                                        testStatus = " Error HTTP ${res.code()}"
+                                    }
+                                } catch (e: Exception) {
+                                    testStatus = " Failed: ${e.message?.take(25)}"
+                                } finally {
+                                    isTesting = false
+                                }
+                            }
+                        },
+                        enabled = !isTesting,
+                        colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(if (isTesting) "Checking..." else "Test Connection", fontSize = 13.sp)
+                    }
+
+                    testStatus?.let {
+                        Text(
+                            text = it,
+                            fontSize = 12.sp,
+                            color = if (it.contains("Connected")) EmeraldSecondary else WarningRed,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         // 6. LOGOUT BUTTON (Triggers confirmation dialog)
         OutlinedButton(
@@ -677,5 +903,6 @@ fun SettingsPrivacyScreen(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 }

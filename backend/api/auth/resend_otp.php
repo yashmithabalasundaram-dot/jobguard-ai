@@ -9,6 +9,7 @@ handleCors();
 
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/utils/response.php';
+require_once dirname(__DIR__, 2) . '/utils/mailer.php';
 require_once dirname(__DIR__, 2) . '/middleware/validation.php';
 require_once dirname(__DIR__, 2) . '/middleware/auth_middleware.php';
 
@@ -24,17 +25,18 @@ $db = getDatabaseConnection();
 $user = null;
 
 if ($token) {
-    $stmt = $db->prepare("SELECT id, email FROM users WHERE auth_token = :token LIMIT 1");
+    $stmt = $db->prepare("SELECT id, full_name, email, phone FROM users WHERE auth_token = :token LIMIT 1");
     $stmt->execute([':token' => $token]);
     $user = $stmt->fetch();
-} elseif ($email) {
-    $stmt = $db->prepare("SELECT id, email FROM users WHERE email = :email LIMIT 1");
+}
+if (!$user && $email) {
+    $stmt = $db->prepare("SELECT id, full_name, email, phone FROM users WHERE LOWER(email) = :email LIMIT 1");
     $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
 }
 
 if (!$user) {
-    jsonError('User account not found', 404);
+    jsonError('User account not found. Please register or log in again.', 404);
 }
 
 $newOtp = str_pad((string)random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
@@ -49,7 +51,16 @@ $updateStmt->execute([
     ':id'  => $user['id']
 ]);
 
+$smsRes  = sendOtpSms($user['phone'] ?? '', $newOtp, $user['full_name'] ?? '');
+$mailRes = sendOtpEmail($user['email'], $newOtp, $user['full_name'] ?? '');
+
+$targetPhone = $user['phone'] ?: $user['email'];
 jsonSuccess([
-    'otp_code' => $newOtp,
-    'email'    => $user['email']
-], 'A new 4-digit verification code has been generated.');
+    'otp_code'   => $newOtp,
+    'email'      => $user['email'],
+    'phone'      => $user['phone'] ?: '',
+    'sms_sent'   => $smsRes['sent'] ? 'true' : 'false',
+    'email_sent' => $mailRes['sent'] ? 'true' : 'false'
+], $smsRes['sent']
+    ? "A new 4-digit OTP has been sent via SMS to {$targetPhone}"
+    : "New 4-digit OTP for {$targetPhone}: {$newOtp}");

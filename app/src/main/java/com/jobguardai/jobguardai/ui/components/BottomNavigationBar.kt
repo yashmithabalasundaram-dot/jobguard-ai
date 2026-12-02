@@ -1,45 +1,79 @@
 package com.jobguardai.jobguardai.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Assignment
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
+import com.jobguardai.jobguardai.ui.theme.BorderColor
 import com.jobguardai.jobguardai.ui.theme.DeepTealPrimary
 import com.jobguardai.jobguardai.ui.theme.EmeraldSecondary
+import com.jobguardai.jobguardai.ui.theme.MintGreenHighlight
 import com.jobguardai.jobguardai.ui.theme.MutedGreyGreenText
 import com.jobguardai.jobguardai.ui.theme.PureWhiteCard
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 data class BottomNavItem(
     val title: String,
     val route: String,
-    val icon: ImageVector
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
 )
 
 val bottomNavItems = listOf(
-    BottomNavItem("Home", ScreenRoutes.HomeDashboard.route, Icons.Default.Home),
-    BottomNavItem("Search", ScreenRoutes.SearchJobs.route, Icons.Default.Search),
-    BottomNavItem("Saved", ScreenRoutes.SavedJobs.route, Icons.Default.Bookmark),
-    BottomNavItem("Apps", ScreenRoutes.ApplicationTracker.route, Icons.AutoMirrored.Filled.Assignment),
-    BottomNavItem("Profile", ScreenRoutes.MyProfile.route, Icons.Default.Person)
+    BottomNavItem("Home", ScreenRoutes.HomeDashboard.route, Icons.Rounded.Home, Icons.Outlined.Home),
+    BottomNavItem("Search", ScreenRoutes.SearchJobs.route, Icons.Rounded.ManageSearch, Icons.Rounded.Search),
+    BottomNavItem("Saved", ScreenRoutes.SavedJobs.route, Icons.Rounded.Bookmark, Icons.Outlined.BookmarkBorder),
+    BottomNavItem("Tracker", ScreenRoutes.ApplicationTracker.route, Icons.Rounded.FactCheck, Icons.Outlined.FactCheck),
+    BottomNavItem("Vault", ScreenRoutes.OfficeVault.route, Icons.Rounded.Lock, Icons.Outlined.Lock),
+    BottomNavItem("Profile", ScreenRoutes.MyProfile.route, Icons.Rounded.Person, Icons.Outlined.Person)
 )
 
 @Composable
@@ -51,45 +85,128 @@ fun BottomNavigationBar(navController: NavController) {
     val mainRoutes = bottomNavItems.map { it.route }
     if (currentRoute !in mainRoutes) return
 
-    NavigationBar(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = PureWhiteCard,
-        tonalElevation = 8.dp
+    val currentTabIndex by MainTabCoordinator.currentTab.collectAsState()
+    val pagerPosition by MainTabCoordinator.pagerPosition.collectAsState()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
     ) {
-        bottomNavItems.forEach { item ->
-            val isSelected = currentRoute == item.route
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = {
-                    if (currentRoute != item.route) {
-                        navController.navigate(item.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Unified touch & drag handler: tap snaps smoothly, drag slides both pill & pager 1:1
+                .pointerInput(bottomNavItems.size) {
+                    val touchSlop = viewConfiguration.touchSlop
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val tabWidth = size.width / bottomNavItems.size.toFloat()
+                        val startX = down.position.x
+                        var lastX = startX
+                        var isDragging = false
+
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id }
+                                    ?: event.changes.firstOrNull()
+                                    ?: break
+                                lastX = change.position.x
+
+                                if (!isDragging && abs(lastX - startX) > touchSlop) {
+                                    isDragging = true
+                                }
+
+                                if (!change.pressed) {
+                                    break
+                                }
+
+                                if (isDragging) {
+                                    change.consume()
+                                    val fraction = ((lastX / tabWidth) - 0.5f)
+                                        .coerceIn(0f, bottomNavItems.lastIndex.toFloat())
+                                    MainTabCoordinator.dragToFraction(fraction)
+                                }
                             }
-                            launchSingleTop = true
-                            restoreState = true
+                        } finally {
+                            val targetTab = (lastX / tabWidth)
+                                .toInt()
+                                .coerceIn(0, bottomNavItems.lastIndex)
+                            MainTabCoordinator.selectTab(targetTab)
                         }
                     }
                 },
-                icon = {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.title,
-                        tint = if (isSelected) DeepTealPrimary else MutedGreyGreenText
-                    )
-                },
-                label = {
-                    Text(
-                        text = item.title,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) DeepTealPrimary else MutedGreyGreenText
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = EmeraldSecondary.copy(alpha = 0.15f)
+            shape = RoundedCornerShape(26.dp),
+            color = PureWhiteCard,
+            border = BorderStroke(1.dp, BorderColor),
+            shadowElevation = 6.dp
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+                val tabWidthPx = constraints.maxWidth / bottomNavItems.size.toFloat()
+                val tabWidthDp = maxWidth / bottomNavItems.size
+
+                // Continuously sliding pill indicator behind the icons
+                Box(
+                    modifier = Modifier
+                        .offset {
+                            IntOffset((pagerPosition * tabWidthPx).roundToInt(), 0)
+                        }
+                        .width(tabWidthDp)
+                        .height(34.dp)
+                        .padding(horizontal = 6.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MintGreenHighlight)
                 )
-            )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    bottomNavItems.forEachIndexed { index, item ->
+                        val isSelected = currentTabIndex == index
+                        val iconTint by animateColorAsState(
+                            targetValue = if (isSelected) EmeraldSecondary else MutedGreyGreenText,
+                            label = "NavIconTint"
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 2.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier.height(30.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                    contentDescription = item.title,
+                                    tint = iconTint,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = item.title,
+                                fontSize = 10.sp,
+                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                color = if (isSelected) DeepTealPrimary else MutedGreyGreenText,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

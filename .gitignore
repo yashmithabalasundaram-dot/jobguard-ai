@@ -20,3 +20,7 @@ backend/uploads/resumes/*.pdf
 backend/uploads/resumes/*.docx
 backend/uploads/resumes/*.doc
 backend/uploads/resumes/*.txt
+backend/uploads/vault/*.enc
+backend/uploads/vault/*.bin
+__pycache__/
+*.pyc

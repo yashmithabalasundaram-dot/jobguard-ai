@@ -1,5 +1,6 @@
 package com.jobguardai.jobguardai.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.LocationOn
@@ -30,15 +31,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jobguardai.jobguardai.data.model.Job
-import com.jobguardai.jobguardai.ui.theme.BluePrimary
 import com.jobguardai.jobguardai.ui.theme.BorderColor
-import com.jobguardai.jobguardai.ui.theme.CyanAccent
+import com.jobguardai.jobguardai.ui.theme.DeepTealPrimary
+import com.jobguardai.jobguardai.ui.theme.EmeraldSecondary
+import com.jobguardai.jobguardai.ui.theme.FreshTealAccent
 import com.jobguardai.jobguardai.ui.theme.MatchGreen
+import com.jobguardai.jobguardai.ui.theme.MintGreenHighlight
 import com.jobguardai.jobguardai.ui.theme.ScamRed
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
@@ -54,10 +59,12 @@ fun JobCard(
         modifier = modifier
             .widthIn(max = 800.dp)
             .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(1.dp, BorderColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -69,17 +76,25 @@ fun JobCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
+                    // Modern Squircle Company Avatar
                     Box(
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(BluePrimary.copy(alpha = 0.1f)),
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        DeepTealPrimary.copy(alpha = 0.08f),
+                                        EmeraldSecondary.copy(alpha = 0.14f)
+                                    )
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = job.company.take(1).uppercase(),
-                            fontWeight = FontWeight.Bold,
-                            color = BluePrimary,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = DeepTealPrimary,
                             fontSize = 20.sp
                         )
                     }
@@ -87,69 +102,155 @@ fun JobCard(
                     Column {
                         Text(
                             text = job.title,
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            lineHeight = 20.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = job.company,
                             fontSize = 13.sp,
-                            color = TextSecondary
+                            fontWeight = FontWeight.Medium,
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
                 if (onSaveClick != null) {
-                    IconButton(onClick = onSaveClick) {
-                        Icon(
-                            imageVector = if (job.isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Save Job",
-                            tint = if (job.isSaved) BluePrimary else TextSecondary
-                        )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (job.isSaved) MintGreenHighlight else Color(0xFFF8FAFC)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconButton(onClick = onSaveClick, modifier = Modifier.size(38.dp)) {
+                            Icon(
+                                imageVector = if (job.isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = "Save Job",
+                                tint = if (job.isSaved) EmeraldSecondary else TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Location & Compensation Row
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFFF8FAFC))
+                    .padding(horizontal = 10.dp, vertical = 7.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
-                    tint = TextSecondary,
-                    modifier = Modifier.size(15.dp)
+                    tint = EmeraldSecondary,
+                    modifier = Modifier.size(14.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(text = job.location, fontSize = 12.sp, color = TextSecondary)
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(text = "• ${job.salary}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = job.location,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "• ${job.salary}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
+            // Bottom Tags & Verification Pill Row
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(BorderColor.copy(alpha = 0.6f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFF1F5F9))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
-                        Text(text = job.type, fontSize = 11.sp, color = TextPrimary, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = job.effectiveWorkMode,
+                            fontSize = 11.sp,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
 
-                    Box(
+                    val srcName = job.effectiveSourceName
+                    if (srcName.isNotBlank() && srcName != "Manual") {
+                        val displaySource = when {
+                            srcName.contains("Canonical", ignoreCase = true) -> "Canonical"
+                            srcName.contains("Arbeitnow", ignoreCase = true) -> "Arbeitnow"
+                            srcName.contains("RemoteOK", ignoreCase = true) -> "RemoteOK"
+                            srcName.contains("Jobicy", ignoreCase = true) -> "Jobicy"
+                            srcName.contains("We Work Remotely", ignoreCase = true) -> "WWR"
+                            else -> srcName.substringBefore("(").trim().take(12)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(DeepTealPrimary.copy(alpha = 0.08f))
+                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = displaySource,
+                                fontSize = 10.sp,
+                                color = DeepTealPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MatchGreen.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(MintGreenHighlight)
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
-                        Text(text = "${job.matchScore}% Match", fontSize = 11.sp, color = MatchGreen, fontWeight = FontWeight.Bold)
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = MatchGreen,
+                            modifier = Modifier.size(11.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "${job.matchScore}%",
+                            fontSize = 11.sp,
+                            color = MatchGreen,
+                            fontWeight = FontWeight.ExtraBold
+                        )
                     }
                 }
 
@@ -157,11 +258,16 @@ fun JobCard(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(ScamRed.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(ScamRed.copy(alpha = 0.12f))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Warning, contentDescription = null, tint = ScamRed, modifier = Modifier.size(12.dp))
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = ScamRed,
+                            modifier = Modifier.size(12.dp)
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(text = "Risk Alert", fontSize = 11.sp, color = ScamRed, fontWeight = FontWeight.Bold)
                     }
@@ -169,13 +275,18 @@ fun JobCard(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(CyanAccent.copy(alpha = 0.12f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(FreshTealAccent.copy(alpha = 0.14f))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Shield, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(12.dp))
+                        Icon(
+                            imageVector = Icons.Default.Shield,
+                            contentDescription = null,
+                            tint = EmeraldSecondary,
+                            modifier = Modifier.size(12.dp)
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Verified", fontSize = 11.sp, color = CyanAccent, fontWeight = FontWeight.Bold)
+                        Text(text = "Verified", fontSize = 11.sp, color = EmeraldSecondary, fontWeight = FontWeight.Bold)
                     }
                 }
             }

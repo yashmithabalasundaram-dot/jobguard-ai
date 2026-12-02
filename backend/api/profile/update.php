@@ -39,8 +39,25 @@ try {
         : $currentUser['full_name'];
 
     $phone = array_key_exists('phone', $input) && $input['phone'] !== null && trim($input['phone']) !== ''
-        ? sanitizeString($input['phone']) 
+        ? preg_replace('/[^\d+]/', '', sanitizeString($input['phone']))
         : ($currentUser['phone'] ?? '');
+
+    // Enforce unique phone across users (cannot claim another user's registered phone number)
+    $phoneDigits = preg_replace('/\D/', '', $phone);
+    if (strlen($phoneDigits) >= 10) {
+        $last10 = substr($phoneDigits, -10);
+        $dupPhone = $db->prepare("
+            SELECT id FROM users
+            WHERE id != :uid AND phone IS NOT NULL AND phone != ''
+              AND RIGHT(REGEXP_REPLACE(phone, '[^0-9]', ''), 10) = :last10
+            LIMIT 1
+        ");
+        $dupPhone->execute([':uid' => $currentUser['id'], ':last10' => $last10]);
+        if ($dupPhone->fetch()) {
+            $db->rollBack();
+            jsonError('This mobile number is already registered to another account.', 409);
+        }
+    }
 
     // 3. Resolve headline, bio, location
     $headline = array_key_exists('headline', $input) && $input['headline'] !== null

@@ -9,6 +9,7 @@ handleCors();
 
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/utils/response.php';
+require_once dirname(__DIR__, 2) . '/utils/mailer.php';
 require_once dirname(__DIR__, 2) . '/middleware/validation.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -16,18 +17,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $input = getJsonInput();
-$missing = requireFields($input, ['full_name', 'email', 'password']);
+$missing = requireFields($input, ['full_name', 'email', 'phone', 'password']);
 if (!empty($missing)) {
     jsonError('Missing required fields: ' . implode(', ', $missing), 422);
 }
 
 $fullName = sanitizeString($input['full_name']);
 $email    = strtolower(trim($input['email']));
-$phone    = sanitizeString($input['phone'] ?? '');
+$phone    = normalizePhone(sanitizeString($input['phone'] ?? ''));
 $password = trim($input['password']);
 
 if (!validateEmail($email)) {
-    jsonError('Invalid email address format', 422);
+    jsonError('Please enter a valid existing email address', 422);
+}
+
+$phoneDigits = preg_replace('/\D/', '', $phone);
+if (strlen($phoneDigits) < 10) {
+    jsonError('Please enter a valid 10-digit mobile phone number for OTP verification', 422);
 }
 
 if (strlen($password) < 6) {
@@ -36,11 +42,26 @@ if (strlen($password) < 6) {
 
 $db = getDatabaseConnection();
 
-// Check if email already registered
-$checkStmt = $db->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
-$checkStmt->execute([':email' => $email]);
-if ($checkStmt->fetch()) {
-    jsonError('An account with this email address already exists. Please log in.', 409);
+// Enforce strictly unique email AND unique mobile phone number (no duplicates allowed)
+$checkEmailStmt = $db->prepare("SELECT id FROM users WHERE LOWER(email) = :email LIMIT 1");
+$checkEmailStmt->execute([':email' => $email]);
+if ($checkEmailStmt->fetch()) {
+    jsonError('This email address is already registered. Please log in or use a different email.', 409);
+}
+
+$last10 = substr($phoneDigits, -10);
+$checkPhoneStmt = $db->prepare("
+    SELECT id FROM users
+    WHERE phone IS NOT NULL AND phone != ''
+      AND (
+          REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', '') = :phone
+          OR RIGHT(REGEXP_REPLACE(phone, '[^0-9]', ''), 10) = :last10
+      )
+    LIMIT 1
+");
+$checkPhoneStmt->execute([':phone' => $phone, ':last10' => $last10]);
+if ($checkPhoneStmt->fetch()) {
+    jsonError('This mobile number is already registered. Please log in or use a different number.', 409);
 }
 
 $userId = 'usr_' . bin2hex(random_bytes(10));
@@ -51,10 +72,10 @@ $otpCode = str_pad((string)random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
 try {
     $db->beginTransaction();
 
-    // 1. Insert User (using MySQL DATE_ADD for accurate timezone handling)
+    // 1. Insert User as pre-verified directly (OTP phase removed as requested)
     $userStmt = $db->prepare("
         INSERT INTO users (id, full_name, email, phone, password_hash, is_verified, verification_otp, otp_expires_at, auth_token, token_expires_at)
-        VALUES (:id, :name, :email, :phone, :hash, 0, :otp, DATE_ADD(NOW(), INTERVAL 24 HOUR), :token, DATE_ADD(NOW(), INTERVAL 30 DAY))
+        VALUES (:id, :name, :email, :phone, :hash, 1, :otp, DATE_ADD(NOW(), INTERVAL 24 HOUR), :token, DATE_ADD(NOW(), INTERVAL 30 DAY))
     ");
     $userStmt->execute([
         ':id'    => $userId,
@@ -92,6 +113,9 @@ try {
 
     $db->commit();
 
+    $smsRes  = sendOtpSms($phone, $otpCode, $fullName);
+    $mailRes = sendOtpEmail($email, $otpCode, $fullName);
+
     jsonSuccess([
         'token'       => $authToken,
         'user'        => [
@@ -99,10 +123,12 @@ try {
             'full_name'   => $fullName,
             'email'       => $email,
             'phone'       => $phone,
-            'is_verified' => false
+            'is_verified' => true
         ],
-        'otp_code'    => $otpCode, // Provided for easy development / verification on Android
-        'message'     => 'Registration successful. Verification code generated.'
+        'otp_code'    => $otpCode,
+        'sms_sent'    => $smsRes['sent'],
+        'email_sent'  => $mailRes['sent'],
+        'message'     => 'Registration successful. Account verified and logged in.'
     ], 'Account created successfully', 201);
 
 } catch (Exception $e) {

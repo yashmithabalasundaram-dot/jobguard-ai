@@ -40,12 +40,12 @@ fun PrimaryButton(
     val buttonModifier = modifier
         .widthIn(max = 600.dp)
         .fillMaxWidth()
-        .height(52.dp)
+        .height(54.dp)
 
     if (useGradient && enabled && !isLoading) {
         Box(
             modifier = buttonModifier
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(AiCardGradientStart, AiCardGradientEnd)
@@ -56,8 +56,8 @@ fun PrimaryButton(
             Button(
                 onClick = onClick,
                 enabled = enabled,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
                     contentColor = Color.White
@@ -65,7 +65,7 @@ fun PrimaryButton(
             ) {
                 Text(
                     text = text,
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelLarge
                 )
@@ -76,7 +76,7 @@ fun PrimaryButton(
             onClick = onClick,
             enabled = enabled && !isLoading,
             modifier = buttonModifier,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = effectiveColor,
                 contentColor = Color.White,

@@ -1,7 +1,29 @@
+import java.net.Inet4Address
+import java.net.NetworkInterface
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+fun detectHostLanIp(): String {
+    return try {
+        val interfaces = NetworkInterface.getNetworkInterfaces()?.toList() ?: emptyList()
+        val candidates = interfaces
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .flatMap { it.inetAddresses.toList() }
+            .filterIsInstance<Inet4Address>()
+            .map { it.hostAddress }
+            .filter { ip ->
+                ip.startsWith("192.168.") || ip.startsWith("172.") || ip.startsWith("10.")
+            }
+        candidates.firstOrNull { !it.startsWith("172.17.") } ?: candidates.firstOrNull() ?: "172.23.54.137"
+    } catch (_: Exception) {
+        "172.23.54.137"
+    }
+}
+
+val hostLanIp = detectHostLanIp()
 
 android {
     namespace = "com.jobguardai.jobguardai"
@@ -11,9 +33,10 @@ android {
         applicationId = "com.jobguardai.jobguardai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
+        buildConfigField("String", "LOCAL_SERVER_IP", "\"$hostLanIp\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -28,6 +51,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -45,6 +69,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
+    // Google Play In-App Auto-Updates
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -54,6 +81,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.gson)
+    implementation(libs.androidx.browser)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

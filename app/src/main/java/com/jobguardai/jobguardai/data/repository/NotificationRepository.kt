@@ -72,6 +72,26 @@ class NotificationRepository(
         }
     }
 
+    suspend fun dispatchAlert(title: String, message: String, type: String = "test_alert"): Result<Map<String, Any>> {
+        return try {
+            val payload = mapOf(
+                "title" to title,
+                "message" to message,
+                "type" to type,
+                "channels" to listOf("in_app", "email", "whatsapp")
+            )
+            val response = apiService.dispatchNotification(payload)
+            val data = response.body()?.data
+            if (response.isSuccessful && response.body()?.success == true && data != null) {
+                Result.success(data)
+            } else {
+                Result.failure(Exception(response.body()?.message ?: "Failed to dispatch alert"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun getActivityHistory(): Result<ActivityHistoryData> {
         return try {
             val response = apiService.getUserActivity("all")

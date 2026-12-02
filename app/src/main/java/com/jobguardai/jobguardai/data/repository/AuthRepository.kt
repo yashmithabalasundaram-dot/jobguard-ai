@@ -5,6 +5,7 @@ import com.jobguardai.jobguardai.data.model.Education
 import com.jobguardai.jobguardai.data.model.JobSeeker
 import com.jobguardai.jobguardai.data.remote.ApiService
 import com.jobguardai.jobguardai.data.remote.ForgotPasswordRequest
+import com.jobguardai.jobguardai.data.remote.GoogleLoginRequest
 import com.jobguardai.jobguardai.data.remote.LoginRequest
 import com.jobguardai.jobguardai.data.remote.RegisterRequest
 import com.jobguardai.jobguardai.data.remote.ResendOtpRequest
@@ -54,6 +55,20 @@ class AuthRepository(
     val isLoggedIn: StateFlow<Boolean> = sharedIsLoggedIn
     val lastGeneratedOtp: StateFlow<String?> = sharedLastGeneratedOtp
 
+    private fun extractErrorMessage(response: retrofit2.Response<*>, fallback: String): String {
+        val bodyMsg = (response.body() as? com.jobguardai.jobguardai.data.remote.ApiResponse<*>)?.message
+        if (!bodyMsg.isNullOrBlank()) return bodyMsg
+        return try {
+            val raw = response.errorBody()?.string()
+            if (!raw.isNullOrBlank()) {
+                val json = org.json.JSONObject(raw)
+                json.optString("message").takeIf { it.isNotBlank() } ?: fallback
+            } else fallback
+        } catch (e: Exception) {
+            fallback
+        }
+    }
+
     suspend fun register(name: String, email: String, phone: String, pass: String): Result<JobSeeker> {
         if (name.isBlank() || email.isBlank() || pass.isBlank()) {
             return Result.failure(Exception("Please fill in all required fields"))
@@ -98,7 +113,7 @@ class AuthRepository(
                 _isLoggedIn.value = true
                 Result.success(user)
             } else {
-                val errMsg = response.body()?.message ?: "Registration failed. Please try again."
+                val errMsg = extractErrorMessage(response, "Registration failed. Please try again.")
                 Result.failure(Exception(errMsg))
             }
         } catch (e: Exception) {
@@ -149,11 +164,74 @@ class AuthRepository(
                 refreshUserProfile()
                 Result.success(_currentUser.value ?: user)
             } else {
-                val msg = response.body()?.message ?: "Invalid email or password"
+                val msg = extractErrorMessage(response, "Invalid email or password")
                 Result.failure(Exception(msg))
             }
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Network error connecting to backend."))
+        }
+    }
+
+    suspend fun loginWithGoogle(
+        email: String,
+        fullName: String? = null,
+        googleId: String? = null,
+        idToken: String? = null
+    ): Result<JobSeeker> {
+        if (email.isBlank()) {
+            return Result.failure(Exception("Google email cannot be empty"))
+        }
+
+        return try {
+            val response = apiService.loginWithGoogle(
+                GoogleLoginRequest(
+                    email = email.trim(),
+                    full_name = fullName?.trim(),
+                    google_id = googleId,
+                    id_token = idToken
+                )
+            )
+            if (response.isSuccessful && response.body()?.success == true) {
+                val data = response.body()!!.data
+                val token = data?.token ?: ""
+                val uDto = data?.user
+
+                val userId = uDto?.id ?: ""
+                val userName = uDto?.full_name ?: (fullName ?: "Google User")
+                val userEmail = uDto?.email ?: email
+                val userPhone = uDto?.phone ?: ""
+                val isVerified = uDto?.is_verified ?: true
+
+                sessionManager?.saveAuthToken(token)
+                sessionManager?.saveUser(
+                    id = userId,
+                    name = userName,
+                    email = userEmail,
+                    phone = userPhone,
+                    isVerified = isVerified
+                )
+
+                val user = JobSeeker(
+                    id = userId,
+                    fullName = userName,
+                    email = userEmail,
+                    phone = userPhone,
+                    isVerified = isVerified,
+                    headline = uDto?.headline ?: "Google Verified Professional",
+                    bio = uDto?.bio ?: "",
+                    location = uDto?.location ?: "",
+                    profileCompletionPct = uDto?.profile_completion_pct ?: 25
+                )
+                _currentUser.value = user
+                _isLoggedIn.value = true
+                refreshUserProfile()
+                Result.success(_currentUser.value ?: user)
+            } else {
+                val msg = extractErrorMessage(response, "Google sign-in failed. Please try again.")
+                Result.failure(Exception(msg))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(e.message ?: "Network error during Google sign-in."))
         }
     }
 
@@ -173,9 +251,10 @@ class AuthRepository(
                     phone = sessionManager.getUserPhone(),
                     isVerified = true
                 )
+                _lastGeneratedOtp.value = null
                 Result.success(true)
             } else {
-                Result.failure(Exception(response.body()?.message ?: "Invalid OTP code"))
+                Result.failure(Exception(extractErrorMessage(response, "Invalid OTP code")))
             }
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Verification failed"))
@@ -187,11 +266,13 @@ class AuthRepository(
             val targetEmail = email ?: _currentUser.value?.email ?: sessionManager?.getUserEmail()
             val response = apiService.resendOtp(ResendOtpRequest(email = targetEmail))
             if (response.isSuccessful && response.body()?.success == true) {
-                val newOtp = response.body()?.data?.get("otp_code") ?: "1234"
-                _lastGeneratedOtp.value = newOtp
+                val newOtp = response.body()?.data?.get("otp_code") ?: ""
+                if (newOtp.isNotBlank()) {
+                    _lastGeneratedOtp.value = newOtp
+                }
                 Result.success(newOtp)
             } else {
-                Result.failure(Exception(response.body()?.message ?: "Could not resend OTP"))
+                Result.failure(Exception(extractErrorMessage(response, "Could not resend OTP")))
             }
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Failed to resend OTP"))

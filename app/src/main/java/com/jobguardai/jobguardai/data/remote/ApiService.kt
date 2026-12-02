@@ -9,6 +9,7 @@ import com.jobguardai.jobguardai.data.model.NotificationItem
 import com.jobguardai.jobguardai.data.model.Placement
 import com.jobguardai.jobguardai.data.model.Resume
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -16,6 +17,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
+import retrofit2.http.Streaming
 
 interface ApiService {
 
@@ -25,6 +27,9 @@ interface ApiService {
 
     @POST("auth/login.php")
     suspend fun login(@Body request: LoginRequest): Response<ApiResponse<AuthData>>
+
+    @POST("auth/google_login.php")
+    suspend fun loginWithGoogle(@Body request: GoogleLoginRequest): Response<ApiResponse<AuthData>>
 
     @POST("auth/verify_email.php")
     suspend fun verifyEmail(@Body request: VerifyEmailRequest): Response<ApiResponse<Map<String, Any>>>
@@ -87,18 +92,33 @@ interface ApiService {
         @Query("type") type: String? = null,
         @Query("location") location: String? = null,
         @Query("experience") experience: String? = null,
+        @Query("work_mode") workMode: String? = null,
+        @Query("source_id") sourceId: String? = null,
+        @Query("min_salary") minSalary: Int? = null,
         @Query("page") page: Int = 1,
-        @Query("limit") limit: Int = 20
+        @Query("limit") limit: Int = 50
     ): Response<ApiResponse<JobSearchData>>
 
     @GET("jobs/detail.php")
     suspend fun getJobById(@Query("id") id: String): Response<ApiResponse<Job>>
+
+    @GET("jobs/filters.php")
+    suspend fun getJobFilters(): Response<ApiResponse<JobFiltersData>>
+
+    @GET("admin/scraping_status.php")
+    suspend fun getAdminScrapingStatus(): Response<ApiResponse<AdminScrapingStatusData>>
+
+    @POST("admin/trigger_scrape.php")
+    suspend fun triggerScrapeCycle(@Body request: TriggerScrapeRequest): Response<ApiResponse<TriggerScrapeResponseData>>
 
     @GET("jobs/recommendations.php")
     suspend fun getRecommendedJobs(): Response<ApiResponse<List<Job>>>
 
     @GET("jobs/match_resume.php")
     suspend fun matchResume(): Response<ApiResponse<JobMatchResponseData>>
+
+    @POST("jobs/match.php")
+    suspend fun getSingleJobMatch(@Body body: Map<String, String>): Response<ApiResponse<SingleJobMatchData>>
 
     // --- Saved Jobs ---
     @GET("saved_jobs/list.php")
@@ -116,6 +136,9 @@ interface ApiService {
 
     @GET("applications/list.php")
     suspend fun getApplications(): Response<ApiResponse<List<JobApplication>>>
+
+    @POST("applications/update_status.php")
+    suspend fun updateApplicationStatus(@Body request: UpdateApplicationStatusRequest): Response<ApiResponse<JobApplication>>
 
     // --- Companies ---
     @GET("companies/detail.php")
@@ -222,6 +245,9 @@ interface ApiService {
     @POST("notifications/preferences.php")
     suspend fun updateNotificationPreferences(@Body request: NotificationPreferencesDto): Response<ApiResponse<NotificationPreferencesDto>>
 
+    @POST("notifications/dispatch.php")
+    suspend fun dispatchNotification(@Body body: Map<String, @JvmSuppressWildcards Any>): Response<ApiResponse<Map<String, @JvmSuppressWildcards Any>>>
+
     // --- User Activity & History ---
     @GET("history/activity.php")
     suspend fun getUserActivity(@Query("section") section: String = "all"): Response<ApiResponse<ActivityHistoryData>>
@@ -241,4 +267,24 @@ interface ApiService {
 
     @POST("ai/chat.php?action=clear")
     suspend fun clearChatMessages(): Response<ApiResponse<AIChatData>>
+
+    // --- Encrypted Office Document Vault ---
+    @GET("vault/list.php")
+    suspend fun getVaultDocuments(@Query("category") category: String = ""): Response<ApiResponse<List<OfficeDocumentDto>>>
+
+    @Multipart
+    @POST("vault/upload.php")
+    suspend fun uploadVaultDocument(
+        @Part document: MultipartBody.Part,
+        @Part("title") title: RequestBody,
+        @Part("category") category: RequestBody,
+        @Part("notes") notes: RequestBody
+    ): Response<ApiResponse<OfficeDocumentDto>>
+
+    @GET("vault/download.php")
+    @Streaming
+    suspend fun downloadVaultDocument(@Query("id") id: String): Response<okhttp3.ResponseBody>
+
+    @POST("vault/delete.php")
+    suspend fun deleteVaultDocument(@Body request: IdRequest): Response<ApiResponse<Any>>
 }

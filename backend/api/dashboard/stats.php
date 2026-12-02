@@ -64,8 +64,8 @@ $savedCountStmt = $db->prepare("SELECT COUNT(*) FROM saved_jobs WHERE user_id = 
 $savedCountStmt->execute([':uid' => $userId]);
 $totalSavedJobs = intval($savedCountStmt->fetchColumn());
 
-// Confirmed Applications
-$appCountStmt = $db->prepare("SELECT COUNT(*) FROM job_applications WHERE user_id = :uid");
+// Confirmed Applications (excluding mere external portal visits)
+$appCountStmt = $db->prepare("SELECT COUNT(*) FROM job_applications WHERE user_id = :uid AND status NOT IN ('Portal Visited', 'Draft')");
 $appCountStmt->execute([':uid' => $userId]);
 $totalApplications = intval($appCountStmt->fetchColumn());
 
@@ -92,17 +92,26 @@ $resumeRecord = $rStmt->fetch();
 $resumeScore = $resumeRecord ? intval($resumeRecord['overall_score'] ?: 0) : 0;
 $resumeName = $resumeRecord ? $resumeRecord['file_name'] : null;
 
-// 5. Recommended Jobs Feed (top 4 matching active jobs)
+// 5. Recommended Jobs Feed (personalized to user's target role, skills & upcoming deadlines)
+require_once dirname(__DIR__, 2) . '/utils/job_matcher.php';
+$targetCtx = getUserTargetingContext($db, $userId);
+$upcomingCond = getUpcomingDeadlineSqlCondition('j');
+
 $jStmt = $db->prepare("
     SELECT j.*, 
            (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.user_id = :uid AND sj.job_id = j.id) AS is_saved
     FROM jobs j
     WHERE j.is_active = 1
+      AND j.is_scam_flagged = 0
+      AND j.external_url IS NOT NULL
+      AND j.external_url LIKE 'https://%'
+      AND j.external_url NOT LIKE '%example.com%'
+      AND $upcomingCond
     ORDER BY j.created_at DESC
-    LIMIT 4
+    LIMIT 200
 ");
 $jStmt->execute([':uid' => $userId]);
-$jobRows = $jStmt->fetchAll();
+$jobRows = rankAndFilterUpcomingJobs($jStmt->fetchAll(), $targetCtx, 12);
 
 $recommendedJobs = [];
 foreach ($jobRows as $row) {
@@ -113,6 +122,9 @@ foreach ($jobRows as $row) {
         'id'            => $row['id'],
         'title'         => $row['title'],
         'company'       => $row['company_name'],
+        'companyWebsite'=> $row['company_website'] ?: '',
+        'companyEmail'  => $row['company_email'] ?: '',
+        'companyPhone'  => $row['company_phone'] ?: '',
         'companyLogo'   => $row['company_logo'] ?: '',
         'location'      => $row['location'],
         'type'          => $row['type'],
@@ -126,7 +138,13 @@ foreach ($jobRows as $row) {
         'scamReason'    => $row['scam_reason'],
         'matchScore'    => intval($row['match_score']),
         'deadline'      => $row['deadline'] ?: '',
-        'externalUrl'   => $row['external_url'] ?: ''
+        'externalUrl'   => $row['external_url'] ?: '',
+        'workMode'      => $row['work_mode'] ?: 'Remote',
+        'sourceName'    => $row['source_name'] ?: 'Verified Partner',
+        'sourceId'      => $row['source_id'] ?: '',
+        'salaryMin'     => $row['salary_min'] ? intval($row['salary_min']) : null,
+        'salaryMax'     => $row['salary_max'] ? intval($row['salary_max']) : null,
+        'postedDate'    => $row['posted_date'] ?: ''
     ];
 }
 

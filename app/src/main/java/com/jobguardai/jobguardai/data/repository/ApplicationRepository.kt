@@ -55,4 +55,32 @@ class ApplicationRepository(
             Result.failure(Exception(e.message ?: "Failed to submit application to server"))
         }
     }
+
+    suspend fun updateApplicationStatus(
+        applicationId: String,
+        status: String,
+        interviewDate: String? = null,
+        statusNotes: String? = null
+    ): Result<JobApplication> {
+        return try {
+            val req = com.jobguardai.jobguardai.data.remote.UpdateApplicationStatusRequest(
+                application_id = applicationId,
+                status = status,
+                interview_date = interviewDate?.takeIf { it.isNotBlank() },
+                status_notes = statusNotes?.takeIf { it.isNotBlank() }
+            )
+            val response = apiService.updateApplicationStatus(req)
+            if (response.isSuccessful && response.body()?.success == true && response.body()?.data != null) {
+                val updated = response.body()!!.data!!
+                _applicationsList.value = _applicationsList.value.map {
+                    if (it.id == updated.id) updated else it
+                }
+                Result.success(updated)
+            } else {
+                Result.failure(Exception(response.body()?.message ?: "Failed to update application status"))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(e.message ?: "Network error updating status"))
+        }
+    }
 }

@@ -6,10 +6,13 @@ import com.jobguardai.jobguardai.data.model.Job
 import com.jobguardai.jobguardai.data.remote.ApiService
 import com.jobguardai.jobguardai.data.remote.RetrofitClient
 import com.jobguardai.jobguardai.data.remote.ToggleSaveRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 
 class JobRepository(
     private val jobDao: JobDao? = try { JobGuardApplication.instance.database.jobDao() } catch (e: Exception) { null },
@@ -38,77 +41,128 @@ class JobRepository(
         )
     )
 
-    private val _liveJobs = MutableStateFlow<List<Job>>(emptyList())
-    val liveJobs = _liveJobs.asStateFlow()
+    companion object {
+        private val cachedLiveJobs = MutableStateFlow<List<Job>>(emptyList())
+        private val cachedSavedJobs = MutableStateFlow<List<Job>>(emptyList())
+    }
 
-    private val _savedJobsList = MutableStateFlow<List<Job>>(emptyList())
-    val savedJobsList = _savedJobsList.asStateFlow()
+    val liveJobs = cachedLiveJobs.asStateFlow()
+    val savedJobsList = cachedSavedJobs.asStateFlow()
 
     fun getJobs(): Flow<List<Job>> = flow {
+        // 1. Emit in-memory cached jobs instantly (0ms delay)
+        if (cachedLiveJobs.value.isNotEmpty()) {
+            emit(cachedLiveJobs.value)
+        } else {
+            // 2. Emit Room-persisted jobs immediately so cold start never blocks on network
+            val local = withContext(Dispatchers.IO) {
+                try { jobDao?.getAllJobs()?.firstOrNull() } catch (_: Exception) { null }
+            }
+            if (!local.isNullOrEmpty()) {
+                cachedLiveJobs.value = local
+                emit(local)
+            }
+        }
+
+        // 3. Refresh from network in background and persist to Room
         try {
-            val response = apiService.searchJobs(limit = 50)
+            val response = withContext(Dispatchers.IO) { apiService.searchJobs(limit = 50) }
             if (response.isSuccessful && response.body()?.success == true) {
                 val dtoList = response.body()!!.data?.jobs ?: emptyList()
                 val mapped = dtoList.map { dto ->
                     Job(
-                        id = dto.id,
-                        title = dto.title,
-                        company = dto.company,
-                        companyLogo = dto.companyLogo,
-                        location = dto.location,
-                        type = dto.type,
-                        salary = dto.salary,
-                        experience = dto.experience,
-                        description = dto.description,
-                        requirements = dto.requirements,
-                        skills = dto.skills,
+                        id = if (dto.id.isNotBlank()) dto.id else "job_${System.currentTimeMillis()}",
+                        title = dto.title ?: "Software Engineer",
+                        company = dto.company ?: "Verified Partner",
+                        companyWebsite = dto.companyWebsite ?: "",
+                        companyEmail = dto.companyEmail ?: "",
+                        companyPhone = dto.companyPhone ?: "",
+                        companyLogo = dto.companyLogo ?: "",
+                        location = dto.location ?: "Remote",
+                        type = dto.type ?: "Full-Time",
+                        salary = dto.salary ?: "Competitive",
+                        experience = dto.experience ?: "Not Specified",
+                        description = dto.description ?: "",
+                        requirements = dto.requirements ?: emptyList(),
+                        skills = dto.skills ?: emptyList(),
                         isSaved = dto.isSaved,
                         isScamFlagged = dto.isScamFlagged,
                         scamReason = dto.scamReason,
                         matchScore = dto.matchScore,
-                        deadline = dto.deadline,
-                        externalUrl = dto.externalUrl
+                        deadline = dto.deadline ?: "",
+                        externalUrl = dto.externalUrl ?: "",
+                        workMode = dto.workMode ?: "Remote",
+                        sourceName = dto.sourceName ?: "Verified Partner",
+                        sourceId = dto.sourceId ?: "",
+                        salaryMin = dto.salaryMin,
+                        salaryMax = dto.salaryMax,
+                        postedDate = dto.postedDate
                     )
                 }
-                _liveJobs.value = mapped
-                emit(mapped)
-                return@flow
+                if (mapped.isNotEmpty()) {
+                    cachedLiveJobs.value = mapped
+                    emit(mapped)
+                    withContext(Dispatchers.IO) {
+                        try { jobDao?.insertJobs(mapped) } catch (_: Exception) {}
+                    }
+                    return@flow
+                }
             }
-        } catch (e: Exception) {
-            // Network fallback
+        } catch (_: Exception) {
+            // Network fallback below
         }
-        if (_liveJobs.value.isNotEmpty()) {
-            emit(_liveJobs.value)
-        } else {
-            val local = jobDao?.getAllJobs()
+
+        if (cachedLiveJobs.value.isEmpty()) {
+            cachedLiveJobs.value = fallbackJobs
             emit(fallbackJobs)
         }
     }
 
-    suspend fun searchJobs(query: String? = null, role: String? = null): List<Job> {
+    suspend fun searchJobs(
+        query: String? = null,
+        role: String? = null,
+        workMode: String? = null,
+        sourceId: String? = null,
+        minSalary: Int? = null
+    ): List<Job> {
         return try {
-            val response = apiService.searchJobs(query = query, type = if (role == "All") null else role)
+            val response = apiService.searchJobs(
+                query = query,
+                type = if (role == "All") null else role,
+                workMode = if (workMode == "All") null else workMode,
+                sourceId = if (sourceId == "All" || sourceId.isNullOrBlank()) null else sourceId,
+                minSalary = minSalary
+            )
             if (response.isSuccessful && response.body()?.success == true) {
                 val dtoList = response.body()!!.data?.jobs ?: emptyList()
                 dtoList.map { dto ->
                     Job(
-                        id = dto.id,
-                        title = dto.title,
-                        company = dto.company,
-                        companyLogo = dto.companyLogo,
-                        location = dto.location,
-                        type = dto.type,
-                        salary = dto.salary,
-                        experience = dto.experience,
-                        description = dto.description,
-                        requirements = dto.requirements,
-                        skills = dto.skills,
+                        id = if (dto.id.isNotBlank()) dto.id else "job_${System.currentTimeMillis()}",
+                        title = dto.title ?: "Software Engineer",
+                        company = dto.company ?: "Verified Partner",
+                        companyWebsite = dto.companyWebsite ?: "",
+                        companyEmail = dto.companyEmail ?: "",
+                        companyPhone = dto.companyPhone ?: "",
+                        companyLogo = dto.companyLogo ?: "",
+                        location = dto.location ?: "Remote",
+                        type = dto.type ?: "Full-Time",
+                        salary = dto.salary ?: "Competitive",
+                        experience = dto.experience ?: "Not Specified",
+                        description = dto.description ?: "",
+                        requirements = dto.requirements ?: emptyList(),
+                        skills = dto.skills ?: emptyList(),
                         isSaved = dto.isSaved,
                         isScamFlagged = dto.isScamFlagged,
                         scamReason = dto.scamReason,
                         matchScore = dto.matchScore,
-                        deadline = dto.deadline,
-                        externalUrl = dto.externalUrl
+                        deadline = dto.deadline ?: "",
+                        externalUrl = dto.externalUrl ?: "",
+                        workMode = dto.workMode ?: "Remote",
+                        sourceName = dto.sourceName ?: "Verified Partner",
+                        sourceId = dto.sourceId ?: "",
+                        salaryMin = dto.salaryMin,
+                        salaryMax = dto.salaryMax,
+                        postedDate = dto.postedDate
                     )
                 }
             } else {
@@ -119,8 +173,15 @@ class JobRepository(
         }
     }
 
+    suspend fun getJobFilters() = apiService.getJobFilters()
+
+    suspend fun getAdminScrapingStatus() = apiService.getAdminScrapingStatus()
+
+    suspend fun triggerScrapeCycle(sourceId: String = "all") =
+        apiService.triggerScrapeCycle(com.jobguardai.jobguardai.data.remote.TriggerScrapeRequest(sourceId))
+
     private fun filterLocalJobs(query: String?, role: String?): List<Job> {
-        return _liveJobs.value.filter { job ->
+        return cachedLiveJobs.value.filter { job ->
             val matchesQuery = query.isNullOrBlank() ||
                     job.title.contains(query, ignoreCase = true) ||
                     job.effectiveCompany.contains(query, ignoreCase = true) ||
@@ -131,18 +192,21 @@ class JobRepository(
     }
 
     fun getSavedJobs(): Flow<List<Job>> = flow {
+        if (cachedSavedJobs.value.isNotEmpty()) {
+            emit(cachedSavedJobs.value)
+        }
         try {
             val response = apiService.getSavedJobs()
             if (response.isSuccessful && response.body()?.success == true) {
                 val jobs = response.body()!!.data ?: emptyList()
-                _savedJobsList.value = jobs
+                cachedSavedJobs.value = jobs
                 emit(jobs)
                 return@flow
             }
         } catch (e: Exception) {
             // Fallback
         }
-        emit(_savedJobsList.value)
+        emit(cachedSavedJobs.value)
     }
 
     suspend fun getJobById(id: String): Job? {
@@ -154,28 +218,39 @@ class JobRepository(
         } catch (e: Exception) {
             // Fallback
         }
-        return _liveJobs.value.find { it.id == id } ?: fallbackJobs.find { it.id == id }
+        return cachedLiveJobs.value.find { it.id == id } ?: fallbackJobs.find { it.id == id }
     }
 
     suspend fun toggleSaveJob(jobId: String, currentSavedState: Boolean) {
         val newSaved = !currentSavedState
-        _liveJobs.value = _liveJobs.value.map {
+        cachedLiveJobs.value = cachedLiveJobs.value.map {
             if (it.id == jobId) it.copy(isSaved = newSaved) else it
         }
 
         if (newSaved) {
-            val jobToAdd = _liveJobs.value.find { it.id == jobId }
-            if (jobToAdd != null && _savedJobsList.value.none { it.id == jobId }) {
-                _savedJobsList.value = _savedJobsList.value + jobToAdd.copy(isSaved = true)
+            val jobToAdd = cachedLiveJobs.value.find { it.id == jobId }
+            if (jobToAdd != null && cachedSavedJobs.value.none { it.id == jobId }) {
+                cachedSavedJobs.value = cachedSavedJobs.value + jobToAdd.copy(isSaved = true)
             }
         } else {
-            _savedJobsList.value = _savedJobsList.value.filter { it.id != jobId }
+            cachedSavedJobs.value = cachedSavedJobs.value.filter { it.id != jobId }
         }
 
         try {
             apiService.toggleSaveJob(ToggleSaveRequest(jobId))
         } catch (e: Exception) {
             // Local fallback already handled
+        }
+    }
+
+    suspend fun getSingleJobMatch(jobId: String): com.jobguardai.jobguardai.data.remote.SingleJobMatchData? {
+        return try {
+            val response = apiService.getSingleJobMatch(mapOf("job_id" to jobId))
+            if (response.isSuccessful && response.body()?.success == true) {
+                response.body()!!.data
+            } else null
+        } catch (e: Exception) {
+            null
         }
     }
 }

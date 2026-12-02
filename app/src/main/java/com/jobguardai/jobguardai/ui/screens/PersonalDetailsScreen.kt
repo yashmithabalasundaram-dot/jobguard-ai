@@ -16,11 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,8 +71,11 @@ fun PersonalDetailsScreen(
 
     val userProfile by viewModel.userProfile.collectAsState()
 
-    var fullName by remember(userProfile?.fullName) {
-        mutableStateOf(userProfile?.fullName ?: "")
+    var firstName by remember(userProfile?.fullName) {
+        mutableStateOf((userProfile?.fullName ?: "").substringBefore(" ").trim())
+    }
+    var secondName by remember(userProfile?.fullName) {
+        mutableStateOf((userProfile?.fullName ?: "").substringAfter(" ", "").trim())
     }
     var phone by remember(userProfile?.phone) {
         mutableStateOf(userProfile?.phone ?: "")
@@ -92,14 +97,21 @@ fun PersonalDetailsScreen(
             .padding(24.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "Personal Details",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary
+                )
+            }
+            Text(
+                text = "Personal Details",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+        }
         Text(
             text = "Step 1 of 4: Help recruiters know your professional identity.",
             fontSize = 14.sp,
@@ -135,8 +147,9 @@ fun PersonalDetailsScreen(
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    val combinedDisplay = if (secondName.isBlank()) firstName else "$firstName $secondName"
                     Text(
-                        text = if (fullName.isNotBlank()) fullName else (userProfile?.fullName?.ifBlank { "Registered Member" } ?: "Registered Member"),
+                        text = if (combinedDisplay.isNotBlank()) combinedDisplay else (userProfile?.fullName?.ifBlank { "Registered Member" } ?: "Registered Member"),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         color = TextPrimary
@@ -185,63 +198,95 @@ fun PersonalDetailsScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         InputField(
-            value = fullName,
-            onValueChange = { fullName = it },
-            label = "Full Name",
-            placeholder = "Enter your full name"
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = "First Name *",
+            placeholder = "Enter your first name"
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        InputField(
+            value = secondName,
+            onValueChange = { secondName = it },
+            label = "Second Name (Optional)",
+            placeholder = "Enter your second / last name (optional)"
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        val livePhoneCheck = remember(phone) {
+            if (phone.isNotBlank()) com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(phone) else null
+        }
 
         InputField(
             value = phone,
             onValueChange = { phone = it },
-            label = "Phone Number",
-            placeholder = "+1 (555) 000-0000"
+            label = "Phone Number *",
+            placeholder = "+91 9876543210"
         )
+        if (livePhoneCheck != null && !livePhoneCheck.isValid) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = livePhoneCheck.error ?: "Invalid phone number",
+                color = Color(0xFFC62828),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         InputField(
             value = headline,
             onValueChange = { headline = it },
-            label = "Professional Headline",
+            label = "Professional Headline *",
             placeholder = "e.g. Senior Android Engineer"
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         InputField(
             value = location,
             onValueChange = { location = it },
-            label = "Current Location",
+            label = "Current Location *",
             placeholder = "City, State / Country"
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         InputField(
             value = bio,
             onValueChange = { bio = it },
-            label = "Brief Bio",
+            label = "Brief Bio *",
             placeholder = "Tell recruiters about your background...",
             singleLine = false
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         PrimaryButton(
             text = if (isSaving) "Saving..." else "Save & Next",
             enabled = !isSaving,
             containerColor = EmeraldSecondary,
             onClick = {
+                val phoneRes = com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(phone)
+                if (firstName.isBlank() || phone.isBlank() || headline.isBlank() || location.isBlank() || bio.isBlank()) {
+                    errorMessage = "Please enter all required details (only Second Name is optional)."
+                    return@PrimaryButton
+                }
+                if (!phoneRes.isValid) {
+                    errorMessage = phoneRes.error
+                    return@PrimaryButton
+                }
+                val combinedName = if (secondName.isBlank()) firstName.trim() else "${firstName.trim()} ${secondName.trim()}"
                 scope.launch {
                     errorMessage = null
                     val current = userProfile
                     val result = viewModel.updatePersonalDetailsSync(
-                        name = fullName.trim().ifBlank { current?.fullName ?: "" },
+                        name = combinedName,
                         email = current?.email ?: "",
-                        phone = phone.trim().ifBlank { current?.phone ?: "" },
+                        phone = phone.trim(),
                         bio = bio.trim(),
                         headline = headline.trim(),
                         location = location.trim()

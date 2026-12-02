@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
@@ -36,6 +37,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,14 +89,21 @@ fun ResumeAnalysisResultsScreen(
             .padding(20.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text(
-            text = "AI Resume Insights & Matching",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary
+                )
+            }
+            Text(
+                text = "AI Resume Insights & Matching",
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+        }
 
         if (resume == null) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -482,8 +491,14 @@ fun ResumeAnalysisResultsScreen(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(6.dp))
                                             .clickable {
-                                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(job.externalUrl))
-                                                context.startActivity(intent)
+                                                navController.navigate(
+                                                    ScreenRoutes.CareerPortalViewer.createRoute(
+                                                        url = job.externalUrl,
+                                                        jobId = job.id,
+                                                        title = job.title,
+                                                        company = job.company
+                                                    )
+                                                )
                                             }
                                             .padding(horizontal = 8.dp, vertical = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically

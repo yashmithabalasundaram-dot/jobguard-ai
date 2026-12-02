@@ -47,6 +47,18 @@ class AuthViewModel(private val repository: AuthRepository = AuthRepository.inst
         }
     }
 
+    fun loginWithGoogle(email: String, fullName: String? = null, googleId: String? = null) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            val result = repository.loginWithGoogle(email, fullName, googleId)
+            result.onSuccess {
+                _uiState.value = AuthUiState.Success(it)
+            }.onFailure {
+                _uiState.value = AuthUiState.Error(it.message ?: "Google login failed")
+            }
+        }
+    }
+
     fun register(name: String, email: String, phone: String, pass: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
@@ -77,6 +89,10 @@ class AuthViewModel(private val repository: AuthRepository = AuthRepository.inst
 
     suspend fun changePassword(currentPass: String, newPass: String): Result<Boolean> {
         return repository.changePassword(currentPass, newPass)
+    }
+
+    fun resetUiState() {
+        _uiState.value = AuthUiState.Idle
     }
 
     fun logout() {

@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -63,20 +65,36 @@ fun SearchJobsScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val allJobs by jobViewModel.allJobs.collectAsState()
-    var displayJobs by remember { mutableStateOf<List<Job>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(false) }
+    val isGlobalLoading by jobViewModel.isLoading.collectAsState()
+    var displayJobs by remember(allJobs) { mutableStateOf(allJobs) }
+    var isSearching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(allJobs) {
+    LaunchedEffect(allJobs, searchQuery) {
         if (searchQuery.isBlank()) {
             displayJobs = allJobs
+        } else {
+            // Instant local filter while debounced online search runs
+            val q = searchQuery.trim()
+            displayJobs = allJobs.filter { job ->
+                job.title.contains(q, ignoreCase = true) ||
+                    job.effectiveCompany.contains(q, ignoreCase = true) ||
+                    job.location.contains(q, ignoreCase = true) ||
+                    job.skills.any { it.contains(q, ignoreCase = true) }
+            }
+            kotlinx.coroutines.delay(220)
+            isSearching = displayJobs.isEmpty()
+            displayJobs = jobViewModel.searchJobsOnline(q)
+            isSearching = false
         }
     }
+
+    val shouldShowLoading = (isSearching && displayJobs.isEmpty()) || (isGlobalLoading && allJobs.isEmpty())
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(Color.Transparent)
     ) {
         val maxContainerWidth = if (maxWidth > 600.dp) 650.dp else maxWidth
 
@@ -87,7 +105,22 @@ fun SearchJobsScreen(
                 .align(Alignment.TopCenter)
                 .padding(16.dp)
         ) {
-            Text(text = "Search Real Vacancies", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val isDark by com.jobguardai.jobguardai.ui.theme.ThemeManager.isDarkTheme.collectAsState()
+                val titleClr = if (isDark) Color.White else TextPrimary
+                IconButton(onClick = {
+                    if (!navController.popBackStack()) {
+                        com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator.selectTab(0)
+                    }
+                }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = titleClr
+                    )
+                }
+                Text(text = "Search Job Roles", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = titleClr)
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
@@ -98,16 +131,11 @@ fun SearchJobsScreen(
                     value = searchQuery,
                     onValueChange = { query ->
                         searchQuery = query
-                        scope.launch {
-                            isLoading = true
-                            displayJobs = jobViewModel.searchJobsOnline(query)
-                            isLoading = false
-                        }
                     },
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(text = "Search by role, company, skills...", color = TextSecondary) },
                     leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = TextSecondary) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     singleLine = true,
                     textStyle = TextStyle(color = TypedBlackText, fontSize = 14.sp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -120,30 +148,79 @@ fun SearchJobsScreen(
                     )
                 )
 
-                IconButton(onClick = { navController.navigate(ScreenRoutes.JobFilters.route) }) {
-                    Icon(imageVector = Icons.Default.FilterList, contentDescription = "Filters", tint = BluePrimary)
+                Spacer(modifier = Modifier.size(8.dp))
+
+                IconButton(
+                    onClick = { navController.navigate(ScreenRoutes.JobFilters.route) },
+                    modifier = Modifier
+                        .size(50.dp)
+                        .background(BluePrimary, RoundedCornerShape(14.dp))
+                ) {
+                    Icon(imageVector = Icons.Default.FilterList, contentDescription = "Filters", tint = Color.White)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (isLoading) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = BluePrimary)
+            if (shouldShowLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = BluePrimary,
+                            strokeWidth = 3.dp
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Loading verified job vacancies...",
+                            color = TextSecondary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             } else if (displayJobs.isEmpty()) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text(text = "No matching jobs found in MySQL database.", color = TextSecondary, fontSize = 14.sp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.padding(24.dp)
+                    ) {
+                        Text(
+                            text = "No matching job roles found",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Try searching for a different skill, title, or company.",
+                            color = Color.White.copy(alpha = 0.8f),
+                            fontSize = 13.sp
+                        )
+                    }
                 }
             } else {
-                Text(text = "Results (${displayJobs.size})", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                Text(text = "Results (${displayJobs.size})", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f))
                 Spacer(modifier = Modifier.height(8.dp))
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    items(displayJobs) { job ->
+                    items(displayJobs, key = { it.id }) { job ->
                         JobCard(
                             job = job,
                             onClick = { navController.navigate(ScreenRoutes.JobDetails.createRoute(job.id)) },

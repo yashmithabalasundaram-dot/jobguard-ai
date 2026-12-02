@@ -98,4 +98,32 @@ class NotificationsViewModel(
             repository.recordJobView(jobId)
         }
     }
+
+    fun sendTestAlert(
+        onResult: (summary: String, waLink: String?) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = repository.dispatchAlert(
+                title = "JobGuard AI Test Alert",
+                message = "Your Email & WhatsApp alerts are active! You will receive instant updates here for job matches, interview shortlists, and status changes.",
+                type = "test_alert"
+            )
+            res.onSuccess { data ->
+                @Suppress("UNCHECKED_CAST")
+                val channels = data["channels"] as? Map<String, Any> ?: emptyMap()
+                @Suppress("UNCHECKED_CAST")
+                val emailMap = channels["email"] as? Map<String, Any>
+                @Suppress("UNCHECKED_CAST")
+                val waMap = channels["whatsapp"] as? Map<String, Any>
+
+                val emailMsg = emailMap?.get("reason")?.toString() ?: "Email alerts disabled or skipped"
+                val waMsg = waMap?.get("reason")?.toString() ?: "WhatsApp alerts disabled or no number"
+                val waLink = waMap?.get("wa_link")?.toString()?.takeIf { it.isNotBlank() }
+
+                onResult("Email: $emailMsg\nWhatsApp: $waMsg", waLink)
+            }.onFailure { err ->
+                onResult("Alert dispatch failed: ${err.message}", null)
+            }
+        }
+    }
 }

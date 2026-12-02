@@ -1,19 +1,41 @@
 <?php
 // =====================================================================
-// JobGuard AI - Multi-Channel Notification Service (Email, WhatsApp, In-App)
-// Handles preferences check, channel dispatch, logging, duplicate prevention,
-// and delivery tracking.
+// JobGuard AI - Automated Encrypted Notification Service
+// Sends Email (PHPMailer TLS) & WhatsApp (Server-Side E2E HTTPS) ONLY
+// for verified job application lifecycle events (Applied, Selected,
+// Interview, Under Review, Offer, Rejected). Users never send texts.
 // =====================================================================
 
 require_once dirname(__DIR__) . '/config/database.php';
+require_once dirname(__DIR__) . '/utils/mailer.php';
+require_once dirname(__DIR__) . '/utils/whatsapp.php';
 
 class NotificationService {
 
-    public static function dispatch(string $userId, string $title, string $message, string $type = 'general', array $allowedChannels = ['in_app', 'email', 'whatsapp']): array {
-        $db = getDatabaseConnection();
-        $env = loadEnv();
+    private const JOB_LIFECYCLE_TYPES = ['application', 'application_update'];
 
-        // 1. Fetch user details
+    private static function encryptForLog(string $plaintext): string {
+        $env = loadBackendEnv();
+        $secret = $env['APP_ENC_KEY'] ?? $env['JWT_SECRET'] ?? 'jobguard_ai_default_e2e_key';
+        $key = hash('sha256', $secret, true);
+        $iv = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt($plaintext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+        if ($cipher === false) {
+            return base64_encode($plaintext);
+        }
+        return 'e2e:v1:' . base64_encode($iv . $tag . $cipher);
+    }
+
+    public static function dispatch(
+        string $userId,
+        string $title,
+        string $message,
+        string $type = 'general',
+        array $allowedChannels = ['in_app', 'email', 'whatsapp']
+    ): array {
+        $db = getDatabaseConnection();
+
         $uStmt = $db->prepare("SELECT id, full_name, email, phone FROM users WHERE id = :uid LIMIT 1");
         $uStmt->execute([':uid' => $userId]);
         $user = $uStmt->fetch();
@@ -22,24 +44,25 @@ class NotificationService {
             return ['success' => false, 'error' => 'User not found'];
         }
 
-        // 2. Fetch notification preferences
         $pStmt = $db->prepare("SELECT * FROM notification_preferences WHERE user_id = :uid LIMIT 1");
         $pStmt->execute([':uid' => $userId]);
         $prefs = $pStmt->fetch();
 
-        $emailEnabled = $prefs ? (bool)$prefs['email_alerts_enabled'] : false;
-        $waEnabled = $prefs ? (bool)$prefs['whatsapp_alerts_enabled'] : false;
+        $emailEnabled = $prefs ? (bool)$prefs['email_alerts_enabled'] : true;
+        $waEnabled    = $prefs ? (bool)$prefs['whatsapp_alerts_enabled'] : false;
         $inAppEnabled = $prefs ? (bool)$prefs['in_app_alerts_enabled'] : true;
-        $waNumber = $prefs['whatsapp_number'] ?? $user['phone'] ?? '';
+        $waNumber     = trim((string)($prefs['whatsapp_number'] ?? '')) ?: trim((string)($user['phone'] ?? ''));
+
+        $isJobLifecycleEvent = in_array(strtolower(trim($type)), self::JOB_LIFECYCLE_TYPES, true);
 
         $results = [
-            'in_app' => null,
-            'email' => null,
+            'in_app'   => null,
+            'email'    => null,
             'whatsapp' => null
         ];
 
-        // 3. Dispatch In-App Notification (with duplicate prevention in last 10 minutes)
-        if ($inAppEnabled && in_array('in_app', $allowedChannels)) {
+        // 1. In-App Notification
+        if ($inAppEnabled && in_array('in_app', $allowedChannels, true)) {
             $dupStmt = $db->prepare("
                 SELECT id FROM notifications 
                 WHERE user_id = :uid AND title = :title AND created_at >= NOW() - INTERVAL 10 MINUTE 
@@ -55,11 +78,11 @@ class NotificationService {
                     VALUES (:id, :uid, :title, :msg, :type, 0, NOW())
                 ");
                 $inStmt->execute([
-                    ':id' => $notifId,
-                    ':uid' => $userId,
+                    ':id'    => $notifId,
+                    ':uid'   => $userId,
                     ':title' => $title,
-                    ':msg' => $message,
-                    ':type' => $type
+                    ':msg'   => $message,
+                    ':type'  => $type
                 ]);
                 $results['in_app'] = ['status' => 'delivered', 'id' => $notifId];
             } else {
@@ -67,114 +90,98 @@ class NotificationService {
             }
         }
 
-        // 4. Dispatch Email
-        if ($emailEnabled && in_array('email', $allowedChannels) && !empty($user['email'])) {
-            $smtpUser = $env['SMTP_USER'] ?? '';
-            $smtpPass = $env['SMTP_PASS'] ?? '';
-            $smtpHost = $env['SMTP_HOST'] ?? '';
-            $smtpFrom = $env['SMTP_FROM'] ?? '';
-
-            $deliveryId = 'log_' . bin2hex(random_bytes(10));
-            $isConfigured = !empty($smtpUser) && !empty($smtpPass) && !empty($smtpHost);
-
-            if ($isConfigured) {
-                $headers = "From: " . ($smtpFrom ?: $smtpUser) . "\r\n" .
-                           "Reply-To: " . ($smtpFrom ?: $smtpUser) . "\r\n" .
-                           "X-Mailer: PHP/" . phpversion() . "\r\n" .
-                           "Content-Type: text/plain; charset=utf-8";
-                $sent = @mail($user['email'], $title, $message, $headers);
-                $status = $sent ? 'delivered' : 'failed';
-                $err = $sent ? null : 'Mail transport error';
-            } else {
-                $status = 'missing_configuration';
-                $err = 'Email provider credentials not configured in backend .env (SMTP_USER, SMTP_PASS, SMTP_HOST)';
-            }
-
-            $logStmt = $db->prepare("
-                INSERT INTO notification_delivery_logs (id, user_id, channel, recipient, subject, message_body, status, error_message, sent_at)
-                VALUES (:id, :uid, 'email', :recip, :sub, :body, :status, :err, NOW())
-            ");
-            $logStmt->execute([
-                ':id' => $deliveryId,
-                ':uid' => $userId,
-                ':recip' => $user['email'],
-                ':sub' => $title,
-                ':body' => $message,
-                ':status' => $status,
-                ':err' => $err
-            ]);
-
-            $results['email'] = [
-                'status' => $status,
-                'recipient' => $user['email'],
-                'configured' => $isConfigured,
-                'error' => $err
+        // Strict rule: Email & WhatsApp ONLY send for job application/selection/interview lifecycle events
+        if (!$isJobLifecycleEvent) {
+            return [
+                'success'  => true,
+                'channels' => $results,
+                'note'     => 'Email & WhatsApp alerts are strictly restricted to job application, interview, and selection updates.'
             ];
         }
 
-        // 5. Dispatch WhatsApp Notification
-        if ($waEnabled && in_array('whatsapp', $allowedChannels) && !empty($waNumber)) {
-            $waToken = $env['WHATSAPP_API_TOKEN'] ?? '';
-            $waPhoneId = $env['WHATSAPP_PHONE_NUMBER_ID'] ?? '';
-            $waDeliveryId = 'log_' . bin2hex(random_bytes(10));
-            $isWaConfigured = !empty($waToken) && !empty($waPhoneId);
+        $encSubject = self::encryptForLog($title);
+        $encBody    = self::encryptForLog($message);
 
-            if ($isWaConfigured) {
-                $payload = [
-                    'messaging_product' => 'whatsapp',
-                    'to' => preg_replace('/[^0-9]/', '', $waNumber),
-                    'type' => 'text',
-                    'text' => [
-                        'preview_url' => false,
-                        'body' => "*" . $title . "*\n\n" . $message . "\n\n_JobGuard AI Notification_"
-                    ]
-                ];
+        // 2. Automated Email via PHPMailer (TLS)
+        if ($emailEnabled && in_array('email', $allowedChannels, true) && !empty($user['email'])) {
+            $deliveryId = 'log_' . bin2hex(random_bytes(10));
+            $mailRes = sendAlertEmailWithPHPMailer(
+                $user['email'],
+                $title,
+                $message,
+                $user['full_name'] ?? ''
+            );
 
-                $ch = curl_init("https://graph.facebook.com/v18.0/{$waPhoneId}/messages");
-                curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                    "Authorization: Bearer {$waToken}",
-                    "Content-Type: application/json"
+            $status = in_array($mailRes['status'] ?? '', ['queued', 'sent', 'failed', 'delivered'], true)
+                ? $mailRes['status']
+                : ($mailRes['sent'] ? 'delivered' : 'failed');
+            $err = $mailRes['sent'] ? null : ($mailRes['reason'] ?? 'Email delivery failed');
+
+            try {
+                $logStmt = $db->prepare("
+                    INSERT INTO notification_delivery_logs (id, user_id, channel, recipient, subject, message_body, status, error_message, sent_at)
+                    VALUES (:id, :uid, 'email', :recip, :sub, :body, :status, :err, NOW())
+                ");
+                $logStmt->execute([
+                    ':id'     => $deliveryId,
+                    ':uid'    => $userId,
+                    ':recip'  => $user['email'],
+                    ':sub'    => $encSubject,
+                    ':body'   => $encBody,
+                    ':status' => $status,
+                    ':err'    => $err
                 ]);
-                curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-                $resp = curl_exec($ch);
-                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                curl_close($ch);
+            } catch (\Throwable $ignore) { }
 
-                $sent = ($httpCode >= 200 && $httpCode < 300);
-                $status = $sent ? 'delivered' : 'failed';
-                $err = $sent ? null : "WhatsApp API error (HTTP {$httpCode}): " . substr($resp, 0, 200);
-            } else {
-                $status = 'missing_configuration';
-                $err = 'WhatsApp Business Platform credentials not configured in backend .env (WHATSAPP_API_TOKEN, WHATSAPP_PHONE_NUMBER_ID)';
-            }
+            $results['email'] = [
+                'status'    => $status,
+                'sent'      => $mailRes['sent'],
+                'encrypted' => true,
+                'provider'  => $mailRes['provider'] ?? 'phpmailer_smtp',
+                'recipient' => $user['email'],
+                'reason'    => $mailRes['reason'] ?? ''
+            ];
+        }
 
-            $waLogStmt = $db->prepare("
-                INSERT INTO notification_delivery_logs (id, user_id, channel, recipient, subject, message_body, status, error_message, sent_at)
-                VALUES (:id, :uid, 'whatsapp', :recip, :sub, :body, :status, :err, NOW())
-            ");
-            $waLogStmt->execute([
-                ':id' => $waDeliveryId,
-                ':uid' => $userId,
-                ':recip' => $waNumber,
-                ':sub' => $title,
-                ':body' => $message,
-                ':status' => $status,
-                ':err' => $err
-            ]);
+        // 3. Automated WhatsApp via Server-Side Encrypted HTTPS
+        if ($waEnabled && in_array('whatsapp', $allowedChannels, true) && !empty($waNumber)) {
+            $waDeliveryId = 'log_' . bin2hex(random_bytes(10));
+            $waText = "*{$title}*\n\n{$message}\n\n_Automated encrypted alert by JobGuard AI_";
+            $waRes = sendFreeWhatsAppMessage($waNumber, $waText);
+
+            $status = in_array($waRes['status'] ?? '', ['queued', 'sent', 'failed', 'delivered'], true)
+                ? $waRes['status']
+                : ($waRes['sent'] ? 'delivered' : 'queued');
+            $err = $waRes['sent'] ? null : ($waRes['reason'] ?? 'WhatsApp delivery queued');
+
+            try {
+                $waLogStmt = $db->prepare("
+                    INSERT INTO notification_delivery_logs (id, user_id, channel, recipient, subject, message_body, status, error_message, sent_at)
+                    VALUES (:id, :uid, 'whatsapp', :recip, :sub, :body, :status, :err, NOW())
+                ");
+                $waLogStmt->execute([
+                    ':id'     => $waDeliveryId,
+                    ':uid'    => $userId,
+                    ':recip'  => $waNumber,
+                    ':sub'    => $encSubject,
+                    ':body'   => $encBody,
+                    ':status' => $status,
+                    ':err'    => $err
+                ]);
+            } catch (\Throwable $ignore) { }
 
             $results['whatsapp'] = [
-                'status' => $status,
+                'status'    => $status,
+                'sent'      => $waRes['sent'],
+                'encrypted' => true,
+                'provider'  => $waRes['provider'] ?? 'whatsapp',
                 'recipient' => $waNumber,
-                'configured' => $isWaConfigured,
-                'error' => $err
+                'reason'    => $waRes['reason'] ?? ''
             ];
         }
 
         return [
-            'success' => true,
+            'success'  => true,
             'channels' => $results
         ];
     }

@@ -15,5 +15,7 @@ data class Placement(
     val status: String = "Upcoming", // Upcoming, Ongoing, Closed
     val description: String = "",
     val rounds: List<String> = emptyList(),
-    @SerializedName("registration_deadline", alternate = ["registrationDeadline"]) val registrationDeadline: String = ""
+    @SerializedName("registration_deadline", alternate = ["registrationDeadline"]) val registrationDeadline: String = "",
+    @SerializedName("college_eligibility", alternate = ["collegeEligibility"]) val collegeEligibility: String = "Open to All Colleges",
+    @SerializedName("target_audience", alternate = ["targetAudience"]) val targetAudience: String = "Students & Freshers"
 )

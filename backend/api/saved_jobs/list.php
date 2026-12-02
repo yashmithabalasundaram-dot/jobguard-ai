@@ -46,7 +46,13 @@ foreach ($rows as $row) {
         'scamReason'    => $row['scam_reason'],
         'deadline'      => $row['deadline'] ?: '',
         'matchScore'    => intval($row['match_score']),
-        'externalUrl'   => $row['external_url'] ?: ''
+        'externalUrl'   => $row['external_url'] ?: '',
+        'workMode'      => $row['work_mode'] ?: 'Remote',
+        'sourceName'    => $row['source_name'] ?: 'Verified Partner',
+        'sourceId'      => $row['source_id'] ?: '',
+        'salaryMin'     => !empty($row['salary_min']) ? intval($row['salary_min']) : null,
+        'salaryMax'     => !empty($row['salary_max']) ? intval($row['salary_max']) : null,
+        'postedDate'    => $row['posted_date'] ?: ''
     ];
 }
 

@@ -12,6 +12,13 @@ data class LoginRequest(
     val password: String
 )
 
+data class GoogleLoginRequest(
+    val email: String,
+    val full_name: String? = null,
+    val google_id: String? = null,
+    val id_token: String? = null
+)
+
 data class VerifyEmailRequest(
     val otp_code: String,
     val email: String? = null
@@ -147,4 +154,17 @@ data class ReEvaluateResumeRequest(
     val new_project_title: String? = null,
     val new_project_desc: String? = null,
     val new_certification: String? = null
+)
+
+// --- Admin Scraping Request ---
+data class TriggerScrapeRequest(
+    val source_id: String = "all"
+)
+
+// --- Application Status Update Request ---
+data class UpdateApplicationStatusRequest(
+    val application_id: String,
+    val status: String,
+    val interview_date: String? = null,
+    val status_notes: String? = null
 )

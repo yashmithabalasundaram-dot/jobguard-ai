@@ -21,24 +21,39 @@ if (!empty($missing)) {
     jsonError('Missing required fields: ' . implode(', ', $missing), 422);
 }
 
-$email    = strtolower(trim($input['email']));
-$password = trim($input['password']);
+$identifier = strtolower(trim($input['email']));
+$password   = trim($input['password']);
+$phoneNorm  = preg_replace('/[^\d+]/', '', $identifier);
+$phoneDigits = preg_replace('/\D/', '', $phoneNorm);
+$last10 = strlen($phoneDigits) >= 10 ? substr($phoneDigits, -10) : '';
 
 $db = getDatabaseConnection();
 
-$stmt = $db->prepare("
-    SELECT u.id, u.full_name, u.email, u.phone, u.password_hash, u.is_verified,
-           p.headline, p.bio, p.location, p.profile_completion_pct
-    FROM users u
-    LEFT JOIN user_profiles p ON u.id = p.user_id
-    WHERE u.email = :email
-    LIMIT 1
-");
-$stmt->execute([':email' => $email]);
+if ($last10 !== '' && !str_contains($identifier, '@')) {
+    $stmt = $db->prepare("
+        SELECT u.id, u.full_name, u.email, u.phone, u.password_hash, u.is_verified,
+               p.headline, p.bio, p.location, p.profile_completion_pct
+        FROM users u
+        LEFT JOIN user_profiles p ON u.id = p.user_id
+        WHERE RIGHT(REGEXP_REPLACE(COALESCE(u.phone, ''), '[^0-9]', ''), 10) = :last10
+        LIMIT 1
+    ");
+    $stmt->execute([':last10' => $last10]);
+} else {
+    $stmt = $db->prepare("
+        SELECT u.id, u.full_name, u.email, u.phone, u.password_hash, u.is_verified,
+               p.headline, p.bio, p.location, p.profile_completion_pct
+        FROM users u
+        LEFT JOIN user_profiles p ON u.id = p.user_id
+        WHERE LOWER(u.email) = :email
+        LIMIT 1
+    ");
+    $stmt->execute([':email' => $identifier]);
+}
 $user = $stmt->fetch();
 
 if (!$user || !password_verify($password, $user['password_hash'])) {
-    jsonError('Invalid email address or password', 401);
+    jsonError('Invalid email/phone or password', 401);
 }
 
 // Generate new fresh secure auth token

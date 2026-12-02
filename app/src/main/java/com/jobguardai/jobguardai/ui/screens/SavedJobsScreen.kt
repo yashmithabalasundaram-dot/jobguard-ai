@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,10 +52,25 @@ fun SavedJobsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(16.dp)
     ) {
-        Text(text = "Saved Jobs (${savedJobs.size})", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        val isDark by com.jobguardai.jobguardai.ui.theme.ThemeManager.isDarkTheme.collectAsState()
+        val headerClr = if (isDark) androidx.compose.ui.graphics.Color.White else TextPrimary
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = {
+                if (!navController.popBackStack()) {
+                    com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator.selectTab(0)
+                }
+            }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = headerClr
+                )
+            }
+            Text(text = "Saved Jobs (${savedJobs.size})", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = headerClr)
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         if (savedJobs.isEmpty()) {
@@ -68,7 +88,7 @@ fun SavedJobsScreen(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(savedJobs) { job ->
+                items(savedJobs, key = { it.id }) { job ->
                     JobCard(
                         job = job,
                         onClick = { navController.navigate(ScreenRoutes.JobDetails.createRoute(job.id)) },

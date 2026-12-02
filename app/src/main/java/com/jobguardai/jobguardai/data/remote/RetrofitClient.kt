@@ -7,11 +7,15 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import com.jobguardai.jobguardai.data.local.SessionManager
+import okhttp3.Cache
+import okhttp3.ConnectionPool
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 class BooleanTypeAdapter : TypeAdapter<Boolean>() {
@@ -45,16 +49,76 @@ class BooleanTypeAdapter : TypeAdapter<Boolean>() {
 
 object RetrofitClient {
 
-    // Default Android Emulator loopback to host PC XAMPP Apache
-    // For physical device testing, automatic fallback to host PC LAN IP is included below
-    var BASE_URL = "http://10.0.2.2/jobguard_ai/backend/api/"
-    const val LAN_HOST = "172.23.54.137"
+    private const val EMULATOR_HOST = "10.0.2.2"
+    val LAN_HOST: String = com.jobguardai.jobguardai.BuildConfig.LOCAL_SERVER_IP
+    private const val LOCALHOST = "127.0.0.1"
+
+    @Volatile
+    var currentWorkingHost: String? = null
+
+    private val failedHostCooldownMs = ConcurrentHashMap<String, Long>()
+    private const val HOST_COOLDOWN_MS = 15_000L
+
+    fun isRunningOnEmulator(): Boolean {
+        val fp = android.os.Build.FINGERPRINT.lowercase()
+        val model = android.os.Build.MODEL.lowercase()
+        val product = android.os.Build.PRODUCT.lowercase()
+        val brand = android.os.Build.BRAND.lowercase()
+        return fp.contains("generic") ||
+                fp.contains("emulator") ||
+                model.contains("emulator") ||
+                model.contains("android sdk built for") ||
+                product.contains("sdk_gphone") ||
+                product.contains("emulator") ||
+                (brand.startsWith("generic") && android.os.Build.DEVICE.lowercase().startsWith("generic"))
+    }
+
+    fun getCandidateHosts(): List<String> {
+        val list = mutableListOf<String>()
+        val custom = appContext?.let { SessionManager.getInstance(it).getServerIp() }
+        if (!custom.isNullOrBlank()) {
+            list.add(custom.trim())
+        }
+        if (isRunningOnEmulator()) {
+            list.add(EMULATOR_HOST)
+            list.add(LOCALHOST)
+            list.add(LAN_HOST)
+        } else {
+            // Physical Phone:
+            // 1. 127.0.0.1 works directly with ADB Reverse over USB & Wi-Fi
+            list.add(LOCALHOST)
+            // 2. LAN Host (PC Wi-Fi / Ethernet IP)
+            list.add(LAN_HOST)
+            // 3. Fallback emulator host if running on an unusual emulator
+            list.add(EMULATOR_HOST)
+        }
+        return list.distinct()
+    }
+
+    var BASE_URL: String = if (isRunningOnEmulator()) {
+        "http://$EMULATOR_HOST/jobguard_ai/backend/api/"
+    } else {
+        "http://$LOCALHOST/jobguard_ai/backend/api/"
+    }
 
     private var appContext: Context? = null
     private var apiServiceInstance: ApiService? = null
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
+    }
+
+    private fun applyHostToUrl(url: okhttp3.HttpUrl, target: String): okhttp3.HttpUrl {
+        val builder = url.newBuilder()
+        if (target.contains(":")) {
+            val parts = target.split(":")
+            builder.host(parts[0])
+            parts[1].toIntOrNull()?.let { builder.port(it) }
+        } else {
+            builder.host(target)
+            builder.port(80)
+        }
+        return builder.build()
     }
 
     private fun getOkHttpClient(): OkHttpClient {
@@ -71,31 +135,64 @@ object RetrofitClient {
             }
 
             requestBuilder.addHeader("Accept", "application/json")
-            val request = requestBuilder.build()
+
+            val candidates = getCandidateHosts()
+            val now = System.currentTimeMillis()
+            val activeHost = currentWorkingHost ?: candidates.firstOrNull {
+                val failedAt = failedHostCooldownMs[it] ?: 0L
+                (now - failedAt) > HOST_COOLDOWN_MS
+            } ?: candidates.firstOrNull() ?: LOCALHOST
+
+            val initialUrl = applyHostToUrl(original.url(), activeHost)
+            val initialRequest = requestBuilder.url(initialUrl).build()
 
             try {
-                chain.proceed(request)
+                val response = chain.proceed(initialRequest)
+                currentWorkingHost = activeHost
+                failedHostCooldownMs.remove(activeHost)
+                return@Interceptor response
             } catch (e: IOException) {
-                // If emulator loopback 10.0.2.2 fails (e.g. running on a physical Android device),
-                // automatically fallback to host PC LAN IP address!
-                val urlStr = request.url().toString()
-                if (urlStr.contains("10.0.2.2")) {
-                    val fallbackUrl = urlStr.replace("10.0.2.2", LAN_HOST)
-                    val fallbackReq = request.newBuilder().url(fallbackUrl).build()
-                    chain.proceed(fallbackReq)
-                } else {
-                    throw e
+                failedHostCooldownMs[activeHost] = System.currentTimeMillis()
+                if (currentWorkingHost == activeHost) currentWorkingHost = null
+            }
+
+            var lastException: IOException? = null
+            for (candidate in candidates) {
+                if (candidate == activeHost) continue
+                val failedAt = failedHostCooldownMs[candidate] ?: 0L
+                if ((System.currentTimeMillis() - failedAt) <= HOST_COOLDOWN_MS) continue
+                try {
+                    val fallbackUrl = applyHostToUrl(original.url(), candidate)
+                    val fallbackReq = requestBuilder.url(fallbackUrl).build()
+                    val response = chain.proceed(fallbackReq)
+                    if (response.isSuccessful || response.code() < 500) {
+                        currentWorkingHost = candidate
+                        failedHostCooldownMs.remove(candidate)
+                        return@Interceptor response
+                    }
+                    response.close()
+                } catch (e: IOException) {
+                    failedHostCooldownMs[candidate] = System.currentTimeMillis()
+                    lastException = e
                 }
             }
+
+            throw lastException ?: IOException("Failed to connect to JobGuard AI backend on any host: $candidates")
         }
 
-        return OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES))
+            .connectTimeout(1200, TimeUnit.MILLISECONDS)
+            .readTimeout(6, TimeUnit.SECONDS)
+            .writeTimeout(6, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-            .build()
+
+        appContext?.let { ctx ->
+            builder.cache(Cache(File(ctx.cacheDir, "http_cache"), 10L * 1024 * 1024))
+        }
+
+        return builder.build()
     }
 
     fun getSessionManager(): SessionManager? {

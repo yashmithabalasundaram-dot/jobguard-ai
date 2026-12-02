@@ -1,0 +1,20 @@
+# JobGuard AI - Python AI Service Dependencies
+# Initial Microservice Setup (FastAPI + Pydantic + Document Parsing + Scikit-Learn NLP)
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+pydantic>=2.8.0
+pypdf>=5.0.0
+python-docx>=1.1.0
+scikit-learn>=1.5.0
+numpy>=1.26.0
+httpx>=0.28.0
+pytest>=9.0.0
+
+# --- Prepared for Future Deep AI / LLM Integrations (Phase 5) ---
+# sentence-transformers>=3.0.0   # For 384-dimensional dense semantic neural embeddings
+# torch>=2.2.0                   # PyTorch runtime for deep models
+# transformers>=4.40.0           # Hugging Face Transformers for Qwen/Qwen2.5-1.5B
+# peft>=0.10.0                   # Parameter-Efficient Fine-Tuning (LoRA / QLoRA)
+# spacy>=3.7.0                   # Token-level Named Entity Recognition

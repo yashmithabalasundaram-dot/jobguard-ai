@@ -49,7 +49,8 @@ fun CreateAccountScreen(
     navController: NavController,
     authViewModel: AuthViewModel = viewModel()
 ) {
-    var fullName by remember { mutableStateOf("") }
+    var firstName by remember { mutableStateOf("") }
+    var secondName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -60,7 +61,10 @@ fun CreateAccountScreen(
 
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.Success) {
-            navController.navigate(ScreenRoutes.VerifyEmail.route)
+            authViewModel.resetUiState()
+            navController.navigate(ScreenRoutes.HomeDashboard.route) {
+                popUpTo(ScreenRoutes.CreateAccount.route) { inclusive = true }
+            }
         }
     }
 
@@ -88,31 +92,53 @@ fun CreateAccountScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
         InputField(
-            value = fullName,
-            onValueChange = { fullName = it },
-            label = "Full Name",
-            placeholder = "Enter your full name"
+            value = firstName,
+            onValueChange = { firstName = it },
+            label = "First Name *",
+            placeholder = "Enter your first name"
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        InputField(
+            value = secondName,
+            onValueChange = { secondName = it },
+            label = "Second Name (Optional)",
+            placeholder = "Enter your last / second name (optional)"
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         InputField(
             value = email,
             onValueChange = { email = it },
-            label = "Email Address",
+            label = "Email Address *",
             placeholder = "name@example.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        val livePhoneCheck = remember(phone) {
+            if (phone.isNotBlank()) com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(phone) else null
+        }
 
         InputField(
             value = phone,
             onValueChange = { phone = it },
-            label = "Phone Number",
-            placeholder = "+1 (555) 000-0000",
+            label = "Phone Number *",
+            placeholder = "+91 9876543210 or 10-digit number",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
         )
+        if (livePhoneCheck != null && !livePhoneCheck.isValid) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = livePhoneCheck.error ?: "Invalid phone number",
+                color = Color(0xFFDC2626),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -148,19 +174,29 @@ fun CreateAccountScreen(
         val isLoading = uiState is AuthUiState.Loading
 
         PrimaryButton(
-            text = if (isLoading) "Creating Account..." else "Register & Continue",
+            text = if (isLoading) "Creating Account..." else "Create Account",
             enabled = !isLoading,
             containerColor = EmeraldSecondary,
             onClick = {
-                if (fullName.isBlank() || email.isBlank() || password.isBlank()) {
-                    localError = "Please fill in all required fields."
+                val phoneRes = com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(phone)
+                val emailRes = com.jobguardai.jobguardai.utils.ValidationHelper.validateEmail(email)
+                val combinedName = if (secondName.isBlank()) firstName.trim() else "${firstName.trim()} ${secondName.trim()}"
+
+                if (firstName.isBlank() || email.isBlank() || phone.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+                    localError = "Please fill in all required details (only Second Name is optional)."
+                } else if (!emailRes.isValid) {
+                    localError = emailRes.error
+                } else if (!phoneRes.isValid) {
+                    localError = phoneRes.error
                 } else if (password.length < 6) {
                     localError = "Password must be at least 6 characters long."
-                } else if (confirmPassword.isNotBlank() && password != confirmPassword) {
+                } else if (password != confirmPassword) {
                     localError = "Passwords do not match."
                 } else {
                     localError = null
-                    authViewModel.register(fullName.trim(), email.trim(), phone.trim(), password)
+                    com.jobguardai.jobguardai.data.remote.RetrofitClient.getSessionManager()
+                        ?.saveLoginCredentials(email.trim(), password, true)
+                    authViewModel.register(combinedName, email.trim(), phone.trim(), password)
                 }
             }
         )

@@ -18,16 +18,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -121,25 +122,47 @@ fun MyProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
-            .padding(24.dp)
+            .background(Color.Transparent)
+            .padding(20.dp)
             .verticalScroll(rememberScrollState())
     ) {
+        val isDark by com.jobguardai.jobguardai.ui.theme.ThemeManager.isDarkTheme.collectAsState()
+        val headerClr = if (isDark) Color.White else TextPrimary
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = {
+                if (!navController.popBackStack()) {
+                    com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator.selectTab(0)
+                }
+            }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = headerClr
+                )
+            }
+            Text(
+                text = "My Profile",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = headerClr
+            )
+        }
+
         Spacer(modifier = Modifier.height(10.dp))
 
         // Profile Header Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        shape = CircleShape,
-                        color = DeepTealPrimary.copy(alpha = 0.12f),
-                        modifier = Modifier.size(56.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        color = DeepTealPrimary.copy(alpha = 0.10f),
+                        modifier = Modifier.size(58.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -152,18 +175,19 @@ fun MyProfileScreen(
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text(text = name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(text = name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
                         Text(text = headline, fontSize = 13.sp, color = TextSecondary)
                         if (email.isNotBlank()) {
                             Text(
                                 text = if (location != "Location not set") "$location • $email" else email,
                                 fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = EmeraldSecondary
                             )
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -172,16 +196,26 @@ fun MyProfileScreen(
                     Text(
                         text = "Profile Optimization",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         color = TextSecondary
                     )
                     Text(
                         text = "$completionPct%",
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = DeepTealPrimary
+                        fontWeight = FontWeight.ExtraBold,
+                        color = EmeraldSecondary
                     )
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { (completionPct.coerceIn(0, 100)) / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp),
+                    color = EmeraldSecondary,
+                    trackColor = DeepTealPrimary.copy(alpha = 0.10f),
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
             }
         }
 
@@ -219,12 +253,6 @@ fun MyProfileScreen(
             subtitle = "Upload PDF/DOCX and inspect AI resume score",
             icon = Icons.Default.Description
         ) { navController.navigate(ScreenRoutes.UploadResume.route) }
-
-        ProfileOptionCard(
-            title = "Settings & Privacy",
-            subtitle = "Security, email verification & notifications",
-            icon = Icons.Default.Settings
-        ) { navController.navigate(ScreenRoutes.SettingsPrivacy.route) }
 
         Spacer(modifier = Modifier.height(24.dp))
 

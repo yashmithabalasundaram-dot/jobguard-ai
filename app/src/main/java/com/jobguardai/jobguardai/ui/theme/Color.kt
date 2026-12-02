@@ -2,20 +2,23 @@ package com.jobguardai.jobguardai.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Premium Teal & Emerald Palette
-val DeepTealPrimary = Color(0xFF123B3A)       // #123B3A — Deep Teal
-val EmeraldSecondary = Color(0xFF087F6E)      // #087F6E — Emerald Teal
-val FreshTealAccent = Color(0xFF36BFA0)       // #36BFA0 — Fresh Teal Accent
-val WarmWhiteBackground = Color(0xFFF7F8F3)   // #F7F8F3 — Warm White
-val PureWhiteCard = Color(0xFFFFFFFF)          // #FFFFFF — Card Background White
-val MintGreenHighlight = Color(0xFFDDF4E8)    // #DDF4E8 — Mint Green Soft Highlight
-val DarkCharcoalText = Color(0xFF202824)       // #202824 — Dark Charcoal Main Text
-val MutedGreyGreenText = Color(0xFF64748B)     // #64716B — Muted Grey-Green Text
-val SubtleGreyGreenBorder = Color(0xFFE1E7E2)  // #E1E7E2 — Subtle Grey-Green Border
-val AccessibleErrorRed = Color(0xFFBA3030)     // #BA3030 — Accessible Red
-val AccessibleSuccessGreen = Color(0xFF16764A) // #16764A — Accessible Green
-val TypedBlackText = Color(0xFF000000)         // #000000 — User Typed Text Black
-val WarningOrange = Color(0xFFF59E0B)          // #F59E0B — Caution Orange
+// Trending 2026 Midnight Indigo & Electric Violet AI Palette
+val DeepTealPrimary = Color(0xFF1E1B4B)       // #1E1B4B — Midnight Indigo
+val EmeraldSecondary = Color(0xFF4F46E5)      // #4F46E5 — Electric Indigo
+val FreshTealAccent = Color(0xFF818CF8)       // #818CF8 — Luminous Violet-Indigo
+val WarmWhiteBackground = Color(0xFFF6F7FB)   // #F6F7FB — Cool Ice Bento Canvas
+val PureWhiteCard = Color(0xFFFFFFFF)         // #FFFFFF — Pure White Card
+val MintGreenHighlight = Color(0xFFEEF2FF)    // #EEF2FF — Soft Lavender-Indigo Surface
+val DarkCharcoalText = Color(0xFF0F172A)      // #0F172A — Midnight Slate Main Text
+val MutedGreyGreenText = Color(0xFF64748B)    // #64748B — Cool Slate Secondary Text
+val SubtleGreyGreenBorder = Color(0xFFE2E8F0) // #E2E8F0 — Crisp Hairline Border
+val AccessibleErrorRed = Color(0xFFEF4444)    // #EF4444 — Modern Coral Red
+val AccessibleSuccessGreen = Color(0xFF10B981)// #10B981 — Modern Emerald Success
+val TypedBlackText = Color(0xFF000000)        // #000000 — User Typed Text Black
+val WarningOrange = Color(0xFFF59E0B)         // #F59E0B — Caution Amber
+val GlassWhite = Color(0x26FFFFFF)            // 15% Translucent White for Dark Headers
+val SoftSkyTint = Color(0xFFEFF6FF)           // Soft Blue Bento Accent
+val SoftAmberTint = Color(0xFFFFFBEB)         // Soft Amber Bento Accent
 
 // Aliases for project compatibility
 val PrimaryBlue = DeepTealPrimary
@@ -38,7 +41,7 @@ val TextSecondary = MutedGreyGreenText
 val BorderColor = SubtleGreyGreenBorder
 
 // Gradients
-val HeroGradientStart = DeepTealPrimary
-val HeroGradientEnd = EmeraldSecondary
-val AiCardGradientStart = EmeraldSecondary
-val AiCardGradientEnd = FreshTealAccent
+val HeroGradientStart = Color(0xFF0F172A)
+val HeroGradientEnd = Color(0xFF312E81)
+val AiCardGradientStart = Color(0xFF4F46E5)
+val AiCardGradientEnd = Color(0xFF7C3AED)

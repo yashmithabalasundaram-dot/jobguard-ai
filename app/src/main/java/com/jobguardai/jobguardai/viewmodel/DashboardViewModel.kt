@@ -23,7 +23,12 @@ class DashboardViewModel(
     private val repository: DashboardRepository = DashboardRepository()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
+    companion object {
+        private var cachedSuccessState: DashboardUiState.Success? = null
+        private var lastFetchTimeMs: Long = 0L
+    }
+
+    private val _uiState = MutableStateFlow<DashboardUiState>(cachedSuccessState ?: DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
@@ -31,38 +36,56 @@ class DashboardViewModel(
     }
 
     fun refreshStats() {
+        val now = System.currentTimeMillis()
+        if (cachedSuccessState != null && (now - lastFetchTimeMs) < 5_000L) return
         loadDashboard()
     }
 
     fun loadDashboard() {
+        lastFetchTimeMs = System.currentTimeMillis()
         viewModelScope.launch {
-            _uiState.value = DashboardUiState.Loading
+            if (_uiState.value !is DashboardUiState.Success && cachedSuccessState == null) {
+                _uiState.value = DashboardUiState.Loading
+            }
             val result = repository.getDashboardStats()
             result.onSuccess { data ->
                 val mappedJobs = data.recommendedJobs.map { dto ->
                     Job(
-                        id = dto.id,
-                        title = dto.title,
-                        company = dto.company,
-                        companyLogo = dto.companyLogo,
-                        location = dto.location,
-                        type = dto.type,
-                        salary = dto.salary,
-                        experience = dto.experience,
-                        description = dto.description,
-                        requirements = dto.requirements,
-                        skills = dto.skills,
+                        id = if (dto.id.isNotBlank()) dto.id else "job_${System.currentTimeMillis()}",
+                        title = dto.title ?: "Software Engineer",
+                        company = dto.company ?: "Verified Partner",
+                        companyWebsite = dto.companyWebsite ?: "",
+                        companyEmail = dto.companyEmail ?: "",
+                        companyPhone = dto.companyPhone ?: "",
+                        companyLogo = dto.companyLogo ?: "",
+                        location = dto.location ?: "Remote",
+                        type = dto.type ?: "Full-Time",
+                        salary = dto.salary ?: "Competitive",
+                        experience = dto.experience ?: "Not Specified",
+                        description = dto.description ?: "",
+                        requirements = dto.requirements ?: emptyList(),
+                        skills = dto.skills ?: emptyList(),
                         isSaved = dto.isSaved,
                         isScamFlagged = dto.isScamFlagged,
                         scamReason = dto.scamReason,
                         matchScore = dto.matchScore,
-                        deadline = dto.deadline,
-                        externalUrl = dto.externalUrl
+                        deadline = dto.deadline ?: "",
+                        externalUrl = dto.externalUrl ?: "",
+                        workMode = dto.workMode ?: "Remote",
+                        sourceName = dto.sourceName ?: "Verified Partner",
+                        sourceId = dto.sourceId ?: "",
+                        salaryMin = dto.salaryMin,
+                        salaryMax = dto.salaryMax,
+                        postedDate = dto.postedDate
                     )
                 }
-                _uiState.value = DashboardUiState.Success(data, mappedJobs)
+                val success = DashboardUiState.Success(data, mappedJobs)
+                cachedSuccessState = success
+                _uiState.value = success
             }.onFailure {
-                _uiState.value = DashboardUiState.Error(it.message ?: "Failed to load dashboard")
+                if (_uiState.value !is DashboardUiState.Success) {
+                    _uiState.value = DashboardUiState.Error(it.message ?: "Failed to load dashboard")
+                }
             }
         }
     }

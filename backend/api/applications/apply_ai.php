@@ -11,6 +11,8 @@ handleCors();
 
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/utils/response.php';
+require_once dirname(__DIR__, 2) . '/utils/mailer.php';
+require_once dirname(__DIR__, 2) . '/services/NotificationService.php';
 require_once dirname(__DIR__, 2) . '/middleware/validation.php';
 require_once dirname(__DIR__, 2) . '/middleware/auth_middleware.php';
 
@@ -186,28 +188,73 @@ try {
     ]);
 
     // Send confirmation in-app notification
-    $db->prepare("
-        INSERT INTO notifications (id, user_id, title, message, type, is_read)
-        VALUES (:id, :uid, :title, :msg, 'Application', 0)
-    ")->execute([
-        ':id'    => 'notif_' . bin2hex(random_bytes(8)),
-        ':uid'   => $currentUser['id'],
-        ':title' => "Application Submitted: {$job['title']} 🎯",
-        ':msg'   => "Your verified application to {$job['company_name']} has been recorded ({$refId})."
-    ]);
+    if ($appStatus === 'Submitted') {
+        $db->prepare("
+            INSERT INTO notifications (id, user_id, title, message, type, is_read)
+            VALUES (:id, :uid, :title, :msg, 'Application', 0)
+        ")->execute([
+            ':id'    => 'notif_' . bin2hex(random_bytes(8)),
+            ':uid'   => $currentUser['id'],
+            ':title' => "Application Submitted: {$job['title']} 🎯",
+            ':msg'   => "Your verified application to {$job['company_name']} has been recorded ({$refId})."
+        ]);
+    } else {
+        $db->prepare("
+            INSERT INTO notifications (id, user_id, title, message, type, is_read)
+            VALUES (:id, :uid, :title, :msg, 'Application', 0)
+        ")->execute([
+            ':id'    => 'notif_' . bin2hex(random_bytes(8)),
+            ':uid'   => $currentUser['id'],
+            ':title' => "Portal Opened: {$job['title']} 🌐",
+            ':msg'   => "You opened {$job['company_name']}'s career portal. When you finish applying on their site, tap 'Confirm I Applied' to track it."
+        ]);
+    }
 
     $db->commit();
+
+    // Dispatch automated encrypted Email & WhatsApp alerts ONLY when the application is actually Submitted/Applied
+    if ($appStatus === 'Submitted') {
+        try {
+            NotificationService::dispatch(
+                $currentUser['id'],
+                "Application Applied: {$job['title']}",
+                "Your verified application to {$job['company_name']} has been submitted ({$refId}).",
+                'Application',
+                ['email', 'whatsapp']
+            );
+        } catch (\Throwable $ignore) { }
+    }
+
+    // Attempt direct official company email delivery if the employer published a recruiting email
+    $companyEmail = trim((string)($job['company_email'] ?? ''));
+    $companyPhone = trim((string)($job['company_phone'] ?? ''));
+    $emailDelivery = ['sent' => false, 'reason' => 'Official career portal submission'];
+    if ($companyEmail !== '') {
+        $resumeSummaryText = $origResume['parsed_text'] ?: ("Resume file: " . ($origResume['file_name'] ?? 'Resume.pdf'));
+        $emailDelivery = sendApplicationToCompanyEmail(
+            $companyEmail,
+            $job['company_name'],
+            $job['title'],
+            $currentUser,
+            $resumeSummaryText,
+            $coverNote ?: ($coverLetter ? $coverLetter['letter_content'] : '')
+        );
+    }
 
     jsonSuccess([
         'application_id'        => $appId,
         'job_id'                => $jobId,
         'job_title'             => $job['title'],
         'company_name'          => $job['company_name'],
+        'company_email'         => $companyEmail,
+        'company_phone'         => $companyPhone,
+        'company_website'       => $job['company_website'] ?: '',
         'application_method'    => $applicationMethod,
         'external_reference_id' => $refId,
         'status'                => $appStatus,
         'applied_date'          => $appliedDate,
         'redirect_url'          => $isExternal ? $job['external_url'] : null,
+        'email_delivery'        => $emailDelivery,
         'provider_response'     => $providerResponse
     ], 'Application successfully processed with explicit user approval.', 201);
 

@@ -71,6 +71,47 @@ class ApplicationViewModel(
         }
     }
 
+    fun updateStatus(
+        applicationId: String,
+        status: String,
+        interviewDate: String? = null,
+        statusNotes: String? = null,
+        onResult: (Boolean, String) -> Unit = { _, _ -> }
+    ) {
+        viewModelScope.launch {
+            val result = repository.updateApplicationStatus(
+                applicationId = applicationId,
+                status = status,
+                interviewDate = interviewDate,
+                statusNotes = statusNotes
+            )
+            result.onSuccess {
+                refreshApplications()
+                onResult(true, "Status updated to $status")
+            }.onFailure { err ->
+                onResult(false, err.message ?: "Update failed")
+            }
+        }
+    }
+
+    fun runAiActivityTrackerCheck(context: android.content.Context, onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch {
+            val currentList = applications.value
+            val count = com.jobguardai.jobguardai.ai.AIActivityTrackerEngine.scanAndAutoUpdateMoves(
+                context = context,
+                applications = currentList
+            ) { appId, newStatus, notes, interviewDate ->
+                updateStatus(
+                    applicationId = appId,
+                    status = newStatus,
+                    interviewDate = interviewDate,
+                    statusNotes = notes
+                )
+            }
+            onComplete(count)
+        }
+    }
+
     fun submitApplication(job: Job, resumeId: String, coverNote: String) {
         viewModelScope.launch {
             _submissionState.value = ApplicationState.Submitting

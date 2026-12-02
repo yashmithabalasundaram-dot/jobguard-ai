@@ -45,6 +45,8 @@ jsonSuccess([
     'status'               => $row['status'],
     'description'          => $row['description'],
     'rounds'               => $rounds,
-    'registrationDeadline' => $row['registration_deadline']
+    'registrationDeadline' => $row['registration_deadline'],
+    'collegeEligibility'   => $row['college_eligibility'] ?? 'Open to All Colleges',
+    'targetAudience'       => $row['target_audience'] ?? 'Students & Freshers'
 ], 'Placement drive details retrieved');
 

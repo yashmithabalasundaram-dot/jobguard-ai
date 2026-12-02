@@ -27,30 +27,48 @@ $email = !empty($input['email']) ? strtolower(trim($input['email'])) : null;
 
 $db = getDatabaseConnection();
 
-// Check if authenticated via Bearer token OR email provided
+// Check if authenticated via Bearer token OR email provided (with MySQL-native expiry check)
 $user = null;
 $token = getBearerToken();
 if ($token) {
-    $stmt = $db->prepare("SELECT id, email, verification_otp, otp_expires_at FROM users WHERE auth_token = :token LIMIT 1");
+    $stmt = $db->prepare("
+        SELECT id, email, is_verified, verification_otp,
+               CASE WHEN otp_expires_at IS NOT NULL AND otp_expires_at < NOW() THEN 1 ELSE 0 END AS is_expired
+        FROM users WHERE auth_token = :token LIMIT 1
+    ");
     $stmt->execute([':token' => $token]);
     $user = $stmt->fetch();
-} elseif ($email) {
-    $stmt = $db->prepare("SELECT id, email, verification_otp, otp_expires_at FROM users WHERE email = :email LIMIT 1");
+}
+if (!$user && $email) {
+    $stmt = $db->prepare("
+        SELECT id, email, is_verified, verification_otp,
+               CASE WHEN otp_expires_at IS NOT NULL AND otp_expires_at < NOW() THEN 1 ELSE 0 END AS is_expired
+        FROM users WHERE email = :email LIMIT 1
+    ");
     $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
 }
 
 if (!$user) {
-    jsonError('User not found or authorization missing', 404);
+    jsonError('User account not found or session expired. Please log in again.', 404);
 }
 
-// Check OTP match
-if ($user['verification_otp'] !== $otpCode) {
-    jsonError('Invalid verification code. Please check and try again.', 400);
+// If already verified and no pending OTP exists, treat as verified cleanly
+if ((int)$user['is_verified'] === 1 && empty($user['verification_otp'])) {
+    jsonSuccess([
+        'verified'         => true,
+        'already_verified' => true,
+        'user_id'          => $user['id']
+    ], 'Your email is already verified!');
 }
 
-if (!empty($user['otp_expires_at']) && strtotime($user['otp_expires_at']) < time()) {
-    jsonError('Verification code has expired. Please request a new code.', 400);
+// Check OTP match (cast both to string and trim)
+if (trim((string)$user['verification_otp']) !== $otpCode) {
+    jsonError('Invalid verification code. Please check the 4-digit code or tap Resend Code.', 400);
+}
+
+if ((int)$user['is_expired'] === 1) {
+    jsonError('Verification code has expired. Please tap Resend Code to get a new one.', 400);
 }
 
 // Mark verified

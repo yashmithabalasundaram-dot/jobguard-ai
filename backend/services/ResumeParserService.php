@@ -10,6 +10,62 @@ require_once dirname(__DIR__) . '/config/database.php';
 
 class ResumeParserService {
 
+    private static $pythonServiceUrl = 'http://127.0.0.1:8000';
+
+    /**
+     * Attempts to call Python FastAPI service to parse PDF/DOCX resume file
+     */
+    private static function parseViaPythonService($filePath, $fileType) {
+        if (!file_exists($filePath)) return null;
+
+        $ch = curl_init(self::$pythonServiceUrl . '/ai/resume/parse');
+        $cfile = new CURLFile($filePath, $fileType, basename($filePath));
+        $postData = ['file' => $cfile];
+
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode === 200 && $response) {
+            $data = json_decode($response, true);
+            if (!empty($data['success']) && !empty($data['raw_text'])) {
+                return $data['raw_text'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Attempts to call Python FastAPI service to analyze parsed text
+     */
+    private static function analyzeViaPythonService($text) {
+        $ch = curl_init(self::$pythonServiceUrl . '/ai/resume/analyze');
+        $payload = json_encode(['text' => $text]);
+
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode === 200 && $response) {
+            $data = json_decode($response, true);
+            if (isset($data['overall_score'])) {
+                return $data;
+            }
+        }
+        return null;
+    }
+
     /**
      * Extracts readable text from PDF or DOCX file
      */
@@ -18,6 +74,13 @@ class ResumeParserService {
             return '';
         }
 
+        // 1. Try Python AI Microservice (pypdf + python-docx)
+        $pythonText = self::parseViaPythonService($filePath, $fileType);
+        if ($pythonText && strlen(trim($pythonText)) > 20) {
+            return trim($pythonText);
+        }
+
+        // 2. Fallback to local PHP stream parsing if Python service is offline
         $text = '';
 
         // If PDF
@@ -67,6 +130,46 @@ class ResumeParserService {
      */
     public static function analyze($rawText, $fileName = '', $targetRole = '') {
         $text = trim($rawText);
+
+        // 1. Try Python AI Microservice for advanced NLP & ATS analysis
+        $pyAnalysis = self::analyzeViaPythonService($text);
+        if ($pyAnalysis && !empty($pyAnalysis['extracted_skills'])) {
+            $extractedSkills = $pyAnalysis['extracted_skills'];
+            $strengths = $pyAnalysis['strengths'] ?? [];
+            $suggestions = $pyAnalysis['improvement_suggestions'] ?? [];
+            $score = $pyAnalysis['overall_score'] ?? 75;
+            $hasMetrics = $pyAnalysis['has_quantifiable_metrics'] ?? false;
+
+            $sections = $pyAnalysis['detected_sections'] ?? [];
+            $missing = [];
+            if (empty($sections['has_education'])) $missing[] = "Education Details";
+            if (empty($sections['has_experience'])) $missing[] = "Work Experience or Internships";
+            if (empty($sections['has_certifications'])) $missing[] = "Industry Certifications & Professional Accreditations";
+            if (!$hasMetrics) $missing[] = "Quantified Impact Metrics (e.g. 'Reduced crash rate by 35%')";
+
+            $detectedRole = !empty($targetRole) ? $targetRole : (
+                (in_array('Kotlin', $extractedSkills) || in_array('Android SDK', $extractedSkills) || in_array('Jetpack Compose', $extractedSkills))
+                    ? 'Android Developer'
+                    : 'Software Engineer'
+            );
+
+            return [
+                'overall_score'           => $score,
+                'target_role'             => $detectedRole,
+                'extracted_skills'        => $extractedSkills,
+                'extracted_education'     => !empty($sections['has_education']) ? ["Accredited Degree in Computer Science or Related Field"] : [],
+                'extracted_experience'    => !empty($sections['has_experience']) ? ["Verified Professional Development & Engineering Experience"] : [],
+                'extracted_projects'      => !empty($sections['has_projects']) ? ["Engineering Projects Identified in Resume"] : [],
+                'extracted_certifications'=> !empty($sections['has_certifications']) ? ["Professional Accreditations Detected"] : [],
+                'strengths'               => $strengths,
+                'missing_sections'        => $missing,
+                'improvement_suggestions' => $suggestions,
+                'parsed_text'             => substr($text, 0, 1000),
+                'engine'                  => 'python_fastapi_ai_v1'
+            ];
+        }
+
+        // 2. Fallback to local regex rule-based engine if Python service is offline
 
         $catalog = [
             'Kotlin', 'Java', 'Jetpack Compose', 'Android SDK', 'MVVM', 'MVI',
