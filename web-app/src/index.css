@@ -1,9 +1,0 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-.aurora-bg {
-  background: radial-gradient(circle at 12% 15%, rgba(79, 70, 229, 0.22), transparent 42%),
-    radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.18), transparent 40%),
-    linear-gradient(160deg, #070d22 0%, #151942 55%, #1e1b4b 100%);
-}
