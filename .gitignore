@@ -24,3 +24,5 @@ backend/uploads/vault/*.enc
 backend/uploads/vault/*.bin
 __pycache__/
 *.pyc
+web-app/node_modules/
+web-app/dist/
