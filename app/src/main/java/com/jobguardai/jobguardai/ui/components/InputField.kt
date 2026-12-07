@@ -1,10 +1,14 @@
 package com.jobguardai.jobguardai.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -51,17 +55,34 @@ fun InputField(
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     isError: Boolean = false,
-    errorMessage: String? = null
+    errorMessage: String? = null,
+    onFocused: (() -> Unit)? = null,
+    topCompanion: (@Composable () -> Unit)? = null
 ) {
     Column(modifier = modifier.widthIn(max = 600.dp).fillMaxWidth()) {
-        if (label.isNotBlank()) {
-            Text(
-                text = label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = DarkCharcoalText
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+        if (label.isNotBlank() || topCompanion != null) {
+            Row(
+                modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { if (it.isFocused) onFocused?.invoke() },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                if (label.isNotBlank()) {
+                    Text(
+                        text = label,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = DarkCharcoalText
+                    )
+                } else {
+                    Spacer(modifier = Modifier)
+                }
+                if (topCompanion != null) {
+                    topCompanion()
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
         OutlinedTextField(
             value = value,
@@ -79,7 +100,9 @@ fun InputField(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { if (it.isFocused) onFocused?.invoke() },
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = TypedBlackText,        // Explicit black (#000000)
@@ -120,9 +143,12 @@ fun PasswordInputField(
     label: String = "Password",
     placeholder: String = "••••••••",
     modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     errorMessage: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    onFocused: (() -> Unit)? = null,
+    topCompanion: (@Composable () -> Unit)? = null
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -132,6 +158,7 @@ fun PasswordInputField(
         label = label,
         placeholder = placeholder,
         modifier = modifier,
+        leadingIcon = leadingIcon,
         trailingIcon = {
             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                 Icon(
@@ -144,6 +171,8 @@ fun PasswordInputField(
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = keyboardOptions,
         isError = isError,
-        errorMessage = errorMessage
+        errorMessage = errorMessage,
+        onFocused = onFocused,
+        topCompanion = topCompanion
     )
 }

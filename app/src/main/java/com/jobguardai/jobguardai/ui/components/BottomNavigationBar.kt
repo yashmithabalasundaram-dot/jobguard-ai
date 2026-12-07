@@ -95,7 +95,30 @@ fun BottomNavigationBar(navController: NavController) {
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Cute small assistant rolling in an office chair with laptop above the active tab
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+                    .height(42.dp)
+            ) {
+                val tabW = constraints.maxWidth / bottomNavItems.size.toFloat()
+                val charSizePx = with(androidx.compose.ui.platform.LocalDensity.current) { 40.dp.toPx() }
+                val tiltDeg = ((pagerPosition - currentTabIndex) * 18f).coerceIn(-12f, 12f)
+                CuteAssistantCharacter(
+                    action = AssistantAction.ROLL_CHAIR,
+                    size = 40.dp,
+                    wheelPhase = pagerPosition,
+                    chairTiltDeg = tiltDeg,
+                    modifier = Modifier.offset {
+                        val centerOffset = (tabW - charSizePx) / 2f
+                        IntOffset((pagerPosition * tabW + centerOffset).roundToInt(), 0)
+                    }
+                )
+            }
+
+            Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 // Unified touch & drag handler: tap snaps smoothly, drag slides both pill & pager 1:1
@@ -207,6 +230,7 @@ fun BottomNavigationBar(navController: NavController) {
                     }
                 }
             }
+        }
         }
     }
 }

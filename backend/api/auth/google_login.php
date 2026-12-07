@@ -22,6 +22,11 @@ if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonError('A valid Google account email address is required', 422);
 }
 
+$emailDomain = strtolower(substr(strrchr($email, '@'), 1) ?: '');
+if ($emailDomain === '' || (!checkdnsrr($emailDomain, 'MX') && !checkdnsrr($emailDomain, 'A'))) {
+    jsonError('This email domain does not exist. Please use a valid email address.', 422);
+}
+
 $fullName = sanitizeString($input['full_name'] ?? '');
 if (empty($fullName)) {
     // Derive friendly name from email username

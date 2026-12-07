@@ -38,13 +38,24 @@ if (isset($_FILES['resume']) && $_FILES['resume']['error'] === UPLOAD_ERR_OK) {
     $origName = basename($fileInfo['name']);
     $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
 
-    $allowedExts = ['pdf', 'docx', 'doc', 'txt'];
+    $allowedExts = ['pdf', 'docx', 'doc'];
     if (!in_array($ext, $allowedExts)) {
-        jsonError('Invalid file type. Supported formats are PDF, DOCX, DOC, and TXT.', 422);
+        jsonError('Invalid file format. Only PDF and Word (.doc, .docx) resumes are allowed — photos and other files are not permitted.', 422);
     }
 
     if ($fileInfo['size'] > 5 * 1024 * 1024) {
         jsonError('File size exceeds the 5MB maximum limit.', 422);
+    }
+
+    // Verify magic bytes so renamed photos or non-document files are rejected
+    $fh = fopen($fileInfo['tmp_name'], 'rb');
+    $magic = $fh ? fread($fh, 8) : '';
+    if ($fh) fclose($fh);
+    $isPdfMagic  = str_starts_with($magic, '%PDF');
+    $isDocxMagic = str_starts_with($magic, "PK\x03\x04");
+    $isDocMagic  = str_starts_with($magic, "\xD0\xCF\x11\xE0");
+    if (($ext === 'pdf' && !$isPdfMagic) || ($ext === 'docx' && !$isDocxMagic) || ($ext === 'doc' && !$isDocMagic && !$isDocxMagic)) {
+        jsonError('Invalid resume file content. Please insert a genuine PDF or Word resume.', 422);
     }
 
     $fileSizeStr = round($fileInfo['size'] / (1024 * 1024), 2) . ' MB';
@@ -57,6 +68,22 @@ if (isset($_FILES['resume']) && $_FILES['resume']['error'] === UPLOAD_ERR_OK) {
     }
     $fileName = $origName;
     $rawParsedText = ResumeParserService::extractTextFromFile($savedFilePath, $fileType);
+
+    // Verify extracted content actually resembles a resume/CV
+    $lowText = strtolower($rawParsedText);
+    $resumeSignals = [
+        'education', 'experience', 'skills', 'project', 'summary', 'objective',
+        'internship', 'university', 'college', 'degree', 'certification', 'work',
+        'resume', 'curriculum vitae', 'email', 'phone', 'linkedin', 'github'
+    ];
+    $hitCount = 0;
+    foreach ($resumeSignals as $sig) {
+        if (str_contains($lowText, $sig)) $hitCount++;
+    }
+    if (strlen(trim($rawParsedText)) >= 40 && $hitCount < 2) {
+        @unlink($savedFilePath);
+        jsonError('This document does not appear to be a resume. Please insert an appropriate PDF or Word resume.', 422);
+    }
 } else {
     // Check JSON payload fallback (for testing or direct text/base64 uploads)
     $input = getJsonInput();

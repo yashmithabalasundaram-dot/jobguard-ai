@@ -1,18 +1,46 @@
 package com.jobguardai.jobguardai.ui.screens
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import com.jobguardai.jobguardai.R
+import com.jobguardai.jobguardai.ui.components.AssistantAction
+import com.jobguardai.jobguardai.ui.components.CuteAssistantCharacter
+import com.jobguardai.jobguardai.ui.components.TrendingAppBackground
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,34 +96,111 @@ fun CreateAccountScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BackgroundLight)
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Spacer(modifier = Modifier.height(20.dp))
+    val isLoading = uiState is AuthUiState.Loading
+    var focusedField by remember { mutableStateOf(0) }
+    var isTyping by remember { mutableStateOf(false) }
+    var isJumping by remember { mutableStateOf(false) }
 
-        Text(
-            text = "Create Account",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-        Text(
-            text = "Join JobGuard AI to unlock personalized job recommendations and AI resume tools.",
-            fontSize = 14.sp,
-            color = TextSecondary
-        )
+    LaunchedEffect(focusedField) {
+        isJumping = true
+        delay(360)
+        isJumping = false
+    }
 
-        Spacer(modifier = Modifier.height(28.dp))
+    LaunchedEffect(firstName, secondName, email, phone, password, confirmPassword) {
+        if (firstName.isNotEmpty() || secondName.isNotEmpty() || email.isNotEmpty() || phone.isNotEmpty() || password.isNotEmpty() || confirmPassword.isNotEmpty()) {
+            isTyping = true
+            delay(500)
+            isTyping = false
+        }
+    }
+
+    val assistantAction = when {
+        isLoading -> AssistantAction.RUNNING
+        isJumping -> AssistantAction.JUMPING
+        isTyping -> AssistantAction.TYPING
+        else -> AssistantAction.TYPING
+    }
+    val assistantXOffset by animateDpAsState(
+        targetValue = if (isLoading) 180.dp else 0.dp,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 320f),
+        label = "regAssistantX"
+    )
+
+    fun companionFor(index: Int): (@Composable () -> Unit)? =
+        if ((focusedField == index && !isLoading) || (index == 0 && isLoading)) {
+            {
+                CuteAssistantCharacter(
+                    action = assistantAction,
+                    size = 42.dp,
+                    modifier = Modifier.offset(x = assistantXOffset)
+                )
+            }
+        } else null
+
+    TrendingAppBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF070D22), Color(0xFF231F5E))))
+                        .border(1.dp, Color(0x66A5B4FC), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                        contentDescription = "JobGuard AI Logo",
+                        modifier = Modifier.size(44.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = "Create Account",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = "Join JobGuard AI for verified career protection",
+                        fontSize = 13.sp,
+                        color = Color(0xFFC7D2FE)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                color = Color.White.copy(alpha = 0.96f),
+                border = BorderStroke(1.dp, Color(0xFFE0E7FF)),
+                shadowElevation = 12.dp
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
 
         InputField(
             value = firstName,
             onValueChange = { firstName = it },
             label = "First Name *",
-            placeholder = "Enter your first name"
+            placeholder = "Enter your first name",
+            onFocused = { focusedField = 0 },
+            topCompanion = companionFor(0),
+            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = DeepTealPrimary) }
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -104,7 +209,10 @@ fun CreateAccountScreen(
             value = secondName,
             onValueChange = { secondName = it },
             label = "Second Name (Optional)",
-            placeholder = "Enter your last / second name (optional)"
+            placeholder = "Enter your last / second name (optional)",
+            onFocused = { focusedField = 1 },
+            topCompanion = companionFor(1),
+            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = DeepTealPrimary) }
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -114,6 +222,9 @@ fun CreateAccountScreen(
             onValueChange = { email = it },
             label = "Email Address *",
             placeholder = "name@example.com",
+            onFocused = { focusedField = 2 },
+            topCompanion = companionFor(2),
+            leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = DeepTealPrimary) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
@@ -128,6 +239,9 @@ fun CreateAccountScreen(
             onValueChange = { phone = it },
             label = "Phone Number *",
             placeholder = "+91 9876543210 or 10-digit number",
+            onFocused = { focusedField = 3 },
+            topCompanion = companionFor(3),
+            leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null, tint = DeepTealPrimary) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
         )
         if (livePhoneCheck != null && !livePhoneCheck.isValid) {
@@ -146,7 +260,10 @@ fun CreateAccountScreen(
             value = password,
             onValueChange = { password = it },
             label = "Password",
-            placeholder = "••••••••"
+            placeholder = "••••••••",
+            onFocused = { focusedField = 4 },
+            topCompanion = companionFor(4),
+            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = DeepTealPrimary) }
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -155,7 +272,10 @@ fun CreateAccountScreen(
             value = confirmPassword,
             onValueChange = { confirmPassword = it },
             label = "Confirm Password",
-            placeholder = "••••••••"
+            placeholder = "••••••••",
+            onFocused = { focusedField = 5 },
+            topCompanion = companionFor(5),
+            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = DeepTealPrimary) }
         )
 
         val errorMessage = localError ?: (uiState as? AuthUiState.Error)?.message
@@ -170,8 +290,6 @@ fun CreateAccountScreen(
         }
 
         Spacer(modifier = Modifier.height(28.dp))
-
-        val isLoading = uiState is AuthUiState.Loading
 
         PrimaryButton(
             text = if (isLoading) "Creating Account..." else "Create Account",
@@ -202,18 +320,24 @@ fun CreateAccountScreen(
         )
 
         Spacer(modifier = Modifier.height(20.dp))
+                }
+            }
 
-        Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        ) {
-            Text(text = "Already have an account? ", fontSize = 14.sp, color = TextSecondary)
-            Text(
-                text = "Log In",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = DeepTealPrimary,
-                modifier = Modifier.clickable { navController.navigate(ScreenRoutes.Login.route) }
-            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(text = "Already have an account? ", fontSize = 14.sp, color = Color(0xFFE0E7FF))
+                Text(
+                    text = "Log In",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF34D399),
+                    modifier = Modifier.clickable { navController.navigate(ScreenRoutes.Login.route) }
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

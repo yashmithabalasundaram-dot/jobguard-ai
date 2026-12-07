@@ -23,6 +23,15 @@ if (!empty($missing)) {
 
 $identifier = strtolower(trim($input['email']));
 $password   = trim($input['password']);
+if (str_contains($identifier, '@')) {
+    if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        jsonError('Please enter a valid email address', 422);
+    }
+    $domain = strtolower(substr(strrchr($identifier, '@'), 1) ?: '');
+    if ($domain === '' || (!checkdnsrr($domain, 'MX') && !checkdnsrr($domain, 'A'))) {
+        jsonError('This email domain does not exist. Please enter a valid email address.', 422);
+    }
+}
 $phoneNorm  = preg_replace('/[^\d+]/', '', $identifier);
 $phoneDigits = preg_replace('/\D/', '', $phoneNorm);
 $last10 = strlen($phoneDigits) >= 10 ? substr($phoneDigits, -10) : '';

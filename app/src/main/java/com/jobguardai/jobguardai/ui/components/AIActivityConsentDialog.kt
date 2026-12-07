@@ -68,9 +68,14 @@ fun AIActivityConsentDialog(
         shape = RoundedCornerShape(20.dp),
         title = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                CuteAssistantCharacter(
+                    action = AssistantAction.IDLE,
+                    size = 56.dp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
                         .background(EmeraldSecondary.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center

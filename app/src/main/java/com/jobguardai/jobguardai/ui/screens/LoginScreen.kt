@@ -4,9 +4,13 @@ import android.accounts.AccountManager
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +20,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +34,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import com.jobguardai.jobguardai.R
+import com.jobguardai.jobguardai.ui.components.AssistantAction
+import com.jobguardai.jobguardai.ui.components.CuteAssistantCharacter
+import com.jobguardai.jobguardai.ui.components.TrendingAppBackground
+import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -145,9 +161,15 @@ fun LoginScreen(
     val context = LocalContext.current
     val sessionManager = remember { SessionManager.getInstance(context) }
 
-    // Automatically pre-fill saved email/phone & password after logout if the user saved them
-    var email by remember { mutableStateOf(sessionManager.getSavedLoginIdentifier()) }
-    var password by remember { mutableStateOf(sessionManager.getSavedLoginPassword()) }
+    // Automatically pre-fill saved email/phone & password after logout (skip legacy hardcoded demo emails)
+    val savedIdentifier = remember {
+        sessionManager.getSavedLoginIdentifier().takeUnless {
+            it.equals("charuu@gmail.com", ignoreCase = true) ||
+                it.equals("charu.developer@gmail.com", ignoreCase = true)
+        } ?: ""
+    }
+    var email by remember { mutableStateOf(savedIdentifier) }
+    var password by remember { mutableStateOf(if (savedIdentifier.isNotBlank()) sessionManager.getSavedLoginPassword() else "") }
     var rememberMe by remember { mutableStateOf(sessionManager.isRememberLoginEnabled()) }
     var localError by remember { mutableStateOf<String?>(null) }
     var showGoogleDialog by remember { mutableStateOf(false) }
@@ -183,6 +205,37 @@ fun LoginScreen(
     }
 
     val uiState by authViewModel.uiState.collectAsState()
+    val isLoading = uiState is AuthUiState.Loading && !isGoogleLoggingIn
+
+    var focusedField by remember { mutableStateOf(0) } // 0 = email, 1 = password
+    var isTyping by remember { mutableStateOf(false) }
+    var isJumping by remember { mutableStateOf(false) }
+
+    LaunchedEffect(focusedField) {
+        isJumping = true
+        delay(360)
+        isJumping = false
+    }
+
+    LaunchedEffect(email, password) {
+        if (email.isNotEmpty() || password.isNotEmpty()) {
+            isTyping = true
+            delay(500)
+            isTyping = false
+        }
+    }
+
+    val assistantAction = when {
+        isLoading || isGoogleLoggingIn -> AssistantAction.RUNNING
+        isJumping -> AssistantAction.JUMPING
+        isTyping -> AssistantAction.TYPING
+        else -> AssistantAction.TYPING
+    }
+    val assistantXOffset by animateDpAsState(
+        targetValue = if (isLoading || isGoogleLoggingIn) 180.dp else 0.dp,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 320f),
+        label = "loginAssistantX"
+    )
 
     LaunchedEffect(uiState) {
         if (uiState is AuthUiState.Success) {
@@ -202,44 +255,109 @@ fun LoginScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BackgroundLight)
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Spacer(modifier = Modifier.height(24.dp))
+    TrendingAppBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(10.dp))
 
-        Text(
-            text = "Welcome Back",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-        Text(
-            text = "Log in with your registered email, mobile number, or Google.",
-            fontSize = 14.sp,
-            color = TextSecondary
-        )
+            // Branded AI Headset Badge + Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(Color(0xFF070D22), Color(0xFF231F5E))
+                            )
+                        )
+                        .border(1.dp, Color(0x66A5B4FC), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                        contentDescription = "JobGuard AI Logo",
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = "Welcome Back",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        letterSpacing = (-0.3).sp
+                    )
+                    Text(
+                        text = "Sign in to your AI-protected career hub",
+                        fontSize = 13.sp,
+                        color = Color(0xFFC7D2FE)
+                    )
+                }
+            }
 
-        Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Bento Glassmorphic Login Card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                color = Color.White.copy(alpha = 0.96f),
+                border = BorderStroke(1.dp, Color(0xFFE0E7FF)),
+                shadowElevation = 12.dp
+            ) {
+                Column(modifier = Modifier.padding(22.dp)) {
 
         InputField(
             value = email,
             onValueChange = { email = it },
             label = "Email Address or Mobile Number",
             placeholder = "name@example.com or 9876543210",
+            onFocused = { focusedField = 0 },
+            topCompanion = if (focusedField == 0 || isLoading || isGoogleLoggingIn) {
+                {
+                    CuteAssistantCharacter(
+                        action = assistantAction,
+                        size = 44.dp,
+                        modifier = Modifier.offset(x = assistantXOffset)
+                    )
+                }
+            } else null,
+            leadingIcon = {
+                Icon(imageVector = Icons.Rounded.Email, contentDescription = null, tint = DeepTealPrimary)
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         PasswordInputField(
             value = password,
             onValueChange = { password = it },
             label = "Password",
-            placeholder = "••••••••"
+            placeholder = "••••••••",
+            onFocused = { focusedField = 1 },
+            topCompanion = if (focusedField == 1 && !isLoading && !isGoogleLoggingIn) {
+                {
+                    CuteAssistantCharacter(
+                        action = assistantAction,
+                        size = 44.dp
+                    )
+                }
+            } else null,
+            leadingIcon = {
+                Icon(imageVector = Icons.Rounded.Lock, contentDescription = null, tint = DeepTealPrimary)
+            }
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -287,19 +405,26 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        val isLoading = uiState is AuthUiState.Loading && !isGoogleLoggingIn
-
         // Standard Login Button
         PrimaryButton(
             text = if (isLoading) "Logging In..." else "Log In",
             enabled = !isLoading && !isGoogleLoggingIn,
             containerColor = EmeraldSecondary,
             onClick = {
-                if (email.isBlank() || password.isBlank()) {
-                    localError = "Email and password cannot be empty"
+                val trimmed = email.trim()
+                val isEmail = trimmed.contains("@")
+                val validInput = if (isEmail) {
+                    com.jobguardai.jobguardai.utils.ValidationHelper.validateEmail(trimmed)
+                } else {
+                    com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(trimmed)
+                }
+                if (trimmed.isBlank() || password.isBlank()) {
+                    localError = "Email/phone and password cannot be empty"
+                } else if (!validInput.isValid) {
+                    localError = validInput.error ?: "Please enter a valid email address or mobile number"
                 } else {
                     localError = null
-                    authViewModel.login(email.trim(), password)
+                    authViewModel.login(trimmed, password)
                 }
             }
         )
@@ -391,21 +516,25 @@ fun LoginScreen(
                 }
             }
         }
+            }
+        }
 
-        Spacer(modifier = Modifier.height(26.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
         Row(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            Text(text = "Don't have an account? ", fontSize = 14.sp, color = TextSecondary)
+            Text(text = "Don't have an account? ", fontSize = 14.sp, color = Color(0xFFE0E7FF))
             Text(
                 text = "Sign Up",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = DeepTealPrimary,
+                color = Color(0xFF34D399),
                 modifier = Modifier.clickable { navController.navigate(ScreenRoutes.CreateAccount.route) }
             )
         }
+        Spacer(modifier = Modifier.height(16.dp))
+    }
     }
 
     // ====================================================================
@@ -473,13 +602,16 @@ fun LoginScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (customGoogleEmail.isNotBlank() && customGoogleEmail.contains("@")) {
+                        val check = com.jobguardai.jobguardai.utils.ValidationHelper.validateEmail(customGoogleEmail)
+                        if (check.isValid) {
                             isGoogleLoggingIn = true
                             showGoogleDialog = false
                             authViewModel.loginWithGoogle(
                                 email = customGoogleEmail.trim(),
                                 fullName = customGoogleName.trim().ifBlank { null }
                             )
+                        } else {
+                            localError = check.error ?: "Please enter a valid Google email address"
                         }
                     }
                 ) {

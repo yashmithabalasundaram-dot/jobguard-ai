@@ -86,13 +86,23 @@ fun UploadResumeScreen(
     var selectedFileName by remember { mutableStateOf<String?>(null) }
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
     var extractedFileText by remember { mutableStateOf("") }
+    var fileValidationError by remember { mutableStateOf<String?>(null) }
+
+    val allowedResumeMimeTypes = remember {
+        arrayOf(
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+        contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            selectedFileUri = uri
-            var displayName = "Resume_${System.currentTimeMillis()}.pdf"
+            fileValidationError = null
+            var displayName = "Resume.pdf"
+            val mimeType = context.contentResolver.getType(uri)?.lowercase() ?: ""
             try {
                 context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
                     val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
@@ -100,9 +110,41 @@ fun UploadResumeScreen(
                         displayName = cursor.getString(nameIndex) ?: displayName
                     }
                 }
-                selectedFileName = displayName
 
-                // Read content
+                val ext = displayName.substringAfterLast('.', "").lowercase()
+                val isAllowedExt = ext in listOf("pdf", "doc", "docx")
+                val isImageOrOtherMime = mimeType.startsWith("image/") || mimeType.startsWith("video/") || mimeType.startsWith("audio/")
+
+                if (!isAllowedExt || isImageOrOtherMime) {
+                    selectedFileUri = null
+                    selectedFileName = null
+                    extractedFileText = ""
+                    fileValidationError = "Only PDF or Word (.doc, .docx) resumes are allowed. Photos and other files are not supported."
+                    Toast.makeText(context, fileValidationError, Toast.LENGTH_LONG).show()
+                    return@rememberLauncherForActivityResult
+                }
+
+                // Verify file header magic bytes (blocks renamed photos/random files)
+                val header = ByteArray(8)
+                var readCount = 0
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    readCount = stream.read(header)
+                }
+                val isPdfMagic = readCount >= 4 && header[0] == 0x25.toByte() && header[1] == 0x50.toByte() && header[2] == 0x44.toByte() && header[3] == 0x46.toByte() // %PDF
+                val isDocxMagic = readCount >= 2 && header[0] == 0x50.toByte() && header[1] == 0x4B.toByte() // PK (ZIP)
+                val isDocMagic = readCount >= 4 && header[0] == 0xD0.toByte() && header[1] == 0xCF.toByte() && header[2] == 0x11.toByte() && header[3] == 0xE0.toByte() // OLE2
+
+                if ((ext == "pdf" && !isPdfMagic) || (ext == "docx" && !isDocxMagic) || (ext == "doc" && !isDocMagic && !isDocxMagic)) {
+                    selectedFileUri = null
+                    selectedFileName = null
+                    extractedFileText = ""
+                    fileValidationError = "Invalid file content. Please select a genuine PDF or Word resume (not a renamed photo or other file)."
+                    Toast.makeText(context, fileValidationError, Toast.LENGTH_LONG).show()
+                    return@rememberLauncherForActivityResult
+                }
+
+                // Read readable text content for resume verification
+                var readText = ""
                 context.contentResolver.openInputStream(uri)?.use { stream ->
                     val reader = BufferedReader(InputStreamReader(stream))
                     val sb = StringBuilder()
@@ -113,11 +155,35 @@ fun UploadResumeScreen(
                         line = reader.readLine()
                         count++
                     }
-                    extractedFileText = sb.toString().trim()
+                    readText = sb.toString().trim()
                 }
-            } catch (e: Exception) {
+
+                // Check plain-text resume signals when readable ASCII text is present
+                val readableAscii = readText.replace(Regex("[^A-Za-z0-9@.\\s]"), " ").trim()
+                val resumeKeywords = listOf(
+                    "resume", "curriculum vitae", "education", "experience", "skills",
+                    "projects", "summary", "objective", "internship", "university",
+                    "college", "degree", "certification", "work", "email", "linkedin", "github"
+                )
+                val keywordHits = resumeKeywords.count { readableAscii.contains(it, ignoreCase = true) }
+                // If substantial plain text was extracted (e.g. uncompressed PDF) and has 0 resume signals, reject
+                if (readableAscii.length > 250 && !readText.startsWith("%PDF") && keywordHits < 2) {
+                    selectedFileUri = null
+                    selectedFileName = null
+                    extractedFileText = ""
+                    fileValidationError = "This file does not appear to be a resume. Please insert an appropriate PDF or Word resume."
+                    Toast.makeText(context, fileValidationError, Toast.LENGTH_LONG).show()
+                    return@rememberLauncherForActivityResult
+                }
+
+                selectedFileUri = uri
                 selectedFileName = displayName
-                extractedFileText = "Resume Document: $displayName"
+                extractedFileText = readText
+            } catch (e: Exception) {
+                selectedFileUri = null
+                selectedFileName = null
+                fileValidationError = "Unable to read file. Please insert an appropriate PDF or Word resume."
+                Toast.makeText(context, fileValidationError, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -248,7 +314,7 @@ fun UploadResumeScreen(
                     .border(1.5.dp, DeepTealPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                     .background(Color.White)
                     .clickable {
-                        filePickerLauncher.launch("*/*")
+                        filePickerLauncher.launch(allowedResumeMimeTypes)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -272,18 +338,28 @@ fun UploadResumeScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = selectedFileName ?: "Tap to choose your PDF or DOCX file",
+                        text = selectedFileName ?: "Tap to choose your PDF or Word resume",
                         fontWeight = FontWeight.Bold,
                         color = if (selectedFileName != null) DeepTealPrimary else TextPrimary,
                         fontSize = 14.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (selectedFileName != null) "File selected • Ready for upload & parsing" else "Supports PDF, DOCX, TXT (Max 5MB)",
+                        text = if (selectedFileName != null) "Resume selected • Ready for AI analysis" else "Only PDF, DOC, DOCX resumes allowed (Max 5MB)",
                         fontSize = 12.sp,
                         color = TextSecondary
                     )
                 }
+            }
+
+            if (!fileValidationError.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = fileValidationError!!,
+                    color = Color(0xFFDC2626),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -307,9 +383,11 @@ fun UploadResumeScreen(
                 text = "Start AI Resume Analysis",
                 onClick = {
                     val fileName = selectedFileName
-                    if (fileName.isNullOrBlank()) {
-                        Toast.makeText(context, "Please select a resume file first", Toast.LENGTH_SHORT).show()
-                        filePickerLauncher.launch("*/*")
+                    if (fileName.isNullOrBlank() || selectedFileUri == null) {
+                        val msg = fileValidationError ?: "Please insert an appropriate PDF or Word resume first."
+                        fileValidationError = msg
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        filePickerLauncher.launch(allowedResumeMimeTypes)
                         return@PrimaryButton
                     }
 
