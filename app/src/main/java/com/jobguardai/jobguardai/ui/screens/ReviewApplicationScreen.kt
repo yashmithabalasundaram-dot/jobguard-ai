@@ -529,7 +529,22 @@ fun ReviewApplicationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         maxLines = 6,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            color = Color(0xFF0F172A),
+                            fontSize = 14.sp
+                        ),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color(0xFF0F172A),
+                            unfocusedTextColor = Color(0xFF0F172A),
+                            cursorColor = DeepTealPrimary,
+                            focusedBorderColor = DeepTealPrimary,
+                            unfocusedBorderColor = Color(0xFFCBD5E1),
+                            focusedLabelColor = DeepTealPrimary,
+                            unfocusedLabelColor = TextSecondary,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color(0xFFF8FAFC)
+                        )
                     )
                 }
             }

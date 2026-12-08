@@ -179,6 +179,19 @@ fun UploadResumeScreen(
                 selectedFileUri = uri
                 selectedFileName = displayName
                 extractedFileText = readText
+
+                // Auto-start upload & AI analysis immediately once a valid resume is picked
+                if (consentChecked) {
+                    val textToSend = if (readText.isNotBlank()) readText else "Uploaded Resume: $displayName"
+                    resumeViewModel.analyzeSelectedResume(
+                        fileName = displayName,
+                        uriString = uri.toString(),
+                        rawContent = textToSend
+                    )
+                    selectedFileUri = null
+                    selectedFileName = null
+                    navController.navigate(ScreenRoutes.AIAnalysisProgress.route)
+                }
             } catch (e: Exception) {
                 selectedFileUri = null
                 selectedFileName = null
@@ -295,65 +308,42 @@ fun UploadResumeScreen(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(20.dp))
-                Text(
-                    text = "Upload Replacement Resume",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Dashed Drag & Drop Box
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.5.dp, DeepTealPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .clickable {
-                        filePickerLauncher.launch(allowedResumeMimeTypes)
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DeepTealPrimary.copy(alpha = 0.1f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.UploadFile,
-                            contentDescription = null,
-                            tint = DeepTealPrimary,
-                            modifier = Modifier.size(30.dp)
-                        )
+                PrimaryButton(
+                    text = "Done • Go to Dashboard",
+                    onClick = {
+                        navController.navigate(ScreenRoutes.HomeDashboard.route) {
+                            popUpTo(ScreenRoutes.CreateAccount.route) { inclusive = true }
+                        }
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = selectedFileName ?: "Tap to choose your PDF or Word resume",
-                        fontWeight = FontWeight.Bold,
-                        color = if (selectedFileName != null) DeepTealPrimary else TextPrimary,
-                        fontSize = 14.sp
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { filePickerLauncher.launch(allowedResumeMimeTypes) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.UploadFile,
+                        contentDescription = null,
+                        tint = DeepTealPrimary,
+                        modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (selectedFileName != null) "Resume selected • Ready for AI analysis" else "Only PDF, DOC, DOCX resumes allowed (Max 5MB)",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        text = "Replace Resume",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = DeepTealPrimary
                     )
                 }
             }
 
             if (!fileValidationError.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = fileValidationError!!,
                     color = Color(0xFFDC2626),
@@ -362,62 +352,112 @@ fun UploadResumeScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            if (existingResume == null || selectedFileUri != null) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = consentChecked,
-                    onCheckedChange = { consentChecked = it },
-                    colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
-                )
-                Text(
-                    text = "I consent to saving my resume in JobGuard AI and matching it against verified vacancies.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            PrimaryButton(
-                text = "Start AI Resume Analysis",
-                onClick = {
-                    val fileName = selectedFileName
-                    if (fileName.isNullOrBlank() || selectedFileUri == null) {
-                        val msg = fileValidationError ?: "Please insert an appropriate PDF or Word resume first."
-                        fileValidationError = msg
-                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                        filePickerLauncher.launch(allowedResumeMimeTypes)
-                        return@PrimaryButton
+                // Dashed Drag & Drop Box
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.5.dp, DeepTealPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .clickable {
+                            filePickerLauncher.launch(allowedResumeMimeTypes)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(54.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(DeepTealPrimary.copy(alpha = 0.1f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.UploadFile,
+                                contentDescription = null,
+                                tint = DeepTealPrimary,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = selectedFileName ?: "Tap to choose your PDF or Word resume",
+                            fontWeight = FontWeight.Bold,
+                            color = if (selectedFileName != null) DeepTealPrimary else TextPrimary,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = if (selectedFileName != null) "Resume selected • Ready for AI analysis" else "Only PDF, DOC, DOCX resumes allowed (Max 5MB)",
+                            fontSize = 12.sp,
+                            color = TextSecondary
+                        )
                     }
-
-                    val textToSend = if (extractedFileText.isNotBlank()) extractedFileText else "Uploaded Resume: $fileName"
-
-                    resumeViewModel.analyzeSelectedResume(
-                        fileName = fileName,
-                        uriString = selectedFileUri?.toString() ?: "",
-                        rawContent = textToSend
-                    )
-                    navController.navigate(ScreenRoutes.AIAnalysisProgress.route)
                 }
-            )
 
-            Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-            androidx.compose.material3.TextButton(
-                onClick = {
-                    navController.navigate(ScreenRoutes.HomeDashboard.route) {
-                        popUpTo(ScreenRoutes.CreateAccount.route) { inclusive = true }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = consentChecked,
+                        onCheckedChange = { consentChecked = it },
+                        colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
+                    )
+                    Text(
+                        text = "I consent to saving my resume in JobGuard AI and matching it against verified vacancies.",
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                PrimaryButton(
+                    text = if (selectedFileName != null) "Start AI Resume Analysis" else "Select PDF or Word Resume",
+                    onClick = {
+                        val fileName = selectedFileName
+                        if (fileName.isNullOrBlank() || selectedFileUri == null) {
+                            filePickerLauncher.launch(allowedResumeMimeTypes)
+                            return@PrimaryButton
+                        }
+
+                        val textToSend = if (extractedFileText.isNotBlank()) extractedFileText else "Uploaded Resume: $fileName"
+
+                        resumeViewModel.analyzeSelectedResume(
+                            fileName = fileName,
+                            uriString = selectedFileUri?.toString() ?: "",
+                            rawContent = textToSend
+                        )
+                        selectedFileUri = null
+                        selectedFileName = null
+                        navController.navigate(ScreenRoutes.AIAnalysisProgress.route)
                     }
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Text(
-                    text = "Go to Dashboard ›",
-                    fontSize = 14.sp,
-                    color = TextSecondary,
-                    fontWeight = FontWeight.Medium
                 )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        navController.navigate(ScreenRoutes.HomeDashboard.route) {
+                            popUpTo(ScreenRoutes.CreateAccount.route) { inclusive = true }
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = "Go to Dashboard ›",
+                        fontSize = 14.sp,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }

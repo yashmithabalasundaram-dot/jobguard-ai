@@ -3,6 +3,7 @@ package com.jobguardai.jobguardai.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -314,7 +315,8 @@ fun HomeDashboardScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(MintGreenHighlight)
+                                    .background(Color(0xFF4F46E5).copy(alpha = 0.14f))
+                                    .border(1.dp, Color.White.copy(alpha = 0.75f), RoundedCornerShape(8.dp))
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
@@ -341,16 +343,27 @@ fun HomeDashboardScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, SubtleGreyGreenBorder),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.80f)),
+                        border = BorderStroke(
+                            width = 1.2.dp,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.94f),
+                                    Color(0x66A5B4FC)
+                                )
+                            )
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    Brush.horizontalGradient(
-                                        colors = listOf(MintGreenHighlight, Color.White)
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            Color(0x44E0E7FF),
+                                            Color.White.copy(alpha = 0.35f)
+                                        )
                                     )
                                 )
                                 .padding(18.dp),
@@ -525,7 +538,8 @@ fun HomeDashboardScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(MintGreenHighlight)
+                                .background(Color.White.copy(alpha = 0.82f))
+                                .border(1.dp, Color.White.copy(alpha = 0.92f), RoundedCornerShape(50))
                                 .clickable { MainTabCoordinator.selectTab(1) }
                                 .padding(horizontal = 10.dp, vertical = 5.dp)
                         ) {
@@ -597,13 +611,29 @@ fun StatCard(
             .clip(RoundedCornerShape(18.dp))
             .clickable { onClick() },
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, SubtleGreyGreenBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.78f)),
+        border = BorderStroke(
+            width = 1.2.dp,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.94f),
+                    Color(0x66A5B4FC)
+                )
+            )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.34f),
+                            Color(0x22E0E7FF)
+                        )
+                    )
+                )
                 .padding(12.dp),
             horizontalAlignment = Alignment.Start
         ) {
@@ -657,7 +687,8 @@ fun QuickNavChip(
             modifier = Modifier
                 .size(54.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(bgTint),
+                .background(bgTint.copy(alpha = 0.84f))
+                .border(1.2.dp, Color.White.copy(alpha = 0.88f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
