@@ -273,11 +273,29 @@ fun HomeDashboardScreen(
                             .clip(RoundedCornerShape(16.dp))
                             .clickable { MainTabCoordinator.selectTab(1) },
                         shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
-                        shadowElevation = 4.dp
+                        color = Color.White.copy(alpha = 0.76f),
+                        border = BorderStroke(
+                            width = 1.2.dp,
+                            brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.92f),
+                                    Color(0x66A5B4FC)
+                                )
+                            )
+                        ),
+                        shadowElevation = 8.dp
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                            modifier = Modifier
+                                .background(
+                                    brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.White.copy(alpha = 0.35f),
+                                            Color(0x22E0E7FF)
+                                        )
+                                    )
+                                )
+                                .padding(horizontal = 14.dp, vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(

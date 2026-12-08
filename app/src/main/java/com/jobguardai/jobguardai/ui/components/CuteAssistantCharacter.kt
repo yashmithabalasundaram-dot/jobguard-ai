@@ -39,10 +39,8 @@ enum class AssistantAction {
 }
 
 /**
- * Small, cute chibi Bitmoji-style Career Assistant matching the brown-bob business suit
- * character (warm brown hair + hair clip, big sparkling chibi eyes, cheerful smile,
- * navy blazer & skirt with crisp white blouse). Supports Idle, Typing, Jumping,
- * Running on load, and Rolling in an office chair with a laptop across the bottom tabs.
+ * 3D-shaded chibi Career Assistant rendered with volumetric radial/linear lighting,
+ * specular hair & eye highlights, 3D suit & laptop depth, and ground contact shadows.
  */
 @Composable
 fun CuteAssistantCharacter(
@@ -52,7 +50,7 @@ fun CuteAssistantCharacter(
     chairTiltDeg: Float = 0f,
     wheelPhase: Float = 0f
 ) {
-    val infinite = rememberInfiniteTransition(label = "assistantAnim")
+    val infinite = rememberInfiniteTransition(label = "assistant3dAnim")
 
     val fastCycle by infinite.animateFloat(
         initialValue = 0f,
@@ -65,8 +63,8 @@ fun CuteAssistantCharacter(
     )
 
     val breath by infinite.animateFloat(
-        initialValue = -1.5f,
-        targetValue = 1.5f,
+        initialValue = -1.4f,
+        targetValue = 1.4f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -121,17 +119,28 @@ fun CuteAssistantCharacter(
             else -> breath * s
         }
 
+        // 3D Ground Contact Shadow
+        drawOval(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x55000000), Color.Transparent),
+                center = Offset(50f * s, 94f * s),
+                radius = 28f * s
+            ),
+            topLeft = Offset(24f * s, 89f * s),
+            size = Size(52f * s, 9f * s)
+        )
+
         rotate(degrees = tilt, pivot = Offset(w * 0.5f, h * 0.72f)) {
             when (action) {
-                AssistantAction.ROLL_CHAIR -> drawRollChairWithLaptop(s, bobY, wheelPhase, fastCycle, blink)
-                AssistantAction.TYPING -> drawSideProfileTyping(s, bobY, fastCycle, blink)
-                else -> drawStandingOrActiveAssistant(action, s, bobY, fastCycle, blink)
+                AssistantAction.ROLL_CHAIR -> draw3DRollChairWithLaptop(s, bobY, wheelPhase, fastCycle, blink)
+                AssistantAction.TYPING -> draw3DSideProfileTyping(s, bobY, fastCycle, blink)
+                else -> draw3DStandingAssistant(action, s, bobY, fastCycle, blink)
             }
         }
     }
 }
 
-private fun DrawScope.drawChibiHeadAndSuit(
+private fun DrawScope.draw3DChibiHeadAndSuit(
     s: Float,
     offsetX: Float,
     offsetY: Float,
@@ -141,37 +150,49 @@ private fun DrawScope.drawChibiHeadAndSuit(
     val cx = (50f + offsetX) * s
     val headY = (29f + offsetY) * s
 
-    // Warm chestnut-brown chibi bob hair (outer silhouette curving inward at bottom)
+    // 3D Volumetric Chestnut-Brown Bob Hair
     val hairBack = Path().apply {
-        moveTo(cx - 24f * s, headY + 14f * s)
-        cubicTo(cx - 26f * s, headY - 14f * s, cx - 14f * s, headY - 23f * s, cx, headY - 23f * s)
-        cubicTo(cx + 14f * s, headY - 23f * s, cx + 26f * s, headY - 14f * s, cx + 24f * s, headY + 14f * s)
-        quadraticTo(cx + 18f * s, headY + 20f * s, cx + 11f * s, headY + 16f * s)
+        moveTo(cx - 24.5f * s, headY + 14f * s)
+        cubicTo(cx - 26.5f * s, headY - 14f * s, cx - 14f * s, headY - 23.5f * s, cx, headY - 23.5f * s)
+        cubicTo(cx + 14f * s, headY - 23.5f * s, cx + 26.5f * s, headY - 14f * s, cx + 24.5f * s, headY + 14f * s)
+        quadraticTo(cx + 18f * s, headY + 20.5f * s, cx + 11f * s, headY + 16f * s)
         lineTo(cx - 11f * s, headY + 16f * s)
-        quadraticTo(cx - 18f * s, headY + 20f * s, cx - 24f * s, headY + 14f * s)
+        quadraticTo(cx - 18f * s, headY + 20.5f * s, cx - 24.5f * s, headY + 14f * s)
         close()
     }
     drawPath(
         path = hairBack,
-        brush = Brush.verticalGradient(
-            colors = listOf(Color(0xFF7C4A2D), Color(0xFF4A2816)),
-            startY = headY - 23f * s,
-            endY = headY + 20f * s
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFA4643E), Color(0xFF6B3B1E), Color(0xFF33180A)),
+            center = Offset(cx - 7f * s, headY - 14f * s),
+            radius = 36f * s
         )
     )
 
-    // Cute ears
-    drawCircle(Color(0xFFFFD6BA), 4.2f * s, Offset(cx - 17.5f * s, headY + 4f * s))
-    drawCircle(Color(0xFFFFD6BA), 4.2f * s, Offset(cx + 17.5f * s, headY + 4f * s))
+    // 3D Ears with soft depth
+    drawCircle(
+        brush = Brush.radialGradient(listOf(Color(0xFFFFE5D0), Color(0xFFE0A784))),
+        radius = 4.3f * s,
+        center = Offset(cx - 17.5f * s, headY + 4f * s)
+    )
+    drawCircle(
+        brush = Brush.radialGradient(listOf(Color(0xFFFFE5D0), Color(0xFFE0A784))),
+        radius = 4.3f * s,
+        center = Offset(cx + 17.5f * s, headY + 4f * s)
+    )
 
-    // Chibi round face
+    // 3D Spherical Chibi Face (lit from top-left)
     drawOval(
-        color = Color(0xFFFFDFC8),
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFFFEFE2), Color(0xFFFFD5B8), Color(0xFFE4A784)),
+            center = Offset(cx - 6f * s, headY - 5f * s),
+            radius = 24f * s
+        ),
         topLeft = Offset(cx - 17.5f * s, headY - 14f * s),
         size = Size(35f * s, 31f * s)
     )
 
-    // Side-swept warm brown bangs
+    // 3D Side-swept Bangs + Specular Hair Gloss Arc
     val bangs = Path().apply {
         moveTo(cx - 19f * s, headY - 2f * s)
         cubicTo(cx - 16f * s, headY - 20f * s, cx + 14f * s, headY - 22f * s, cx + 19f * s, headY - 1f * s)
@@ -179,68 +200,113 @@ private fun DrawScope.drawChibiHeadAndSuit(
         quadraticTo(cx - 5f * s, headY - 4f * s, cx - 19f * s, headY - 2f * s)
         close()
     }
-    drawPath(bangs, color = Color(0xFF6B3D22))
-
-    // Cute peach/coral hair clip on left side
-    drawRoundRect(
-        color = Color(0xFFFDBA74),
-        topLeft = Offset(cx - 16.5f * s, headY - 11.5f * s),
-        size = Size(6.5f * s, 4f * s),
-        cornerRadius = CornerRadius(2f * s)
+    drawPath(
+        path = bangs,
+        brush = Brush.linearGradient(
+            colors = listOf(Color(0xFF8C502E), Color(0xFF542C15)),
+            start = Offset(cx - 12f * s, headY - 18f * s),
+            end = Offset(cx + 12f * s, headY)
+        )
+    )
+    // Glossy 3D hair highlight arc
+    drawArc(
+        color = Color(0x66FFE4C4),
+        startAngle = 210f,
+        sweepAngle = 70f,
+        useCenter = false,
+        topLeft = Offset(cx - 14f * s, headY - 20f * s),
+        size = Size(28f * s, 16f * s),
+        style = Stroke(width = 2.2f * s, cap = StrokeCap.Round)
     )
 
-    // Rosy cheeks
-    drawOval(color = Color(0x66FB7185), topLeft = Offset(cx - 13.5f * s, headY + 6.5f * s), size = Size(6f * s, 3.5f * s))
-    drawOval(color = Color(0x66FB7185), topLeft = Offset(cx + 7.5f * s, headY + 6.5f * s), size = Size(6f * s, 3.5f * s))
+    // 3D Peach Hair Clip with top highlight
+    drawRoundRect(
+        brush = Brush.verticalGradient(listOf(Color(0xFFFED7AA), Color(0xFFEA580C))),
+        topLeft = Offset(cx - 16.5f * s, headY - 11.5f * s),
+        size = Size(6.8f * s, 4.2f * s),
+        cornerRadius = CornerRadius(2.1f * s)
+    )
 
-    // Big sparkling chibi anime eyes
-    val isBlinking = blink > 0.92f
-    if (isBlinking) {
+    // Soft 3D Rosy Cheeks
+    drawOval(
+        brush = Brush.radialGradient(listOf(Color(0x77FB7185), Color.Transparent)),
+        topLeft = Offset(cx - 14.5f * s, headY + 5.5f * s),
+        size = Size(8f * s, 5f * s)
+    )
+    drawOval(
+        brush = Brush.radialGradient(listOf(Color(0x77FB7185), Color.Transparent)),
+        topLeft = Offset(cx + 6.5f * s, headY + 5.5f * s),
+        size = Size(8f * s, 5f * s)
+    )
+
+    // 3D Glossy Chibi Eyes
+    if (blink > 0.92f) {
         drawLine(Color(0xFF3E2212), Offset(cx - 11f * s, headY + 3f * s), Offset(cx - 5f * s, headY + 3f * s), strokeWidth = 2.2f * s, cap = StrokeCap.Round)
         drawLine(Color(0xFF3E2212), Offset(cx + 5f * s, headY + 3f * s), Offset(cx + 11f * s, headY + 3f * s), strokeWidth = 2.2f * s, cap = StrokeCap.Round)
     } else {
         listOf(cx - 8f * s, cx + 8f * s).forEach { ex ->
             val ey = headY + 2.8f * s
-            drawCircle(Color(0xFF1E110A), 4.3f * s, Offset(ex, ey))
-            drawCircle(Color(0xFF5C3317), 2.8f * s, Offset(ex, ey + 0.8f * s))
-            drawCircle(Color.White, 1.5f * s, Offset(ex - 1.3f * s, ey - 1.3f * s))
-            drawCircle(Color.White, 0.7f * s, Offset(ex + 1.4f * s, ey + 1.4f * s))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF452412), Color(0xFF140904)),
+                    center = Offset(ex, ey + 1f * s),
+                    radius = 4.6f * s
+                ),
+                radius = 4.4f * s,
+                center = Offset(ex, ey)
+            )
+            drawCircle(Color(0xFF78350F), 2.3f * s, Offset(ex, ey + 1.2f * s))
+            drawCircle(Color.White, 1.6f * s, Offset(ex - 1.4f * s, ey - 1.4f * s))
+            drawCircle(Color.White, 0.7f * s, Offset(ex + 1.4f * s, ey + 1.5f * s))
         }
     }
 
-    // Cheerful open-mouth chibi smile
+    // 3D Cheerful Smile
     val mouth = Path().apply {
         moveTo(cx - 4.5f * s, headY + 8.5f * s)
         lineTo(cx + 4.5f * s, headY + 8.5f * s)
         quadraticTo(cx, headY + (if (isHappy) 15.5f else 13.5f) * s, cx - 4.5f * s, headY + 8.5f * s)
         close()
     }
-    drawPath(mouth, color = Color(0xFFE11D48))
+    drawPath(
+        path = mouth,
+        brush = Brush.verticalGradient(listOf(Color(0xFFF43F5E), Color(0xFF9F1239)))
+    )
 
-    // Tailored Navy Business Blazer & Skirt + Crisp White Blouse
+    // 3D Tailored Navy Business Blazer + White Blouse
     val torsoTop = headY + 16.5f * s
     val suit = Path().apply {
         moveTo(cx - 11.5f * s, torsoTop)
         lineTo(cx + 11.5f * s, torsoTop)
-        lineTo(cx + 14.5f * s, torsoTop + 23f * s)
-        lineTo(cx - 14.5f * s, torsoTop + 23f * s)
+        lineTo(cx + 15f * s, torsoTop + 23.5f * s)
+        lineTo(cx - 15f * s, torsoTop + 23.5f * s)
         close()
     }
-    drawPath(suit, color = Color(0xFF1E293B))
-
-    // White blouse V-collar
+    drawPath(
+        path = suit,
+        brush = Brush.linearGradient(
+            colors = listOf(Color(0xFF334155), Color(0xFF1E293B), Color(0xFF0F172A)),
+            start = Offset(cx - 12f * s, torsoTop),
+            end = Offset(cx + 14f * s, torsoTop + 24f * s)
+        )
+    )
+    // 3D White Collar
     val blouse = Path().apply {
         moveTo(cx - 5.5f * s, torsoTop)
         lineTo(cx + 5.5f * s, torsoTop)
         lineTo(cx, torsoTop + 10.5f * s)
         close()
     }
-    drawPath(blouse, color = Color.White)
-    // Gold blazer button
-    drawCircle(Color(0xFFFBBF24), 1.4f * s, Offset(cx + 2.5f * s, torsoTop + 13f * s))
+    drawPath(blouse, brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFE2E8F0))))
+    // 3D Gold Button
+    drawCircle(
+        brush = Brush.radialGradient(listOf(Color(0xFFFEF08A), Color(0xFFD97706))),
+        radius = 1.6f * s,
+        center = Offset(cx + 2.5f * s, torsoTop + 13f * s)
+    )
 }
 
-private fun DrawScope.drawStandingOrActiveAssistant(
+private fun DrawScope.draw3DStandingAssistant(
     action: AssistantAction,
     s: Float,
     bobY: Float,
@@ -250,16 +316,13 @@ private fun DrawScope.drawStandingOrActiveAssistant(
     val cx = 50f * s
     val hipY = (68f * s) + bobY
 
-    // Legs (animated run when RUNNING)
     val legSwing = if (action == AssistantAction.RUNNING) sin(fastCycle) * 14f * s else 0f
-    drawLine(Color(0xFFFFD6BA), Offset(cx - 5.5f * s, hipY), Offset(cx - 5.5f * s - legSwing, hipY + 17f * s), strokeWidth = 5.5f * s, cap = StrokeCap.Round)
-    drawLine(Color(0xFFFFD6BA), Offset(cx + 5.5f * s, hipY), Offset(cx + 5.5f * s + legSwing, hipY + 17f * s), strokeWidth = 5.5f * s, cap = StrokeCap.Round)
-    // Cute navy flats
-    drawOval(Color(0xFF0F172A), topLeft = Offset(cx - 9.5f * s - legSwing, hipY + 15f * s), size = Size(8f * s, 5f * s))
-    drawOval(Color(0xFF0F172A), topLeft = Offset(cx + 1.5f * s + legSwing, hipY + 15f * s), size = Size(8f * s, 5f * s))
+    drawLine(Color(0xFFE8B494), Offset(cx - 5.5f * s, hipY), Offset(cx - 5.5f * s - legSwing, hipY + 17f * s), strokeWidth = 5.6f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE8B494), Offset(cx + 5.5f * s, hipY), Offset(cx + 5.5f * s + legSwing, hipY + 17f * s), strokeWidth = 5.6f * s, cap = StrokeCap.Round)
+    drawOval(Color(0xFF0F172A), topLeft = Offset(cx - 9.5f * s - legSwing, hipY + 15f * s), size = Size(8.2f * s, 5.2f * s))
+    drawOval(Color(0xFF0F172A), topLeft = Offset(cx + 1.5f * s + legSwing, hipY + 15f * s), size = Size(8.2f * s, 5.2f * s))
 
-    // Chibi Head & Navy Business Suit
-    drawChibiHeadAndSuit(
+    draw3DChibiHeadAndSuit(
         s = s,
         offsetX = 0f,
         offsetY = bobY / s,
@@ -267,56 +330,36 @@ private fun DrawScope.drawStandingOrActiveAssistant(
         isHappy = action == AssistantAction.JUMPING || action == AssistantAction.RUNNING
     )
 
-    // Arms & Portfolio / Laptop
     val shoulderY = (48f * s) + bobY
     when (action) {
-        AssistantAction.TYPING -> {
-            val tapL = sin(fastCycle * 2f) * 3f * s
-            val tapR = -sin(fastCycle * 2f) * 3f * s
-            drawRoundRect(
-                color = Color(0xFFCBD5E1),
-                topLeft = Offset(cx - 14f * s, shoulderY + 9f * s),
-                size = Size(28f * s, 14f * s),
-                cornerRadius = CornerRadius(3f * s)
-            )
-            drawRoundRect(
-                color = Color(0xFF38BDF8),
-                topLeft = Offset(cx - 11f * s, shoulderY + 11f * s),
-                size = Size(22f * s, 9f * s),
-                cornerRadius = CornerRadius(2f * s)
-            )
-            drawCircle(Color(0xFFFFDFC8), 3.3f * s, Offset(cx - 7f * s, shoulderY + 14f * s + tapL))
-            drawCircle(Color(0xFFFFDFC8), 3.3f * s, Offset(cx + 7f * s, shoulderY + 14f * s + tapR))
-        }
         AssistantAction.JUMPING -> {
-            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 22f * s, shoulderY - 12f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 22f * s, shoulderY - 12f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-            drawCircle(Color(0xFFFFDFC8), 3.4f * s, Offset(cx - 22f * s, shoulderY - 12f * s))
-            drawCircle(Color(0xFFFFDFC8), 3.4f * s, Offset(cx + 22f * s, shoulderY - 12f * s))
+            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 22f * s, shoulderY - 12f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 22f * s, shoulderY - 12f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+            drawCircle(Color(0xFFFFDFC8), 3.5f * s, Offset(cx - 22f * s, shoulderY - 12f * s))
+            drawCircle(Color(0xFFFFDFC8), 3.5f * s, Offset(cx + 22f * s, shoulderY - 12f * s))
         }
         AssistantAction.RUNNING -> {
             val armSwing = sin(fastCycle) * 11f * s
-            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 18f * s + armSwing, shoulderY + 12f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 18f * s - armSwing, shoulderY + 12f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
+            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 18f * s + armSwing, shoulderY + 12f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 18f * s - armSwing, shoulderY + 12f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
             drawLine(Color(0x88818CF8), Offset(8f * s, 45f * s), Offset(20f * s, 45f * s), strokeWidth = 2f * s, cap = StrokeCap.Round)
             drawLine(Color(0x8838BDF8), Offset(4f * s, 56f * s), Offset(18f * s, 56f * s), strokeWidth = 2f * s, cap = StrokeCap.Round)
         }
         else -> {
-            // Holding cute brown portfolio + waving hand (matching reference character!)
-            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 16f * s, shoulderY + 12f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
+            drawLine(Color(0xFF1E293B), Offset(cx - 11.5f * s, shoulderY), Offset(cx - 16f * s, shoulderY + 12f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
             drawRoundRect(
-                color = Color(0xFFB45309),
+                brush = Brush.linearGradient(listOf(Color(0xFFD97706), Color(0xFF78350F))),
                 topLeft = Offset(cx - 15f * s, shoulderY + 5f * s),
-                size = Size(11f * s, 14f * s),
-                cornerRadius = CornerRadius(2.5f * s)
+                size = Size(11.5f * s, 14.5f * s),
+                cornerRadius = CornerRadius(2.8f * s)
             )
-            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 22f * s, shoulderY - 6f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-            drawCircle(Color(0xFFFFDFC8), 3.3f * s, Offset(cx + 22f * s, shoulderY - 6f * s))
+            drawLine(Color(0xFF1E293B), Offset(cx + 11.5f * s, shoulderY), Offset(cx + 22f * s, shoulderY - 6f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+            drawCircle(Color(0xFFFFDFC8), 3.4f * s, Offset(cx + 22f * s, shoulderY - 6f * s))
         }
     }
 }
 
-private fun DrawScope.drawRollChairWithLaptop(
+private fun DrawScope.draw3DRollChairWithLaptop(
     s: Float,
     bobY: Float,
     wheelPhase: Float,
@@ -326,40 +369,41 @@ private fun DrawScope.drawRollChairWithLaptop(
     val cx = 50f * s
     val seatY = (70f * s) + bobY
 
-    // Rolling office chair backrest
+    // 3D Chair Backrest
     drawRoundRect(
-        color = Color(0xFF475569),
+        brush = Brush.horizontalGradient(listOf(Color(0xFF64748B), Color(0xFF334155))),
         topLeft = Offset(cx - 22f * s, seatY - 26f * s),
-        size = Size(8f * s, 26f * s),
-        cornerRadius = CornerRadius(4f * s)
+        size = Size(8.5f * s, 26f * s),
+        cornerRadius = CornerRadius(4.2f * s)
     )
-    // Chair seat cushion
+    // 3D Seat Cushion
     drawRoundRect(
-        color = Color(0xFF334155),
+        brush = Brush.verticalGradient(listOf(Color(0xFF475569), Color(0xFF1E293B))),
         topLeft = Offset(cx - 20f * s, seatY),
-        size = Size(34f * s, 7f * s),
-        cornerRadius = CornerRadius(3.5f * s)
+        size = Size(34f * s, 7.5f * s),
+        cornerRadius = CornerRadius(3.8f * s)
     )
-    // Chair stem & caster base
-    drawLine(Color(0xFF64748B), Offset(cx - 3f * s, seatY + 7f * s), Offset(cx - 3f * s, seatY + 16f * s), strokeWidth = 3.5f * s)
+    drawLine(Color(0xFF94A3B8), Offset(cx - 3f * s, seatY + 7f * s), Offset(cx - 3f * s, seatY + 16f * s), strokeWidth = 3.5f * s)
     drawLine(Color(0xFF64748B), Offset(cx - 16f * s, seatY + 16f * s), Offset(cx + 12f * s, seatY + 16f * s), strokeWidth = 3f * s, cap = StrokeCap.Round)
 
-    // Rolling wheels
+    // 3D Spinning Wheels
     listOf(cx - 15f * s, cx + 11f * s).forEach { wx ->
         val wy = seatY + 20f * s
-        drawCircle(Color(0xFF0F172A), 4.2f * s, Offset(wx, wy))
+        drawCircle(
+            brush = Brush.radialGradient(listOf(Color(0xFF334155), Color(0xFF020617))),
+            radius = 4.4f * s,
+            center = Offset(wx, wy)
+        )
         drawCircle(Color(0xFF38BDF8), 1.6f * s, Offset(wx, wy))
         rotate(degrees = wheelPhase * 120f, pivot = Offset(wx, wy)) {
             drawLine(Color.White, Offset(wx - 2.5f * s, wy), Offset(wx + 2.5f * s, wy), strokeWidth = 1f * s)
         }
     }
 
-    // Sitting legs
-    drawLine(Color(0xFFFFD6BA), Offset(cx + 4f * s, seatY + 2f * s), Offset(cx + 16f * s, seatY + 4f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-    drawLine(Color(0xFFFFD6BA), Offset(cx + 16f * s, seatY + 4f * s), Offset(cx + 16f * s, seatY + 15f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE8B494), Offset(cx + 4f * s, seatY + 2f * s), Offset(cx + 16f * s, seatY + 4f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE8B494), Offset(cx + 16f * s, seatY + 4f * s), Offset(cx + 16f * s, seatY + 15f * s), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
 
-    // Chibi head & navy suit
-    drawChibiHeadAndSuit(
+    draw3DChibiHeadAndSuit(
         s = s,
         offsetX = -2f,
         offsetY = (bobY / s) - 2f,
@@ -367,16 +411,16 @@ private fun DrawScope.drawRollChairWithLaptop(
         isHappy = true
     )
 
-    // Laptop on lap while rolling
+    // 3D Metallic Laptop + Screen Glow
     val lapY = seatY - 12f * s
     drawRoundRect(
-        color = Color(0xFFE2E8F0),
+        brush = Brush.verticalGradient(listOf(Color(0xFFF8FAFC), Color(0xFF94A3B8))),
         topLeft = Offset(cx + 4f * s, lapY),
         size = Size(18f * s, 12f * s),
-        cornerRadius = CornerRadius(2.5f * s)
+        cornerRadius = CornerRadius(2.8f * s)
     )
     drawRoundRect(
-        color = Color(0xFF6366F1),
+        brush = Brush.linearGradient(listOf(Color(0xFF38BDF8), Color(0xFF4F46E5))),
         topLeft = Offset(cx + 6f * s, lapY + 2f * s),
         size = Size(14f * s, 8f * s),
         cornerRadius = CornerRadius(1.5f * s)
@@ -385,17 +429,16 @@ private fun DrawScope.drawRollChairWithLaptop(
     drawCircle(Color(0xFFFFDFC8), 2.8f * s, Offset(cx + 10f * s, lapY + 11f * s + tap))
 }
 
-private fun DrawScope.drawSideProfileTyping(
+private fun DrawScope.draw3DSideProfileTyping(
     s: Float,
     bobY: Float,
     fastCycle: Float,
     blink: Float
 ) {
-    // Cute side-profile chibi sitting/leaning at her laptop facing right
     val cx = 36f * s
     val headY = (29f + bobY) * s
 
-    // Back bob hair silhouette (side profile)
+    // 3D Side-profile Hair
     val hair = Path().apply {
         moveTo(cx - 20f * s, headY + 15f * s)
         cubicTo(cx - 23f * s, headY - 14f * s, cx - 8f * s, headY - 22f * s, cx + 6f * s, headY - 20f * s)
@@ -405,44 +448,53 @@ private fun DrawScope.drawSideProfileTyping(
     }
     drawPath(
         path = hair,
-        brush = Brush.verticalGradient(listOf(Color(0xFF7C4A2D), Color(0xFF4A2816)))
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFA4643E), Color(0xFF6B3B1E), Color(0xFF33180A)),
+            center = Offset(cx - 5f * s, headY - 12f * s),
+            radius = 30f * s
+        )
     )
 
-    // Side-profile face (nose bump + chin facing right)
+    // 3D Side-profile Face
     val face = Path().apply {
         moveTo(cx - 4f * s, headY - 12f * s)
         cubicTo(cx + 13f * s, headY - 13f * s, cx + 18f * s, headY - 2f * s, cx + 17f * s, headY + 3f * s)
-        lineTo(cx + 20f * s, headY + 6f * s) // cute tiny nose
+        lineTo(cx + 20f * s, headY + 6f * s)
         lineTo(cx + 16.5f * s, headY + 9f * s)
         quadraticTo(cx + 15f * s, headY + 16f * s, cx + 2f * s, headY + 16f * s)
         quadraticTo(cx - 8f * s, headY + 14f * s, cx - 4f * s, headY - 12f * s)
         close()
     }
-    drawPath(face, color = Color(0xFFFFDFC8))
+    drawPath(
+        path = face,
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFFFEFE2), Color(0xFFFFD5B8), Color(0xFFE4A784)),
+            center = Offset(cx + 6f * s, headY - 2f * s),
+            radius = 22f * s
+        )
+    )
 
-    // Cute side bangs + peach hair clip
     val bangs = Path().apply {
         moveTo(cx - 6f * s, headY - 14f * s)
         quadraticTo(cx + 10f * s, headY - 17f * s, cx + 16f * s, headY - 3f * s)
         quadraticTo(cx + 4f * s, headY - 5f * s, cx - 6f * s, headY - 14f * s)
         close()
     }
-    drawPath(bangs, color = Color(0xFF6B3D22))
+    drawPath(bangs, brush = Brush.linearGradient(listOf(Color(0xFF8C502E), Color(0xFF542C15))))
     drawRoundRect(
-        color = Color(0xFFFDBA74),
+        brush = Brush.verticalGradient(listOf(Color(0xFFFED7AA), Color(0xFFEA580C))),
         topLeft = Offset(cx - 5f * s, headY - 10f * s),
-        size = Size(6f * s, 3.5f * s),
+        size = Size(6f * s, 3.6f * s),
         cornerRadius = CornerRadius(1.8f * s)
     )
 
-    // Cute side-profile eye + rosy cheek + happy smile
     if (blink > 0.92f) {
         drawLine(Color(0xFF3E2212), Offset(cx + 8f * s, headY + 2f * s), Offset(cx + 13f * s, headY + 2f * s), strokeWidth = 2f * s, cap = StrokeCap.Round)
     } else {
-        drawCircle(Color(0xFF1E110A), 3.4f * s, Offset(cx + 10.5f * s, headY + 2f * s))
-        drawCircle(Color.White, 1.2f * s, Offset(cx + 11.4f * s, headY + 1f * s))
+        drawCircle(Color(0xFF1E110A), 3.6f * s, Offset(cx + 10.5f * s, headY + 2f * s))
+        drawCircle(Color.White, 1.3f * s, Offset(cx + 11.4f * s, headY + 1f * s))
     }
-    drawOval(color = Color(0x66FB7185), topLeft = Offset(cx + 5f * s, headY + 6.5f * s), size = Size(5.5f * s, 3.2f * s))
+    drawOval(brush = Brush.radialGradient(listOf(Color(0x77FB7185), Color.Transparent)), topLeft = Offset(cx + 4.5f * s, headY + 6f * s), size = Size(6.5f * s, 4f * s))
     drawArc(
         color = Color(0xFFE11D48),
         startAngle = 10f,
@@ -453,7 +505,6 @@ private fun DrawScope.drawSideProfileTyping(
         style = Stroke(width = 1.8f * s, cap = StrokeCap.Round)
     )
 
-    // Side-profile navy suit torso + white collar
     val torsoTop = headY + 16f * s
     val suit = Path().apply {
         moveTo(cx - 10f * s, torsoTop)
@@ -462,23 +513,19 @@ private fun DrawScope.drawSideProfileTyping(
         lineTo(cx - 12f * s, torsoTop + 26f * s)
         close()
     }
-    drawPath(suit, color = Color(0xFF1E293B))
+    drawPath(suit, brush = Brush.linearGradient(listOf(Color(0xFF334155), Color(0xFF0F172A))))
     drawLine(Color.White, Offset(cx + 4f * s, torsoTop + 1f * s), Offset(cx + 7f * s, torsoTop + 8f * s), strokeWidth = 3f * s, cap = StrokeCap.Round)
 
-    // Sitting legs
-    drawLine(Color(0xFFFFD6BA), Offset(cx + 2f * s, torsoTop + 24f * s), Offset(cx + 18f * s, torsoTop + 25f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
-    drawLine(Color(0xFFFFD6BA), Offset(cx + 18f * s, torsoTop + 25f * s), Offset(cx + 18f * s, torsoTop + 37f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE8B494), Offset(cx + 2f * s, torsoTop + 24f * s), Offset(cx + 18f * s, torsoTop + 25f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE8B494), Offset(cx + 18f * s, torsoTop + 25f * s), Offset(cx + 18f * s, torsoTop + 37f * s), strokeWidth = 5f * s, cap = StrokeCap.Round)
 
-    // Open Laptop in side profile right in front of her!
+    // 3D Open Laptop in side profile
     val deskY = torsoTop + 20f * s
-    // Laptop base
-    drawLine(Color(0xFF94A3B8), Offset(cx + 22f * s, deskY), Offset(cx + 46f * s, deskY), strokeWidth = 4f * s, cap = StrokeCap.Round)
-    // Laptop angled screen
-    drawLine(Color(0xFFCBD5E1), Offset(cx + 44f * s, deskY), Offset(cx + 52f * s, deskY - 20f * s), strokeWidth = 4f * s, cap = StrokeCap.Round)
-    drawLine(Color(0xFF38BDF8), Offset(cx + 43f * s, deskY - 2f * s), Offset(cx + 50f * s, deskY - 18f * s), strokeWidth = 2.2f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFCBD5E1), Offset(cx + 22f * s, deskY), Offset(cx + 46f * s, deskY), strokeWidth = 4.2f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFFE2E8F0), Offset(cx + 44f * s, deskY), Offset(cx + 52f * s, deskY - 20f * s), strokeWidth = 4.2f * s, cap = StrokeCap.Round)
+    drawLine(Color(0xFF38BDF8), Offset(cx + 43f * s, deskY - 2f * s), Offset(cx + 50f * s, deskY - 18f * s), strokeWidth = 2.4f * s, cap = StrokeCap.Round)
 
-    // Animated typing arm & hand reaching to laptop keyboard
     val tap = sin(fastCycle * 2.2f) * 3f * s
     drawLine(Color(0xFF1E293B), Offset(cx + 3f * s, torsoTop + 8f * s), Offset(cx + 25f * s, deskY - 3f * s + tap), strokeWidth = 4.8f * s, cap = StrokeCap.Round)
-    drawCircle(Color(0xFFFFDFC8), 3.2f * s, Offset(cx + 27f * s, deskY - 3f * s + tap))
+    drawCircle(Color(0xFFFFDFC8), 3.3f * s, Offset(cx + 27f * s, deskY - 3f * s + tap))
 }

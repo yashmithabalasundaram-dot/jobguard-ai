@@ -1,6 +1,14 @@
 package com.jobguardai.jobguardai.ui.screens
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +32,13 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -100,11 +115,51 @@ fun MyProfileScreen(
         )
     }
 
+    val context = LocalContext.current
     val name = user?.fullName?.ifBlank { "JobGuard Member" } ?: "JobGuard Member"
     val headline = user?.headline?.ifBlank { "Add your professional headline" } ?: "Add your professional headline"
     val location = user?.location?.ifBlank { "Location not set" } ?: "Location not set"
     val email = user?.email ?: ""
     val completionPct = user?.profileCompletionPct ?: 20
+
+    val picKey = (user?.id?.ifBlank { email } ?: "default").replace(Regex("[^a-zA-Z0-9_-]"), "_")
+    val picFile = remember(picKey) { File(context.filesDir, "profile_pic_$picKey.jpg") }
+    var profileBitmap by remember(picKey) {
+        mutableStateOf(
+            if (picFile.exists()) BitmapFactory.decodeFile(picFile.absolutePath)?.asImageBitmap() else null
+        )
+    }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    val decoded = BitmapFactory.decodeStream(stream)
+                    if (decoded != null) {
+                        val maxDim = 512f
+                        val scale = minOf(maxDim / decoded.width, maxDim / decoded.height, 1f)
+                        val scaled = if (scale < 1f) {
+                            Bitmap.createScaledBitmap(
+                                decoded,
+                                (decoded.width * scale).toInt().coerceAtLeast(1),
+                                (decoded.height * scale).toInt().coerceAtLeast(1),
+                                true
+                            )
+                        } else decoded
+                        FileOutputStream(picFile).use { out ->
+                            scaled.compress(Bitmap.CompressFormat.JPEG, 88, out)
+                        }
+                        profileBitmap = scaled.asImageBitmap()
+                        Toast.makeText(context, "Profile picture updated!", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (_: Exception) {
+                Toast.makeText(context, "Could not load selected image", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     val skillsSummary = if (!user?.skillsList.isNullOrEmpty()) {
         "${user!!.skillsList.size} skill(s): " + user!!.skillsList.take(3).joinToString(", ")
@@ -159,17 +214,50 @@ fun MyProfileScreen(
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = DeepTealPrimary.copy(alpha = 0.10f),
-                        modifier = Modifier.size(58.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clickable { photoPickerLauncher.launch("image/*") }
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = DeepTealPrimary.copy(alpha = 0.10f),
+                            modifier = Modifier.size(60.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (profileBitmap != null) {
+                                    Image(
+                                        bitmap = profileBitmap!!,
+                                        contentDescription = "Profile Photo",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(RoundedCornerShape(18.dp))
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = "Profile",
+                                        tint = DeepTealPrimary,
+                                        modifier = Modifier.size(32.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .background(DeepTealPrimary)
+                                .border(1.5.dp, Color.White, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Profile",
-                                tint = DeepTealPrimary,
-                                modifier = Modifier.size(32.dp)
+                                imageVector = Icons.Rounded.CameraAlt,
+                                contentDescription = "Change Profile Photo",
+                                tint = Color.White,
+                                modifier = Modifier.size(12.dp)
                             )
                         }
                     }

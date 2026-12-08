@@ -3,6 +3,7 @@ package com.jobguardai.jobguardai.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -163,13 +166,29 @@ fun BottomNavigationBar(navController: NavController) {
                     }
                 },
             shape = RoundedCornerShape(26.dp),
-            color = PureWhiteCard,
-            border = BorderStroke(1.dp, BorderColor),
-            shadowElevation = 6.dp
+            color = Color.White.copy(alpha = 0.72f),
+            border = BorderStroke(
+                width = 1.3.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.92f),
+                        Color(0x66A5B4FC)
+                    )
+                )
+            ),
+            shadowElevation = 10.dp
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.42f),
+                                Color(0x22E0E7FF)
+                            )
+                        )
+                    )
                     .padding(horizontal = 8.dp, vertical = 8.dp)
             ) {
                 val tabWidthPx = constraints.maxWidth / bottomNavItems.size.toFloat()
@@ -185,7 +204,8 @@ fun BottomNavigationBar(navController: NavController) {
                         .height(34.dp)
                         .padding(horizontal = 6.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MintGreenHighlight)
+                        .background(Color(0xFF4F46E5).copy(alpha = 0.14f))
+                        .border(1.dp, Color.White.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
                 )
 
                 Row(
