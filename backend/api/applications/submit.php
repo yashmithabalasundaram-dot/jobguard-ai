@@ -93,14 +93,14 @@ try {
 
     $db->commit();
 
-    // Trigger multi-channel alerts (Email & WhatsApp per user preferences)
+    // Trigger multi-channel alerts (In-App + Email & WhatsApp per user preferences)
     require_once dirname(__DIR__, 2) . '/services/NotificationService.php';
     try {
         NotificationService::dispatch(
             $currentUser['id'],
-            "Application Confirmed: {$job['title']}",
-            "Your application for {$job['title']} at {$job['company_name']} has been successfully delivered and is under review.",
-            'ApplicationStatus',
+            "Applied Successfully: {$job['title']}",
+            "Your application for {$job['title']} at {$job['company_name']} has been submitted successfully. We will notify you in-app and via email for every status update.",
+            'application',
             ['email', 'whatsapp']
         );
     } catch (Exception $notifErr) {

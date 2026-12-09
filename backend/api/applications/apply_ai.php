@@ -213,13 +213,14 @@ try {
     $db->commit();
 
     // Dispatch automated encrypted Email & WhatsApp alerts ONLY when the application is actually Submitted/Applied
+    $userNotifResult = null;
     if ($appStatus === 'Submitted') {
         try {
-            NotificationService::dispatch(
+            $userNotifResult = NotificationService::dispatch(
                 $currentUser['id'],
-                "Application Applied: {$job['title']}",
-                "Your verified application to {$job['company_name']} has been submitted ({$refId}).",
-                'Application',
+                "Applied Successfully: {$job['title']}",
+                "Your verified application to {$job['company_name']} for {$job['title']} has been submitted successfully ({$refId}). You will receive updates in JobGuard AI and via email.",
+                'application',
                 ['email', 'whatsapp']
             );
         } catch (\Throwable $ignore) { }
