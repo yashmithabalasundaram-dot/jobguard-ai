@@ -54,7 +54,13 @@ try {
     $newToken = bin2hex(random_bytes(32));
 
     if ($user) {
-        // Existing user: mark verified and generate fresh auth token
+        // Reuse active non-expired token so multi-device login doesn't log out other sessions
+        $existingToken = $user['auth_token'] ?? '';
+        $expiresAt = $user['token_expires_at'] ?? null;
+        $hasValidToken = !empty($existingToken) && (empty($expiresAt) || strtotime($expiresAt) > time());
+        $newToken = $hasValidToken ? $existingToken : bin2hex(random_bytes(32));
+
+        // Existing user: mark verified and extend auth token
         $updateStmt = $db->prepare("
             UPDATE users 
             SET auth_token = :token, token_expires_at = DATE_ADD(NOW(), INTERVAL 30 DAY), is_verified = 1 

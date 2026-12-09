@@ -65,8 +65,11 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
     jsonError('Invalid email/phone or password', 401);
 }
 
-// Generate new fresh secure auth token
-$newToken = bin2hex(random_bytes(32));
+// Reuse active non-expired token so logging in on Web/another device doesn't log out mobile
+$existingToken = $user['auth_token'] ?? '';
+$expiresAt = $user['token_expires_at'] ?? null;
+$hasValidToken = !empty($existingToken) && (empty($expiresAt) || strtotime($expiresAt) > time());
+$newToken = $hasValidToken ? $existingToken : bin2hex(random_bytes(32));
 
 $updateStmt = $db->prepare("
     UPDATE users 
