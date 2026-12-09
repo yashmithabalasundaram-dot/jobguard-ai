@@ -98,7 +98,7 @@ $totalJobs = intval($countStmt->fetchColumn());
 // Query paginated results
 $savedSelect = $userId ? "(SELECT COUNT(*) FROM saved_jobs sj WHERE sj.user_id = :uid AND sj.job_id = j.id) AS is_saved" : "0 AS is_saved";
 
-$fetchLimit = ($q === '' && $page === 1) ? 250 : $limit;
+$fetchLimit = ($q === '' && $page === 1) ? 800 : $limit;
 $sql = "
     SELECT j.id, j.title, j.company_id, j.company_name, j.company_website, j.company_email, j.company_phone, j.company_logo, j.location, j.type,
            j.work_mode, j.salary, j.salary_min, j.salary_max, j.salary_currency, j.experience,

@@ -89,10 +89,11 @@ function getUserTargetingContext(PDO $db, ?string $userId): array {
 
     // Synonym & common-typo expansion for targeted roles
     $expansions = [
+        'aiml'      => ['ai/ml', 'machine learning', 'deep learning', 'artificial intelligence', 'python', 'llm', 'nlp', 'data science', 'pytorch', 'tensorflow'],
         'analysist' => ['analyst', 'analytics', 'data'],
-        'analyst'   => ['analyst', 'analytics', 'bi', 'reporting'],
-        'ml'        => ['machine learning', 'ml', 'ai', 'deep learning', 'python'],
-        'ai'        => ['ai', 'artificial intelligence', 'machine learning', 'llm', 'nlp', 'python'],
+        'analyst'   => ['analyst', 'analytics', 'bi', 'reporting', 'data'],
+        'ml'        => ['machine learning', 'ai/ml', 'deep learning', 'python', 'pytorch', 'tensorflow', 'data science'],
+        'ai'        => ['artificial intelligence', 'ai/ml', 'machine learning', 'llm', 'nlp', 'deep learning', 'python'],
         'android'   => ['android', 'kotlin', 'java', 'mobile', 'jetpack'],
         'frontend'  => ['frontend', 'react', 'angular', 'vue', 'typescript', 'ui'],
         'backend'   => ['backend', 'api', 'node', 'python', 'java', 'php', 'sql'],
@@ -156,16 +157,31 @@ function rankAndFilterUpcomingJobs(array $rows, array $ctx, int $limit = 50, boo
         $roleHitsTitle = 0;
         $roleHitsBody  = 0;
         foreach ($roleTokens as $rt) {
-            if (strpos($titleLow, $rt) !== false) {
+            // Skip overly generic words on their own so "engineering" doesn't match unrelated roles
+            if (in_array($rt, ['engineering', 'engineer', 'developer', 'senior', 'junior'], true)) {
+                continue;
+            }
+            $matchedTitle = strlen($rt) <= 3
+                ? (bool)preg_match('/\b' . preg_quote($rt, '/') . '\b/i', $titleLow)
+                : (strpos($titleLow, $rt) !== false);
+            $matchedBody = !$matchedTitle && (
+                strlen($rt) <= 3
+                    ? (bool)preg_match('/\b' . preg_quote($rt, '/') . '\b/i', $haystack)
+                    : (strpos($haystack, $rt) !== false)
+            );
+            if ($matchedTitle) {
                 $roleHitsTitle++;
-            } elseif (strpos($haystack, $rt) !== false) {
+            } elseif ($matchedBody) {
                 $roleHitsBody++;
             }
         }
 
         $skillHits = 0;
         foreach ($skillTokens as $sk) {
-            if (strpos($haystack, $sk) !== false) {
+            $matchedSkill = strlen($sk) <= 3
+                ? (bool)preg_match('/\b' . preg_quote($sk, '/') . '\b/i', $haystack)
+                : (strpos($haystack, $sk) !== false);
+            if ($matchedSkill) {
                 $skillHits++;
             }
         }
