@@ -41,6 +41,7 @@ $db = getDatabaseConnection();
 if ($last10 !== '' && !str_contains($identifier, '@')) {
     $stmt = $db->prepare("
         SELECT u.id, u.full_name, u.email, u.phone, u.password_hash, u.is_verified,
+               u.auth_token, u.token_expires_at,
                p.headline, p.bio, p.location, p.profile_completion_pct
         FROM users u
         LEFT JOIN user_profiles p ON u.id = p.user_id
@@ -51,6 +52,7 @@ if ($last10 !== '' && !str_contains($identifier, '@')) {
 } else {
     $stmt = $db->prepare("
         SELECT u.id, u.full_name, u.email, u.phone, u.password_hash, u.is_verified,
+               u.auth_token, u.token_expires_at,
                p.headline, p.bio, p.location, p.profile_completion_pct
         FROM users u
         LEFT JOIN user_profiles p ON u.id = p.user_id

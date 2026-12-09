@@ -42,6 +42,7 @@ try {
     // Check if user already exists with this email
     $stmt = $db->prepare("
         SELECT u.id, u.full_name, u.email, u.phone, u.is_verified,
+               u.auth_token, u.token_expires_at,
                p.headline, p.bio, p.location, p.profile_completion_pct
         FROM users u
         LEFT JOIN user_profiles p ON u.id = p.user_id
