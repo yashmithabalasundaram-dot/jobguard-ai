@@ -194,7 +194,13 @@ fun CareerPortalViewerScreen(
 ) {
     val context = LocalContext.current
     val session = remember { SessionManager.getInstance(context) }
-    val cleanUrl = remember(portalUrl) { CustomWebTabHelper.normalizeUrl(portalUrl) }
+    val cleanUrl = remember(portalUrl, jobTitle, companyName) {
+        resolveRoleSpecificPortalUrl(
+            CustomWebTabHelper.normalizeUrl(portalUrl),
+            jobTitle,
+            companyName
+        )
+    }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     val fullName = remember { session.getUserName().ifBlank { "Applicant" } }
@@ -826,5 +832,25 @@ private fun SuggestionChip(
             color = if (highlight) Color.White else DeepTealPrimary,
             maxLines = 1
         )
+    }
+}
+
+private fun resolveRoleSpecificPortalUrl(rawUrl: String, jobTitle: String, companyName: String): String {
+    val lower = rawUrl.lowercase()
+    val query = Uri.encode(jobTitle.ifBlank { companyName }.trim())
+    return when {
+        lower.contains("careers.microsoft.com") && !lower.contains("/job/") && !lower.contains("q=") ->
+            "https://jobs.careers.microsoft.com/global/en/search?q=$query"
+        lower.contains("careers.google.com") && !lower.contains("q=") && !lower.contains("/jobs/results/") ->
+            "https://www.google.com/about/careers/applications/jobs/results/?q=$query"
+        lower.contains("automattic.com/work-with-us") && !lower.contains("#") ->
+            "https://automattic.com/work-with-us/#open-positions"
+        lower.contains("amazon.jobs") && !lower.contains("/jobs/") && !lower.contains("base_query=") ->
+            "https://www.amazon.jobs/en/search?base_query=$query"
+        lower.contains("metacareers.com") && !lower.contains("/jobs/") && !lower.contains("q=") ->
+            "https://www.metacareers.com/jobs?q=$query"
+        lower.contains("jobs.apple.com") && !lower.contains("/details/") && !lower.contains("search=") ->
+            "https://jobs.apple.com/en-us/search?search=$query"
+        else -> rawUrl
     }
 }
