@@ -37,8 +37,55 @@ function getUserTargetingContext(PDO $db, ?string $userId): array {
     $sStmt->execute([':uid' => $userId]);
     $skills = $sStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
 
-    $ctx['preferred_roles'] = $prefRoles;
-    $rawRoleText = strtolower(trim($prefRoles . ' ' . $headline));
+    // Also incorporate the user's latest/default uploaded resume skills & parsed text
+    $resumeTargetRole = '';
+    try {
+        $resStmt = $db->prepare("
+            SELECT ra.extracted_skills, r.parsed_text, r.file_name
+            FROM resumes r
+            LEFT JOIN resume_analysis ra ON r.id = ra.resume_id
+            WHERE r.user_id = :uid
+            ORDER BY r.is_default DESC, r.created_at DESC
+            LIMIT 1
+        ");
+        $resStmt->execute([':uid' => $userId]);
+        $resumeRow = $resStmt->fetch(PDO::FETCH_ASSOC);
+        if ($resumeRow) {
+            $extSkills = json_decode((string)($resumeRow['extracted_skills'] ?? '[]'), true);
+            if (is_array($extSkills)) {
+                $skills = array_merge($skills, $extSkills);
+            }
+            $parsedLow = strtolower((string)($resumeRow['parsed_text'] ?? '') . ' ' . (string)($resumeRow['file_name'] ?? ''));
+            if (empty($skills) && $parsedLow !== '') {
+                $commonTech = [
+                    'kotlin', 'java', 'android', 'jetpack compose', 'python', 'javascript', 'typescript',
+                    'react', 'node.js', 'php', 'sql', 'mysql', 'aws', 'docker', 'kubernetes', 'git',
+                    'machine learning', 'data analysis', 'flutter', 'swift', 'html', 'css', 'c++'
+                ];
+                foreach ($commonTech as $kw) {
+                    if (strpos($parsedLow, $kw) !== false) {
+                        $skills[] = $kw;
+                    }
+                }
+            }
+            // Infer role hints from resume skills/text when preferred_roles is empty
+            $skillsLow = strtolower(implode(' ', $skills) . ' ' . $parsedLow);
+            if (strpos($skillsLow, 'android') !== false || strpos($skillsLow, 'kotlin') !== false || strpos($skillsLow, 'jetpack') !== false) {
+                $resumeTargetRole .= ' android developer';
+            }
+            if (strpos($skillsLow, 'python') !== false || strpos($skillsLow, 'machine learning') !== false || strpos($skillsLow, 'data') !== false) {
+                $resumeTargetRole .= ' python software data';
+            }
+            if (strpos($skillsLow, 'react') !== false || strpos($skillsLow, 'javascript') !== false || strpos($skillsLow, 'typescript') !== false) {
+                $resumeTargetRole .= ' frontend web developer';
+            }
+        }
+    } catch (\Throwable $e) {
+        // Keep targeting context resilient if resume tables are unavailable
+    }
+
+    $ctx['preferred_roles'] = $prefRoles !== '' ? $prefRoles : $resumeTargetRole;
+    $rawRoleText = strtolower(trim($prefRoles . ' ' . $headline . ' ' . $resumeTargetRole));
 
     // Synonym & common-typo expansion for targeted roles
     $expansions = [
@@ -78,7 +125,7 @@ function getUserTargetingContext(PDO $db, ?string $userId): array {
     return $ctx;
 }
 
-function rankAndFilterUpcomingJobs(array $rows, array $ctx, int $limit = 50): array {
+function rankAndFilterUpcomingJobs(array $rows, array $ctx, int $limit = 50, bool $preferMatchedOnly = false): array {
     $todayTs = strtotime(date('Y-m-d'));
     $roleTokens = $ctx['role_tokens'] ?? [];
     $skillTokens = $ctx['skill_tokens'] ?? [];
@@ -103,7 +150,8 @@ function rankAndFilterUpcomingJobs(array $rows, array $ctx, int $limit = 50): ar
         $titleLow = strtolower((string)($row['title'] ?? ''));
         $descLow  = strtolower((string)($row['description'] ?? ''));
         $skillsRaw = strtolower((string)($row['skills'] ?? ''));
-        $haystack = $titleLow . ' ' . $skillsRaw . ' ' . $descLow;
+        $reqsRaw  = strtolower((string)($row['requirements'] ?? ''));
+        $haystack = $titleLow . ' ' . $skillsRaw . ' ' . $reqsRaw . ' ' . $descLow;
 
         $roleHitsTitle = 0;
         $roleHitsBody  = 0;
@@ -142,8 +190,18 @@ function rankAndFilterUpcomingJobs(array $rows, array $ctx, int $limit = 50): ar
         }
 
         $row['_rank_score'] = $score;
+        $row['_has_resume_match'] = ($roleHitsTitle > 0 || $roleHitsBody > 0 || $skillHits > 0);
         $row['_deadline_ts'] = $deadlineTs;
         $scored[] = $row;
+    }
+
+    if ($preferMatchedOnly && (!empty($roleTokens) || !empty($skillTokens))) {
+        $onlyMatched = array_values(array_filter($scored, function ($r) {
+            return !empty($r['_has_resume_match']);
+        }));
+        if (!empty($onlyMatched)) {
+            $scored = $onlyMatched;
+        }
     }
 
     usort($scored, function ($a, $b) {

@@ -108,10 +108,24 @@ $jStmt = $db->prepare("
       AND j.external_url NOT LIKE '%example.com%'
       AND $upcomingCond
     ORDER BY j.created_at DESC
-    LIMIT 200
+    LIMIT 800
 ");
 $jStmt->execute([':uid' => $userId]);
-$jobRows = rankAndFilterUpcomingJobs($jStmt->fetchAll(), $targetCtx, 12);
+$fetchedJobs = $jStmt->fetchAll();
+if (empty($fetchedJobs)) {
+    $fallbackStmt = $db->prepare("
+        SELECT j.*, 
+               (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.user_id = :uid AND sj.job_id = j.id) AS is_saved
+        FROM jobs j
+        WHERE j.is_active = 1
+          AND j.is_scam_flagged = 0
+        ORDER BY j.created_at DESC
+        LIMIT 800
+    ");
+    $fallbackStmt->execute([':uid' => $userId]);
+    $fetchedJobs = $fallbackStmt->fetchAll();
+}
+$jobRows = rankAndFilterUpcomingJobs($fetchedJobs, $targetCtx, 12, true);
 
 $recommendedJobs = [];
 foreach ($jobRows as $row) {

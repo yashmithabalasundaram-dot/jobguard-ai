@@ -57,6 +57,7 @@ class ResumeViewModel(
             val res = repository.uploadResume(fileName, content)
             res.onSuccess { uploaded ->
                 _selectedResume.value = uploaded
+                DashboardViewModel.invalidateCache()
                 _analysisState.value = ResumeAnalysisState.Completed(uploaded)
             }.onFailure {
                 _analysisState.value = ResumeAnalysisState.Error(it.message ?: "Failed to analyze resume")
@@ -93,6 +94,7 @@ class ResumeViewModel(
                             extractedExperience = experience
                         )
                     }
+                    DashboardViewModel.invalidateCache()
                     onUpdated()
                 }
             } catch (e: Exception) {
