@@ -228,28 +228,39 @@ fun JobCard(
                     }
 
                     val srcName = job.effectiveSourceName
-                    if (srcName.isNotBlank() && srcName != "Manual") {
-                        val displaySource = when {
-                            srcName.contains("Canonical", ignoreCase = true) -> "Canonical"
-                            srcName.contains("Arbeitnow", ignoreCase = true) -> "Arbeitnow"
-                            srcName.contains("RemoteOK", ignoreCase = true) -> "RemoteOK"
-                            srcName.contains("Jobicy", ignoreCase = true) -> "Jobicy"
-                            srcName.contains("We Work Remotely", ignoreCase = true) -> "WWR"
-                            else -> srcName.substringBefore("(").trim().take(12)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(DeepTealPrimary.copy(alpha = 0.08f))
-                                .padding(horizontal = 9.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = displaySource,
-                                fontSize = 10.sp,
-                                color = DeepTealPrimary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                    val srcId = (job.sourceId ?: "").lowercase()
+                    val extUrl = (job.externalUrl ?: "").lowercase()
+                    val displaySource = when {
+                        srcName.contains("Canonical", ignoreCase = true) || extUrl.contains("canonical") -> "Canonical"
+                        srcName.contains("Arbeitnow", ignoreCase = true) || srcId.contains("arbeitnow") || extUrl.contains("arbeitnow") -> "Arbeitnow"
+                        srcName.contains("RemoteOK", ignoreCase = true) || srcId.contains("remoteok") || extUrl.contains("remoteok") -> "RemoteOK"
+                        srcName.contains("Jobicy", ignoreCase = true) || srcId.contains("jobicy") || extUrl.contains("jobicy") -> "Jobicy"
+                        srcName.contains("We Work Remotely", ignoreCase = true) || extUrl.contains("weworkremotely") -> "WWR"
+                        srcId.contains("spotify") || extUrl.contains("spotify") -> "Spotify"
+                        srcId.contains("microsoft") || extUrl.contains("microsoft") -> "Microsoft"
+                        srcId.contains("google") || extUrl.contains("google") -> "Google"
+                        srcId.contains("automattic") || extUrl.contains("automattic") -> "Automattic"
+                        srcName.isNotBlank() && srcName != "Manual" && srcName != "Verified Partner" ->
+                            srcName.substringBefore("(").trim().take(14)
+                        extUrl.startsWith("http") ->
+                            extUrl.removePrefix("https://").removePrefix("http://").removePrefix("www.")
+                                .substringBefore("/").substringBefore("?").take(16)
+                        else -> "Verified"
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(DeepTealPrimary.copy(alpha = 0.08f))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = displaySource,
+                            fontSize = 10.sp,
+                            color = DeepTealPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
 
                     Row(

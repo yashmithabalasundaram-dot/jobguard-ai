@@ -161,18 +161,42 @@ private const val AUTOFILL_JS = """
     };
     window.__jgFillAll = function(data) {
       var els = document.querySelectorAll('input, textarea');
+      var filled = 0;
+      var missingMap = {};
+      var hasFile = false;
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
-        if (el.type === 'hidden' || el.type === 'file' || el.type === 'submit' || el.disabled) continue;
+        if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.disabled) continue;
+        if (el.type === 'file') { hasFile = true; continue; }
         var kind = classify(el);
-        if (kind === 'first_name' && data.first_name) window.__jgSetNativeValue(el, data.first_name);
-        else if (kind === 'last_name' && data.last_name) window.__jgSetNativeValue(el, data.last_name);
-        else if (kind === 'full_name' && data.full_name) window.__jgSetNativeValue(el, data.full_name);
-        else if (kind === 'email' && data.email) window.__jgSetNativeValue(el, data.email);
-        else if (kind === 'phone' && data.phone) window.__jgSetNativeValue(el, data.phone);
-        else if (kind === 'age' && data.age) window.__jgSetNativeValue(el, data.age);
-        else if (kind === 'location' && data.location) window.__jgSetNativeValue(el, data.location);
-        else if (kind === 'cover_letter' && data.cover_letter) window.__jgSetNativeValue(el, data.cover_letter);
+        if (kind === 'first_name') {
+          if (data.first_name) { window.__jgSetNativeValue(el, data.first_name); filled++; }
+          else missingMap['first_name'] = true;
+        } else if (kind === 'last_name') {
+          if (data.last_name) { window.__jgSetNativeValue(el, data.last_name); filled++; }
+          else missingMap['last_name'] = true;
+        } else if (kind === 'full_name') {
+          if (data.full_name) { window.__jgSetNativeValue(el, data.full_name); filled++; }
+          else missingMap['full_name'] = true;
+        } else if (kind === 'email') {
+          if (data.email) { window.__jgSetNativeValue(el, data.email); filled++; }
+          else missingMap['email'] = true;
+        } else if (kind === 'phone') {
+          if (data.phone) { window.__jgSetNativeValue(el, data.phone); filled++; }
+          else missingMap['phone'] = true;
+        } else if (kind === 'age') {
+          if (data.age) { window.__jgSetNativeValue(el, data.age); filled++; }
+          else missingMap['age'] = true;
+        } else if (kind === 'location') {
+          if (data.location) { window.__jgSetNativeValue(el, data.location); filled++; }
+          else missingMap['location'] = true;
+        } else if (kind === 'cover_letter') {
+          if (data.cover_letter) { window.__jgSetNativeValue(el, data.cover_letter); filled++; }
+          else missingMap['cover_letter'] = true;
+        }
+      }
+      if (window.JobGuardAutofill && window.JobGuardAutofill.onAutoFillReport) {
+        window.JobGuardAutofill.onAutoFillReport(filled, JSON.stringify(Object.keys(missingMap)), hasFile);
       }
     };
   }
@@ -203,14 +227,20 @@ fun CareerPortalViewerScreen(
     }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
-    val fullName = remember { session.getUserName().ifBlank { "Applicant" } }
+    var fullName by remember { mutableStateOf(session.getUserName().ifBlank { "Applicant" }) }
     val firstName = remember(fullName) { fullName.substringBefore(" ").ifBlank { fullName } }
     val lastName = remember(fullName) { fullName.substringAfter(" ", "").ifBlank { "" } }
-    val email = remember { session.getUserEmail() }
-    val phone = remember { session.getUserPhone() }
-    val age = remember { session.getUserAge() }
-    val location = remember { session.getUserLocation() }
-    val draftCoverLetter = remember { session.getDraftCoverLetter() }
+    var email by remember { mutableStateOf(session.getUserEmail()) }
+    var phone by remember { mutableStateOf(session.getUserPhone()) }
+    var age by remember { mutableStateOf(session.getUserAge()) }
+    var location by remember { mutableStateOf(session.getUserLocation()) }
+    var draftCoverLetter by remember { mutableStateOf(session.getDraftCoverLetter()) }
+
+    var missingFormFields by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showMissingFieldsDialog by remember { mutableStateOf(false) }
+    var showAutoFilledConfirmDialog by remember { mutableStateOf(false) }
+    var autoFilledFieldCount by remember { mutableStateOf(0) }
+    var lastAutoFilledUrl by remember { mutableStateOf("") }
 
     val resume by resumeViewModel.selectedResume.collectAsState()
     val vaultDocs by vaultViewModel.documents.collectAsState()
@@ -524,6 +554,27 @@ fun CareerPortalViewerScreen(
                                     focusedFieldType = fieldType
                                 }
                             }
+
+                            @JavascriptInterface
+                            fun onAutoFillReport(filledCount: Int, missingJson: String, hasFile: Boolean) {
+                                mainHandler.post {
+                                    autoFilledFieldCount = filledCount
+                                    val missingList = mutableListOf<String>()
+                                    try {
+                                        val arr = org.json.JSONArray(missingJson)
+                                        for (idx in 0 until arr.length()) {
+                                            val k = arr.optString(idx)
+                                            if (k.isNotBlank()) missingList.add(k)
+                                        }
+                                    } catch (_: Exception) { }
+                                    missingFormFields = missingList
+                                    if (missingList.isNotEmpty() && !showMissingFieldsDialog) {
+                                        showMissingFieldsDialog = true
+                                    } else if (filledCount > 0 && !showAutoFilledConfirmDialog && !submissionRecorded) {
+                                        showAutoFilledConfirmDialog = true
+                                    }
+                                }
+                            }
                         }, "JobGuardAutofill")
 
                         webViewClient = object : WebViewClient() {
@@ -540,6 +591,10 @@ fun CareerPortalViewerScreen(
                                 view?.evaluateJavascript(AUTOFILL_JS, null)
                                 url?.let {
                                     currentUrl = it
+                                    if (it != lastAutoFilledUrl) {
+                                        lastAutoFilledUrl = it
+                                        mainHandler.postDelayed({ fillAllFields() }, 650L)
+                                    }
                                     val lower = it.lowercase()
                                     val isSubmitted = lower.contains("thank") ||
                                             lower.contains("confirmation") ||
@@ -804,6 +859,133 @@ fun CareerPortalViewerScreen(
             },
             dismissButton = {
                 OutlinedButton(onClick = { showManualConfirmationDialog = false }) { Text("Cancel", color = TextSecondary) }
+            }
+        )
+    }
+
+    if (showMissingFieldsDialog) {
+        AlertDialog(
+            onDismissRequest = { showMissingFieldsDialog = false },
+            icon = { Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = DeepTealPrimary, modifier = Modifier.size(34.dp)) },
+            title = { Text(text = "AI Needs Missing Details", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "This portal asks for details we don't have saved yet. Enter them below and AI will automatically fill them into the form:",
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                    )
+                    if (missingFormFields.any { it in listOf("full_name", "first_name", "last_name") }) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = fullName,
+                            onValueChange = { fullName = it },
+                            label = { Text("Full Name", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if ("email" in missingFormFields) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            label = { Text("Email Address", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if ("phone" in missingFormFields) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = phone,
+                            onValueChange = { phone = it },
+                            label = { Text("Phone Number", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if ("age" in missingFormFields) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = age,
+                            onValueChange = { age = it },
+                            label = { Text("Age", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if ("location" in missingFormFields) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = location,
+                            onValueChange = { location = it },
+                            label = { Text("City / Location", fontSize = 12.sp) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if ("cover_letter" in missingFormFields) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = draftCoverLetter,
+                            onValueChange = { draftCoverLetter = it },
+                            label = { Text("Cover Letter / Summary", fontSize = 12.sp) },
+                            minLines = 2,
+                            maxLines = 4,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        session.saveAutofillDetails(
+                            fullName = fullName,
+                            email = email,
+                            phone = phone,
+                            age = age,
+                            location = location,
+                            coverLetter = draftCoverLetter
+                        )
+                        showMissingFieldsDialog = false
+                        fillAllFields()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
+                ) { Text("Save & AI Fill") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMissingFieldsDialog = false }) {
+                    Text("Later", color = TextSecondary)
+                }
+            }
+        )
+    }
+
+    if (showAutoFilledConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showAutoFilledConfirmDialog = false },
+            icon = { Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldSecondary, modifier = Modifier.size(34.dp)) },
+            title = { Text(text = "AI Auto-Filled Your Form", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary) },
+            text = {
+                Text(
+                    text = "JobGuard AI automatically filled $autoFilledFieldCount field(s) with your verified details. Please review the form on the page, submit it, and tap Confirm & Apply below.",
+                    fontSize = 13.sp,
+                    color = TextSecondary,
+                    lineHeight = 18.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showAutoFilledConfirmDialog = false
+                        markApplicationAsSubmitted("User confirmed AI auto-filled application")
+                        navController.navigate(ScreenRoutes.ApplicationTracker.route) {
+                            popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = false }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
+                ) { Text("Confirm & Apply") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showAutoFilledConfirmDialog = false }) {
+                    Text("Review on Page", color = DeepTealPrimary)
+                }
             }
         )
     }
