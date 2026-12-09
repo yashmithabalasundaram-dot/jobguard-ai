@@ -49,27 +49,21 @@ fun MainTabPagerScreen(
             }
     }
 
-    // Smooth 1:1 continuous scroll ONLY while user is actively dragging across the bottom bar
-    LaunchedEffect(Unit) {
-        MainTabCoordinator.continuousDragRequest.collectLatest { fraction ->
-            if (MainTabCoordinator.isDraggingBar.value) {
-                val nearest = fraction.roundToInt().coerceIn(0, 5)
-                val offset = (fraction - nearest).coerceIn(-0.5f, 0.5f)
-                pagerState.scrollToPage(nearest, offset)
-            }
-        }
-    }
-
     // Smooth spring snap when a tab is tapped or finger is released after dragging
     LaunchedEffect(Unit) {
         MainTabCoordinator.tabScrollRequest.collectLatest { targetPage ->
-            pagerState.animateScrollToPage(
-                page = targetPage.coerceIn(0, 5),
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
+            val target = targetPage.coerceIn(0, 5)
+            if (pagerState.currentPage != target || abs(pagerState.currentPageOffsetFraction) > 0.01f) {
+                pagerState.animateScrollToPage(
+                    page = target,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    )
                 )
-            )
+            } else {
+                MainTabCoordinator.onPagerScrolled(target.toFloat())
+            }
         }
     }
 
