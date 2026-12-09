@@ -121,7 +121,7 @@ $rows = $stmt->fetchAll();
 
 if ($page === 1) {
     $targetCtx = getUserTargetingContext($db, $userId);
-    $rows = rankAndFilterUpcomingJobs($rows, $targetCtx, $limit);
+    $rows = rankAndFilterUpcomingJobs($rows, $targetCtx, $limit, $q === '');
 }
 
 // Normalize JSON columns & booleans

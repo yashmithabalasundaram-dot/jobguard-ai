@@ -238,7 +238,11 @@ class ApplicationViewModel(
                     _applyAiResult.value = res.body()!!.data
                     refreshApplications()
                 } else {
-                    _applyAiError.value = res.body()?.message ?: "Application submission was not approved by provider"
+                    val errMsg = res.body()?.message ?: try {
+                        val rawErr = res.errorBody()?.string()
+                        if (!rawErr.isNullOrBlank()) org.json.JSONObject(rawErr).optString("message", "") else ""
+                    } catch (_: Exception) { "" }
+                    _applyAiError.value = errMsg.ifBlank { "Unable to submit application (HTTP ${res.code()}). Please try again." }
                 }
             } catch (e: Exception) {
                 _applyAiError.value = e.message ?: "Network error submitting application"
