@@ -270,11 +270,11 @@ function sendAlertEmailWithPHPMailer(string $toEmail, string $subject, string $p
     }
 
     $env  = loadBackendEnv();
-    $host = trim($env['SMTP_HOST'] ?? '');
-    $port = intval($env['SMTP_PORT'] ?? 587);
-    $user = trim($env['SMTP_USER'] ?? '');
-    $pass = trim($env['SMTP_PASS'] ?? '');
-    $from = trim($env['SMTP_FROM'] ?? $user);
+    $host = trim(($env['SMTP_HOST'] ?? '') ?: (getenv('SMTP_HOST') ?: ''));
+    $port = intval(($env['SMTP_PORT'] ?? '') ?: (getenv('SMTP_PORT') ?: 587));
+    $user = trim(($env['SMTP_USER'] ?? '') ?: (getenv('SMTP_USER') ?: ''));
+    $pass = trim(($env['SMTP_PASS'] ?? '') ?: (getenv('SMTP_PASS') ?: ''));
+    $from = trim(($env['SMTP_FROM'] ?? '') ?: (getenv('SMTP_FROM') ?: $user));
 
     $phpmailerDir = dirname(__DIR__) . '/vendor/phpmailer/src';
     if (file_exists($phpmailerDir . '/PHPMailer.php')) {
@@ -402,11 +402,11 @@ function sendTemplatedEmailWithPHPMailer(
     }
 
     $env  = loadBackendEnv();
-    $host = trim($env['SMTP_HOST'] ?? '');
-    $port = intval($env['SMTP_PORT'] ?? 587);
-    $user = trim($env['SMTP_USER'] ?? '');
-    $pass = trim($env['SMTP_PASS'] ?? '');
-    $from = trim($env['SMTP_FROM'] ?? $user);
+    $host = trim(($env['SMTP_HOST'] ?? '') ?: (getenv('SMTP_HOST') ?: ''));
+    $port = intval(($env['SMTP_PORT'] ?? '') ?: (getenv('SMTP_PORT') ?: 587));
+    $user = trim(($env['SMTP_USER'] ?? '') ?: (getenv('SMTP_USER') ?: ''));
+    $pass = trim(($env['SMTP_PASS'] ?? '') ?: (getenv('SMTP_PASS') ?: ''));
+    $from = trim(($env['SMTP_FROM'] ?? '') ?: (getenv('SMTP_FROM') ?: $user));
 
     $phpmailerDir = dirname(__DIR__) . '/vendor/phpmailer/src';
     if (file_exists($phpmailerDir . '/PHPMailer.php')) {
@@ -416,11 +416,17 @@ function sendTemplatedEmailWithPHPMailer(
     }
 
     if (empty($host) || empty($user) || empty($pass) || !class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
+        $missing = [];
+        if (empty($host)) $missing[] = 'SMTP_HOST';
+        if (empty($user)) $missing[] = 'SMTP_USER';
+        if (empty($pass)) $missing[] = 'SMTP_PASS';
+        $reason = 'SMTP credentials not configured in backend/.env' . (!empty($missing) ? ' (missing: ' . implode(', ', $missing) . ')' : '');
+        error_log("[JobGuard AI SMTP] {$reason} | port={$port}");
         return [
             'sent'     => false,
             'status'   => 'failed',
             'provider' => 'phpmailer_smtp',
-            'reason'   => 'SMTP credentials not configured in backend/.env'
+            'reason'   => $reason
         ];
     }
 
@@ -445,6 +451,7 @@ function sendTemplatedEmailWithPHPMailer(
         $mail->AltBody = $altBody;
 
         $mail->send();
+        error_log("[JobGuard AI SMTP] Sent to SMTP server host={$host} port={$port} from={$from} to={$toEmail}");
         return [
             'sent'     => true,
             'status'   => 'sent',
@@ -452,6 +459,7 @@ function sendTemplatedEmailWithPHPMailer(
             'reason'   => "Email confirmed sent via SMTP to {$toEmail}"
         ];
     } catch (\Throwable $e) {
+        error_log("[JobGuard AI SMTP] Failed host={$host} port={$port} user={$user} error=" . $e->getMessage());
         return [
             'sent'     => false,
             'status'   => 'failed',
