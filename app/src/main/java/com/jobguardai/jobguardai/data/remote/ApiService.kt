@@ -181,6 +181,24 @@ interface ApiService {
     @POST("applications/apply_ai.php")
     suspend fun applyWithAI(@Body request: ApplyWithAIRequest): Response<ApiResponse<ApplyAIResponseData>>
 
+    @GET("applications/requirements.php")
+    suspend fun getApplicationRequirements(@Query("job_id") jobId: String): Response<ApiResponse<ApplicationRequirementsData>>
+
+    @POST("applications/submit_assistant.php")
+    suspend fun submitAssistantApplication(@Body request: SubmitAssistantRequest): Response<ApiResponse<SubmitAssistantResponseData>>
+
+    @Multipart
+    @POST("applications/submit_assistant.php")
+    suspend fun submitAssistantWithFile(
+        @Part("job_id") jobId: okhttp3.RequestBody,
+        @Part("resume_id") resumeId: okhttp3.RequestBody,
+        @Part("answers_json") answersJson: okhttp3.RequestBody,
+        @Part("field_mappings_json") fieldMappingsJson: okhttp3.RequestBody,
+        @Part("user_confirmed") userConfirmed: okhttp3.RequestBody,
+        @Part("save_to_profile") saveToProfile: okhttp3.RequestBody,
+        @Part resume_file: okhttp3.MultipartBody.Part
+    ): Response<ApiResponse<SubmitAssistantResponseData>>
+
     @GET("jobs/monitor_alerts.php")
     suspend fun monitorJobAlerts(): Response<ApiResponse<Map<String, Any>>>
 

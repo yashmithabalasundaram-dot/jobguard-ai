@@ -528,3 +528,71 @@ data class OfficeDocumentDto(
     val notes: String? = null,
     val created_at: String = ""
 )
+
+// --- In-App AI Application Assistant DTOs ---
+
+data class IntegrationInfoDto(
+    val type: String = "unsupported_external",
+    val label: String = "",
+    val direct_supported: Boolean = false,
+    val reason: String = ""
+)
+
+data class EmployerFieldDto(
+    val key: String = "",
+    val canonical_key: String = "",
+    val label: String = "",
+    val type: String = "text",
+    val required: Boolean = false,
+    val reason: String = "",
+    val value: String = "",
+    val source: String = "missing",
+    val is_missing: Boolean = false,
+    val is_custom: Boolean = false
+)
+
+data class AssistantResumeDto(
+    val id: String = "",
+    val file_name: String = "",
+    val file_size: String = "PDF",
+    val file_type: String = "pdf",
+    val upload_date: String = "",
+    val overall_score: Int = 0,
+    val parsed_text: String = ""
+)
+
+data class AssistantJobDto(
+    val id: String = "",
+    val title: String = "",
+    val company_name: String = "",
+    val location: String = "",
+    val work_mode: String = "Remote",
+    val external_url: String = "",
+    val source_name: String = ""
+)
+
+data class ExistingApplicationSummaryDto(
+    val id: String = "",
+    val status: String = "",
+    val applied_date: String = "",
+    val external_reference_id: String? = null
+)
+
+data class ApplicationRequirementsData(
+    val job: AssistantJobDto? = null,
+    val integration: IntegrationInfoDto = IntegrationInfoDto(),
+    val fields: List<EmployerFieldDto> = emptyList(),
+    val resumes: List<AssistantResumeDto> = emptyList(),
+    val existing_application: ExistingApplicationSummaryDto? = null
+)
+
+data class SubmitAssistantResponseData(
+    val application_id: String? = null,
+    val submission_id: String? = null,
+    val status: String = "Ready for Review",
+    val direct_submitted: Boolean = false,
+    val integration_type: String = "",
+    val integration_label: String = "",
+    val employer_reference: String? = null,
+    val message: String = ""
+)

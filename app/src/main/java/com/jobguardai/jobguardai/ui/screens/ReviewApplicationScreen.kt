@@ -1,15 +1,14 @@
 package com.jobguardai.jobguardai.ui.screens
 
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,16 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,13 +40,20 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,9 +61,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -63,6 +70,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.jobguardai.jobguardai.ai.ApplicationFieldMapper
+import com.jobguardai.jobguardai.data.local.SessionManager
+import com.jobguardai.jobguardai.data.remote.AssistantResumeDto
+import com.jobguardai.jobguardai.data.remote.EmployerFieldDto
 import com.jobguardai.jobguardai.ui.components.InputField
 import com.jobguardai.jobguardai.ui.components.PrimaryButton
 import com.jobguardai.jobguardai.ui.navigation.ScreenRoutes
@@ -74,9 +85,11 @@ import com.jobguardai.jobguardai.ui.theme.JobguardAiTheme
 import com.jobguardai.jobguardai.ui.theme.TextPrimary
 import com.jobguardai.jobguardai.ui.theme.TextSecondary
 import com.jobguardai.jobguardai.ui.theme.WarningOrange
+import com.jobguardai.jobguardai.utils.ValidationHelper
 import com.jobguardai.jobguardai.viewmodel.ApplicationViewModel
 import com.jobguardai.jobguardai.viewmodel.JobViewModel
 import com.jobguardai.jobguardai.viewmodel.ResumeViewModel
+import java.io.File
 
 @Composable
 fun ReviewApplicationScreen(
@@ -87,140 +100,113 @@ fun ReviewApplicationScreen(
     jobViewModel: JobViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
-    val session = remember { com.jobguardai.jobguardai.data.local.SessionManager.getInstance(context) }
+    val session = remember { SessionManager.getInstance(context) }
 
-    var firstName by remember { mutableStateOf(session.getUserName().substringBefore(" ").trim()) }
-    var secondName by remember { mutableStateOf(session.getUserName().substringAfter(" ", "").trim()) }
-    var applicantEmail by remember { mutableStateOf(session.getUserEmail()) }
-    var applicantPhone by remember { mutableStateOf(session.getUserPhone()) }
-    var applicantAge by remember { mutableStateOf(session.getUserAge()) }
-    var applicantLocation by remember { mutableStateOf(session.getUserLocation()) }
-    var editableCoverLetter by remember { mutableStateOf("") }
-    var validationError by remember { mutableStateOf<String?>(null) }
-
-    var coverNote by remember { mutableStateOf("") }
-    var useCustomizedResume by remember { mutableStateOf(true) }
-    var includeCoverLetter by remember { mutableStateOf(true) }
-    var explicitConsentConfirmed by remember { mutableStateOf(false) }
-    var showSubmissionConfirmationDialog by remember { mutableStateOf(false) }
-    var pendingApplicationId by remember { mutableStateOf("") }
-
-    val resume by resumeViewModel.selectedResume.collectAsState()
-    val customizedResume by applicationViewModel.customizedResume.collectAsState()
-    val coverLetter by applicationViewModel.coverLetter.collectAsState()
-
-    LaunchedEffect(coverLetter) {
-        if (editableCoverLetter.isBlank() && coverLetter != null) {
-            editableCoverLetter = coverLetter!!.letter_content
-        }
-    }
-    val applyAiResult by applicationViewModel.applyAiResult.collectAsState()
+    val reqData by applicationViewModel.requirementsData.collectAsState()
+    val isLoadingReqs by applicationViewModel.isLoadingRequirements.collectAsState()
+    val assistantResult by applicationViewModel.assistantResult.collectAsState()
     val isApplyingAi by applicationViewModel.isApplyingAi.collectAsState()
     val applyAiError by applicationViewModel.applyAiError.collectAsState()
 
+    val localResume by resumeViewModel.selectedResume.collectAsState()
     val allJobs by jobViewModel.allJobs.collectAsState()
     val selectedJobState by jobViewModel.selectedJob.collectAsState()
     val selectedJob = selectedJobState ?: allJobs.find { it.id == jobId }
-    val currentJobMatch by jobViewModel.currentJobMatch.collectAsState()
+
+    var currentStep by remember { mutableIntStateOf(1) } // 1=Details, 2=Resume, 3=Review & Confirm, 4=Result
+    val answerMap = remember { mutableStateMapOf<String, String>() }
+    var mergedFields by remember { mutableStateOf<List<EmployerFieldDto>>(emptyList()) }
+    var selectedResumeId by remember { mutableStateOf<String?>(null) }
+    var saveToProfilePermission by remember { mutableStateOf(true) }
+    var explicitConfirmChecked by remember { mutableStateOf(false) }
+    var validationError by remember { mutableStateOf<String?>(null) }
+    var showResumePreviewDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(jobId) {
+        applicationViewModel.clearApplyAiState()
         jobViewModel.selectJob(jobId)
-        applicationViewModel.loadCustomizedResume(jobId)
+        resumeViewModel.loadDefaultResume()
+        applicationViewModel.loadApplicationRequirements(jobId)
     }
 
-    LaunchedEffect(applyAiResult) {
-        val result = applyAiResult
-        if (result != null) {
-            val redirectUrl = result.redirect_url
-            if (!redirectUrl.isNullOrBlank()) {
-                pendingApplicationId = result.application_id ?: ""
-                navController.navigate(
-                    ScreenRoutes.CareerPortalViewer.createRoute(
-                        url = redirectUrl,
-                        jobId = jobId,
-                        title = selectedJob?.title ?: "Career Portal",
-                        company = selectedJob?.effectiveCompany ?: ""
-                    )
-                ) {
-                    popUpTo(ScreenRoutes.JobDetails.route) { inclusive = false }
-                }
-            } else {
-                navController.navigate(ScreenRoutes.ApplicationSubmitted.route)
+    DisposableEffect(Unit) {
+        onDispose { applicationViewModel.clearApplyAiState() }
+    }
+
+    LaunchedEffect(reqData, localResume) {
+        val data = reqData ?: return@LaunchedEffect
+        val mapped = ApplicationFieldMapper.mergeWithLocalProfile(data.fields, session, localResume)
+        mergedFields = mapped
+        mapped.forEach { field ->
+            if (!answerMap.containsKey(field.key) || answerMap[field.key].isNullOrBlank()) {
+                answerMap[field.key] = field.value
             }
+        }
+        if (selectedResumeId == null) {
+            selectedResumeId = data.resumes.firstOrNull()?.id ?: localResume?.id
         }
     }
 
-    if (showSubmissionConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showSubmissionConfirmationDialog = false
-                navController.navigate(ScreenRoutes.ApplicationTracker.route) {
-                    popUpTo(ScreenRoutes.JobDetails.route) { inclusive = false }
-                }
-            },
-            title = {
-                Text(
-                    text = "Application Status Confirmation",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = TextPrimary
+    LaunchedEffect(assistantResult) {
+        if (assistantResult != null) {
+            currentStep = 4
+        }
+    }
+
+    val resumesAvailable: List<AssistantResumeDto> = remember(reqData, localResume) {
+        val apiResumes = reqData?.resumes.orEmpty()
+        if (apiResumes.isNotEmpty()) apiResumes
+        else if (localResume != null) {
+            listOf(
+                AssistantResumeDto(
+                    id = localResume!!.id,
+                    file_name = localResume!!.fileName,
+                    file_size = localResume!!.fileSize,
+                    file_type = "pdf",
+                    upload_date = localResume!!.uploadDate,
+                    overall_score = localResume!!.overallScore,
+                    parsed_text = localResume!!.parsedText
                 )
-            },
+            )
+        } else emptyList()
+    }
+
+    val activeResume = resumesAvailable.find { it.id == selectedResumeId } ?: resumesAvailable.firstOrNull()
+
+    val missingRequiredFields = mergedFields.filter { field ->
+        field.key != "resume_attachment" && field.required && (answerMap[field.key].isNullOrBlank())
+    }
+    val initialMissingFields = mergedFields.filter { it.key != "resume_attachment" && it.is_missing }
+    val populatedFields = mergedFields.filter { it.key != "resume_attachment" && !it.is_missing }
+
+    val assistantStatusLabel = when {
+        assistantResult != null -> assistantResult!!.status
+        reqData?.existing_application?.status in listOf("Submitted", "Employer Confirmation Pending") ->
+            reqData?.existing_application?.status ?: "Submitted"
+        missingRequiredFields.isNotEmpty() || activeResume == null -> "Missing Information"
+        currentStep == 3 && !explicitConfirmChecked -> "Awaiting Confirmation"
+        currentStep == 3 -> "Ready for Review"
+        else -> "Draft"
+    }
+
+    if (showResumePreviewDialog && activeResume != null) {
+        AlertDialog(
+            onDismissRequest = { showResumePreviewDialog = false },
+            title = { Text(activeResume.file_name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary) },
             text = {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("ATS Score: ${activeResume.overall_score}% • ${activeResume.file_size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldSecondary)
                     Text(
-                        text = "JobGuard AI redirected you to the company's official career portal and saved this vacancy in your Application Tracker as \"Portal Visited\".",
-                        fontSize = 13.sp,
+                        text = activeResume.parsed_text.ifBlank { "PDF/Word resume verified and ready to transmit." },
+                        fontSize = 12.sp,
                         color = TextSecondary,
-                        lineHeight = 18.sp
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = "Did you complete and submit your application and resume on their official portal?",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary,
-                        lineHeight = 18.sp
+                        lineHeight = 17.sp
                     )
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showSubmissionConfirmationDialog = false
-                        if (pendingApplicationId.isNotBlank()) {
-                            applicationViewModel.updateStatus(
-                                applicationId = pendingApplicationId,
-                                status = "Submitted",
-                                interviewDate = "",
-                                statusNotes = "Application submitted on official company careers portal."
-                            ) { ok, msg ->
-                                Toast.makeText(context, if (ok) "Status updated to Submitted!" else msg, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                        navController.navigate(ScreenRoutes.ApplicationSubmitted.route)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
-                ) {
-                    Text("Yes, I Submitted", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showSubmissionConfirmationDialog = false
-                        Toast.makeText(
-                            context,
-                            "Saved as 'Portal Visited'. Confirm anytime in Application Tracker once you submit.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        navController.navigate(ScreenRoutes.ApplicationTracker.route) {
-                            popUpTo(ScreenRoutes.JobDetails.route) { inclusive = false }
-                        }
-                    }
-                ) {
-                    Text("Still Filling / Later", color = TextSecondary)
+                Button(onClick = { showResumePreviewDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)) {
+                    Text("Close Preview")
                 }
             }
         )
@@ -233,483 +219,475 @@ fun ReviewApplicationScreen(
             .padding(20.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        // Top Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // Header
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { navController.popBackStack() }) {
                 Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
             Spacer(modifier = Modifier.width(4.dp))
-            Column {
-                Text(
-                    text = "Apply with AI Assistant",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Text(
-                    text = "Review verified application details before submission",
-                    fontSize = 12.sp,
-                    color = TextSecondary
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                Text("In-App AI Application Assistant", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Complete, review & submit without leaving JobGuard AI", fontSize = 12.sp, color = TextSecondary)
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // Vacancy Summary Card
+        // Progress Indicator & Status Chip
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = when (currentStep) {
+                    1 -> "Step 1 of 4: Requirements & Missing Info"
+                    2 -> "Step 2 of 4: Resume Attachment"
+                    3 -> "Step 3 of 4: Review & Confirmation"
+                    else -> "Step 4 of 4: Submission Result"
+                },
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = DeepTealPrimary
+            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(DeepTealPrimary.copy(alpha = 0.1f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(assistantStatusLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DeepTealPrimary)
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { currentStep / 4f },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(50)),
+            color = DeepTealPrimary,
+            trackColor = Color(0xFFE2E8F0)
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Job & Integration Banner
+        val companyTitle = reqData?.job?.company_name ?: selectedJob?.effectiveCompany ?: "Company"
+        val jobTitleText = reqData?.job?.title ?: selectedJob?.title ?: "Role"
+        val integration = reqData?.integration
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = selectedJob?.title ?: "Mobile Software Engineer",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${selectedJob?.company ?: "Company"} • ${selectedJob?.location ?: "Location"}",
-                    fontSize = 13.sp,
-                    color = TextSecondary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(AccentGreen.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(jobTitleText, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                Text("$companyTitle • ${reqData?.job?.location ?: selectedJob?.location ?: ""}", fontSize = 12.sp, color = TextSecondary)
+                if (integration != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (integration.direct_supported) Icons.Default.CheckCircle else Icons.Default.Info,
+                            contentDescription = null,
+                            tint = if (integration.direct_supported) AccentGreen else WarningOrange,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "${selectedJob?.matchScore ?: 85}% Compatible",
-                            fontWeight = FontWeight.Bold,
+                            text = integration.label,
                             fontSize = 11.sp,
-                            color = AccentGreen
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (integration.direct_supported) AccentGreen else WarningOrange
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "• ${selectedJob?.type ?: "Full-Time"}", fontSize = 12.sp, color = TextSecondary)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // AI Best Choice Guidance & Application Assistant Card
-        if (currentJobMatch != null) {
+        if (isLoadingReqs) {
+            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = DeepTealPrimary)
+            }
+            return@Column
+        }
+
+        // Duplicate prevention banner
+        val existingApp = reqData?.existing_application
+        if (existingApp != null && existingApp.status in listOf("Submitted", "Employer Confirmation Pending") && assistantResult == null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
-                border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.35f))
+                border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.4f))
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Already Applied (${existingApp.status})", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = AccentGreen)
+                    Text("Submitted on ${existingApp.applied_date}. Duplicate submissions are prevented.", fontSize = 12.sp, color = TextSecondary)
+                    PrimaryButton(text = "View in Application Tracker", onClick = {
+                        navController.navigate(ScreenRoutes.ApplicationTracker.route)
+                    })
+                }
+            }
+            return@Column
+        }
+
+        when (currentStep) {
+            1 -> {
+                // Step 1: Missing fields first (if any), then auto-populated verified fields
+                if (initialMissingFields.isNotEmpty()) {
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                        border = BorderStroke(1.dp, WarningOrange.copy(alpha = 0.4f))
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "AI Best Choice Fit & Guidance",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DeepTealPrimary
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(AccentGreen)
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "${currentJobMatch!!.compatibility_score}% Match",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Warning, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Missing Details Needed (${initialMissingFields.size})", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                            }
+                            initialMissingFields.forEach { field ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    InputField(
+                                        value = answerMap[field.key] ?: "",
+                                        onValueChange = { answerMap[field.key] = it },
+                                        label = "${field.label}${if (field.required) " *" else ""}",
+                                        placeholder = "Enter ${field.label.lowercase()}",
+                                        singleLine = field.type != "textarea"
+                                    )
+                                    Text(field.reason, fontSize = 11.sp, color = TextSecondary)
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = saveToProfilePermission,
+                                    onCheckedChange = { saveToProfilePermission = it },
+                                    colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
+                                )
+                                Text("Save reusable details to my JobGuard AI profile", fontSize = 12.sp, color = TextPrimary)
+                            }
                         }
                     }
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
 
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = currentJobMatch!!.recommendation_choice.ifBlank { "Recommended match based on your resume profile." },
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = DeepTealPrimary
-                    )
+                // Auto-Populated Verified Fields
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = DeepTealPrimary, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Auto-Populated from Your Verified Profile", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepTealPrimary)
+                        }
+                        populatedFields.forEach { field ->
+                            InputField(
+                                value = answerMap[field.key] ?: "",
+                                onValueChange = { answerMap[field.key] = it },
+                                label = "${field.label}${if (field.required) " *" else ""}",
+                                placeholder = field.label,
+                                singleLine = field.type != "textarea"
+                            )
+                        }
 
-                    if (currentJobMatch!!.ai_application_pitch.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White)
-                                .padding(10.dp)
-                        ) {
-                            Column {
+                        // Optional Cover Letter
+                        OutlinedTextField(
+                            value = answerMap["cover_letter"] ?: "",
+                            onValueChange = { answerMap["cover_letter"] = it },
+                            label = { Text("Cover Letter / Note (Optional)", fontSize = 12.sp) },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 2,
+                            maxLines = 5,
+                            shape = RoundedCornerShape(10.dp),
+                            textStyle = TextStyle(color = Color(0xFF0F172A), fontSize = 14.sp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color(0xFF0F172A),
+                                unfocusedTextColor = Color(0xFF0F172A),
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color(0xFFF8FAFC)
+                            )
+                        )
+                    }
+                }
+
+                if (!validationError.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(validationError!!, color = Color(0xFFDC2626), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                PrimaryButton(text = "Next: Attach & Preview Resume", onClick = {
+                    val emailVal = answerMap["email"].orEmpty()
+                    val phoneVal = answerMap["phone_number"].orEmpty()
+                    if (missingRequiredFields.isNotEmpty()) {
+                        validationError = "Please complete required field: ${missingRequiredFields.first().label}"
+                        return@PrimaryButton
+                    }
+                    if (emailVal.isNotBlank() && !ValidationHelper.validateEmail(emailVal).isValid) {
+                        validationError = "Please enter a valid email address."
+                        return@PrimaryButton
+                    }
+                    if (phoneVal.isNotBlank() && !ValidationHelper.validatePhoneNumber(phoneVal).isValid) {
+                        validationError = "Please enter a valid phone number."
+                        return@PrimaryButton
+                    }
+                    validationError = null
+                    currentStep = 2
+                })
+            }
+
+            2 -> {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Select Resume Attachment (PDF / DOCX)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextPrimary)
+                        if (resumesAvailable.isEmpty()) {
+                            Text("No resume uploaded yet. Please upload your PDF resume before applying.", fontSize = 13.sp, color = Color(0xFFDC2626))
+                            PrimaryButton(text = "Upload PDF Resume", onClick = {
+                                navController.navigate(ScreenRoutes.UploadResume.route)
+                            })
+                        } else {
+                            resumesAvailable.forEach { res ->
+                                val isSel = res.id == activeResume?.id
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .border(1.5.dp, if (isSel) DeepTealPrimary else Color(0xFFE2E8F0), RoundedCornerShape(12.dp))
+                                        .background(if (isSel) DeepTealPrimary.copy(alpha = 0.06f) else Color.White)
+                                        .clickable { selectedResumeId = res.id }
+                                        .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = "AI Tailored Application Pitch:",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = DeepTealPrimary
-                                    )
-                                    TextButton(
-                                        onClick = {
-                                            clipboardManager.setText(AnnotatedString(currentJobMatch!!.ai_application_pitch))
-                                            Toast.makeText(context, "AI Pitch copied! You can paste it into the employer portal.", Toast.LENGTH_SHORT).show()
-                                        },
-                                        contentPadding = PaddingValues(0.dp)
-                                    ) {
-                                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null, tint = DeepTealPrimary, modifier = Modifier.size(12.dp))
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Text(text = "Copy Pitch", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DeepTealPrimary)
+                                    Icon(Icons.Default.Description, contentDescription = null, tint = DeepTealPrimary)
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(res.file_name, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
+                                        Text("ATS Score: ${res.overall_score}% • ${res.file_size}", fontSize = 11.sp, color = TextSecondary)
+                                    }
+                                    if (isSel) {
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AccentGreen)
                                     }
                                 }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(
+                                    onClick = { showResumePreviewDialog = true },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Preview Resume", fontSize = 12.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { navController.navigate(ScreenRoutes.UploadResume.route) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Upload New", fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { currentStep = 1 }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                        Text("Back")
+                    }
+                    Button(
+                        onClick = {
+                            if (activeResume == null) {
+                                Toast.makeText(context, "Please upload a resume first.", Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            currentStep = 3
+                        },
+                        modifier = Modifier.weight(1.5f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
+                    ) {
+                        Text("Review Application", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            3 -> {
+                // Step 3: Full Review & Explicit Confirmation
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Review Before Submission", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = DeepTealPrimary)
+                        Text("Company: $companyTitle", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                        Text("Role: $jobTitleText", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                        Text("Resume: ${activeResume?.file_name ?: "None"}", fontSize = 12.sp, color = EmeraldSecondary, fontWeight = FontWeight.Bold)
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        mergedFields.filter { it.key != "resume_attachment" }.forEach { field ->
+                            val ans = answerMap[field.key].orEmpty().ifBlank { "Not provided" }
+                            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                Text(field.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                                Text(ans, fontSize = 13.sp, color = TextPrimary)
+                            }
+                        }
+
+                        if (integration != null && !integration.direct_supported) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFFFFBEB))
+                                    .padding(10.dp)
+                            ) {
                                 Text(
-                                    text = currentJobMatch!!.ai_application_pitch,
+                                    text = "Note: ${integration.reason}",
                                     fontSize = 11.sp,
-                                    color = TextPrimary,
-                                    lineHeight = 15.sp
+                                    color = Color(0xFF92400E),
+                                    lineHeight = 16.sp
                                 )
                             }
                         }
                     }
                 }
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-        }
 
-        // Section: Editable Applicant Details (shown before applying & synced to portal keyboard autofill)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Your Details (Review & Edit Before Applying)",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = DeepTealPrimary
-                )
-                Text(
-                    text = "These details & your resume will appear as quick-fill suggestions above your keyboard on the company website.",
-                    fontSize = 11.sp,
-                    color = TextSecondary
-                )
-                InputField(value = firstName, onValueChange = { firstName = it }, label = "First Name *", placeholder = "Your first name")
-                InputField(value = secondName, onValueChange = { secondName = it }, label = "Second Name (Optional)", placeholder = "Your second / last name (optional)")
-                InputField(value = applicantEmail, onValueChange = { applicantEmail = it }, label = "Email Address *", placeholder = "you@email.com")
+                Spacer(modifier = Modifier.height(12.dp))
 
-                val livePhoneCheck = remember(applicantPhone) {
-                    if (applicantPhone.isNotBlank()) com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(applicantPhone) else null
-                }
-                InputField(value = applicantPhone, onValueChange = { applicantPhone = it }, label = "Phone Number *", placeholder = "+91 9876543210")
-                if (livePhoneCheck != null && !livePhoneCheck.isValid) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Checkbox(
+                        checked = explicitConfirmChecked,
+                        onCheckedChange = { explicitConfirmChecked = it },
+                        colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
+                    )
                     Text(
-                        text = livePhoneCheck.error ?: "Invalid phone number",
-                        color = Color(0xFFDC2626),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
+                        text = "I have reviewed all my details and explicitly confirm this application.",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextPrimary
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Box(modifier = Modifier.weight(0.45f)) {
-                        InputField(value = applicantAge, onValueChange = { applicantAge = it }, label = "Age *", placeholder = "22")
-                    }
-                    Box(modifier = Modifier.weight(0.55f)) {
-                        InputField(value = applicantLocation, onValueChange = { applicantLocation = it }, label = "Location *", placeholder = "City, Country")
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Section: Resume Selection (Original vs Customized)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = Icons.Default.Description, contentDescription = null, tint = DeepTealPrimary, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Resume for this Opening", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                    }
-
-                    OutlinedButton(
-                        onClick = { navController.navigate(ScreenRoutes.CustomizedResume.createRoute(jobId)) }
-                    ) {
-                        Text("Customize ›", fontSize = 11.sp)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (customizedResume != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = useCustomizedResume,
-                            onCheckedChange = { useCustomizedResume = it },
-                            colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
-                        )
-                        Column {
-                            Text(text = "Use Tailored Resume (${customizedResume!!.target_company})", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                            Text(text = "Highlights matching skills without altering factual history.", fontSize = 11.sp, color = TextSecondary)
-                        }
-                    }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = !useCustomizedResume || customizedResume == null,
-                        onCheckedChange = { if (it) useCustomizedResume = false },
-                        colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
-                    )
-                    Column {
-                        Text(text = "Use Standard Profile Resume (${resume?.fileName ?: "resume.pdf"})", fontSize = 13.sp, color = TextPrimary)
-                        Text(text = "Default ATS evaluated resume on file.", fontSize = 11.sp, color = TextSecondary)
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Cover Letter Option
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = includeCoverLetter,
-                        onCheckedChange = { includeCoverLetter = it },
-                        colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
-                    )
-                    Text(text = "Attach AI-Crafted Cover Letter", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                }
-
-                if (includeCoverLetter) {
+                if (!applyAiError.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    androidx.compose.material3.OutlinedTextField(
-                        value = editableCoverLetter,
-                        onValueChange = { editableCoverLetter = it },
-                        label = { Text("Edit Cover Letter (Optional)", fontSize = 12.sp) },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 6,
-                        shape = RoundedCornerShape(10.dp),
-                        textStyle = androidx.compose.ui.text.TextStyle(
-                            color = Color(0xFF0F172A),
-                            fontSize = 14.sp
-                        ),
-                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color(0xFF0F172A),
-                            unfocusedTextColor = Color(0xFF0F172A),
-                            cursorColor = DeepTealPrimary,
-                            focusedBorderColor = DeepTealPrimary,
-                            unfocusedBorderColor = Color(0xFFCBD5E1),
-                            focusedLabelColor = DeepTealPrimary,
-                            unfocusedLabelColor = TextSecondary,
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color(0xFFF8FAFC)
+                    Text(applyAiError!!, color = Color(0xFFDC2626), fontSize = 12.sp)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { currentStep = 2 }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
+                        Text("Back")
+                    }
+                    Button(
+                        onClick = {
+                            val pdfFile: File? = try {
+                                val uriStr = localResume?.fileUri.orEmpty()
+                                if (uriStr.startsWith("content://")) {
+                                    val tmp = File(context.cacheDir, activeResume?.file_name ?: "resume.pdf")
+                                    context.contentResolver.openInputStream(Uri.parse(uriStr))?.use { inp ->
+                                        tmp.outputStream().use { out -> inp.copyTo(out) }
+                                    }
+                                    tmp
+                                } else null
+                            } catch (_: Exception) { null }
+
+                            applicationViewModel.submitInAppAssistantApplication(
+                                jobId = jobId,
+                                resumeId = activeResume?.id,
+                                answers = answerMap.toMap(),
+                                fieldMappings = ApplicationFieldMapper.buildMappingLog(mergedFields),
+                                userConfirmed = explicitConfirmChecked,
+                                saveToProfile = saveToProfilePermission,
+                                pdfFile = pdfFile
+                            )
+                        },
+                        enabled = explicitConfirmChecked && !isApplyingAi,
+                        modifier = Modifier.weight(1.7f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
+                    ) {
+                        Text(
+                            text = if (isApplyingAi) "Processing..." else if (integration?.direct_supported == true) "Confirm & Submit" else "Confirm & Prepare",
+                            fontWeight = FontWeight.Bold
                         )
-                    )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Optional Recruiter Note
-        InputField(
-            value = coverNote,
-            onValueChange = { coverNote = it },
-            label = "Personal Note to Recruiter (Optional)",
-            placeholder = "Add a quick personalized note...",
-            singleLine = false
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Application Method & Official Company Delivery Notice
-        val isExternal = !selectedJob?.externalUrl.isNullOrBlank()
-        val companyEmail = selectedJob?.companyEmail?.trim() ?: ""
-        val companyPhone = selectedJob?.companyPhone?.trim() ?: ""
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = if (isExternal) Color(0xFFEFF6FF) else Color(0xFFF0FDF4))
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (isExternal) Icons.Default.OpenInNew else Icons.Default.Shield,
-                        contentDescription = null,
-                        tint = if (isExternal) Color(0xFF2563EB) else AccentGreen,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (isExternal)
-                            "Official Portal Delivery — Submitting records your application in Tracker and opens ${selectedJob?.effectiveCompany ?: "the company"}'s official website to complete resume delivery."
-                        else
-                            "Direct Authorized Submission — Your application will be delivered to the verified employer.",
-                        fontSize = 11.sp,
-                        color = TextPrimary,
-                        lineHeight = 15.sp
-                    )
-                }
-
-                if (companyEmail.isNotBlank() || companyPhone.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        if (companyEmail.isNotBlank()) {
-                            OutlinedButton(
-                                onClick = {
-                                    val subject = "Job Application: ${selectedJob?.title ?: "Position"}"
-                                    val body = buildString {
-                                        append("Dear ${selectedJob?.effectiveCompany ?: "Hiring Team"},\n\n")
-                                        append("I am applying for the ${selectedJob?.title ?: "position"} via JobGuard AI.\n\n")
-                                        if (coverNote.isNotBlank()) append("$coverNote\n\n")
-                                        resume?.let { append("Resume on file: ${it.fileName}\n") }
-                                    }
-                                    val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                        data = Uri.parse("mailto:$companyEmail?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
-                                    }
-                                    try { context.startActivity(intent) } catch (_: Exception) {
-                                        Toast.makeText(context, "Email: $companyEmail", Toast.LENGTH_LONG).show()
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text(text = "Email HR ($companyEmail)", fontSize = 11.sp, color = DeepTealPrimary, maxLines = 1)
-                            }
+            else -> {
+                // Step 4: Honest Submission Result Screen
+                val res = assistantResult
+                val isDirectSubmitted = res?.direct_submitted == true
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(CircleShape)
+                                .background((if (isDirectSubmitted) AccentGreen else WarningOrange).copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isDirectSubmitted) Icons.Default.CheckCircle else Icons.Default.Info,
+                                contentDescription = null,
+                                tint = if (isDirectSubmitted) AccentGreen else WarningOrange,
+                                modifier = Modifier.size(36.dp)
+                            )
                         }
-                        if (companyPhone.isNotBlank()) {
-                            OutlinedButton(
-                                onClick = {
-                                    val dial = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$companyPhone"))
-                                    try { context.startActivity(dial) } catch (_: Exception) { }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text(text = "Call $companyPhone", fontSize = 11.sp, color = DeepTealPrimary, maxLines = 1)
-                            }
+                        Text(
+                            text = if (isDirectSubmitted) "Application Submitted!" else "Application Prepared (${res?.status ?: "Ready for Review"})",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = res?.message ?: "Your application is prepared, but direct submission is not supported for this employer yet.",
+                            fontSize = 13.sp,
+                            color = TextSecondary,
+                            lineHeight = 18.sp
+                        )
+                        if (!res?.employer_reference.isNullOrBlank()) {
+                            Text("Reference ID: ${res?.employer_reference}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DeepTealPrimary)
                         }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        PrimaryButton(text = "Track Application Status", onClick = {
+                            navController.navigate(ScreenRoutes.ApplicationTracker.route) {
+                                popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = false }
+                            }
+                        })
                     }
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Explicit User Consent Checkbox (Mandatory)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = explicitConsentConfirmed,
-                onCheckedChange = { explicitConsentConfirmed = it },
-                colors = CheckboxDefaults.colors(checkedColor = DeepTealPrimary)
-            )
-            Text(
-                text = "I have reviewed my application details and explicitly approve submitting this application.",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary
-            )
-        }
-
-        if (!validationError.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = validationError!!, color = Color(0xFFDC2626), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        }
-        if (!applyAiError.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = applyAiError!!, color = Color.Red, fontSize = 12.sp)
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Final "Apply with AI" Button
-        PrimaryButton(
-            text = if (isApplyingAi) "Submitting Application with AI..." else "Apply with AI Now",
-            enabled = explicitConsentConfirmed && !isApplyingAi,
-            onClick = {
-                val phoneRes = com.jobguardai.jobguardai.utils.ValidationHelper.validatePhoneNumber(applicantPhone)
-                val emailRes = com.jobguardai.jobguardai.utils.ValidationHelper.validateEmail(applicantEmail)
-                val ageInt = applicantAge.trim().toIntOrNull()
-                if (firstName.isBlank() || applicantEmail.isBlank() || applicantPhone.isBlank() || applicantAge.isBlank() || applicantLocation.isBlank()) {
-                    validationError = "Please enter all required details (only Second Name is optional)."
-                    return@PrimaryButton
-                }
-                if (!emailRes.isValid) {
-                    validationError = emailRes.error
-                    return@PrimaryButton
-                }
-                if (!phoneRes.isValid) {
-                    validationError = phoneRes.error
-                    return@PrimaryButton
-                }
-                if (ageInt == null || ageInt !in 16..80) {
-                    validationError = "Please enter a valid age (16–80)."
-                    return@PrimaryButton
-                }
-                validationError = null
-                val combinedName = if (secondName.isBlank()) firstName.trim() else "${firstName.trim()} ${secondName.trim()}"
-                session.saveAutofillDetails(
-                    fullName = combinedName,
-                    email = applicantEmail,
-                    phone = applicantPhone,
-                    age = applicantAge,
-                    location = applicantLocation,
-                    coverLetter = editableCoverLetter
-                )
-                val chosenCustId = if (useCustomizedResume) customizedResume?.id else null
-                applicationViewModel.confirmApplyWithAI(
-                    jobId = jobId,
-                    customizedResumeId = chosenCustId,
-                    includeCoverLetter = includeCoverLetter,
-                    coverNote = coverNote
-                )
-            }
-        )
-
         Spacer(modifier = Modifier.height(24.dp))
     }
 }

@@ -5,13 +5,20 @@ import androidx.lifecycle.viewModelScope
 import com.jobguardai.jobguardai.data.model.Job
 import com.jobguardai.jobguardai.data.model.JobApplication
 import com.jobguardai.jobguardai.data.remote.ApiService
+import com.jobguardai.jobguardai.data.remote.ApplicationRequirementsData
 import com.jobguardai.jobguardai.data.remote.ApplyAIResponseData
 import com.jobguardai.jobguardai.data.remote.ApplyWithAIRequest
 import com.jobguardai.jobguardai.data.remote.CoverLetterDto
 import com.jobguardai.jobguardai.data.remote.CustomizeResumeRequest
 import com.jobguardai.jobguardai.data.remote.CustomizedResumeDto
 import com.jobguardai.jobguardai.data.remote.RetrofitClient
+import com.jobguardai.jobguardai.data.remote.SubmitAssistantRequest
+import com.jobguardai.jobguardai.data.remote.SubmitAssistantResponseData
 import com.jobguardai.jobguardai.data.remote.UpdateCustomizedResumeRequest
+import okhttp3.MediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import java.io.File
 import com.jobguardai.jobguardai.data.repository.ApplicationRepository
 import com.jobguardai.jobguardai.domain.usecase.ApplyForJobUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +58,15 @@ class ApplicationViewModel(
     // --- Apply With AI State ---
     private val _applyAiPreview = MutableStateFlow<ApplyAIResponseData?>(null)
     val applyAiPreview: StateFlow<ApplyAIResponseData?> = _applyAiPreview.asStateFlow()
+
+    private val _requirementsData = MutableStateFlow<ApplicationRequirementsData?>(null)
+    val requirementsData: StateFlow<ApplicationRequirementsData?> = _requirementsData.asStateFlow()
+
+    private val _isLoadingRequirements = MutableStateFlow(false)
+    val isLoadingRequirements: StateFlow<Boolean> = _isLoadingRequirements.asStateFlow()
+
+    private val _assistantResult = MutableStateFlow<SubmitAssistantResponseData?>(null)
+    val assistantResult: StateFlow<SubmitAssistantResponseData?> = _assistantResult.asStateFlow()
 
     private val _applyAiResult = MutableStateFlow<ApplyAIResponseData?>(null)
     val applyAiResult: StateFlow<ApplyAIResponseData?> = _applyAiResult.asStateFlow()
@@ -256,5 +272,84 @@ class ApplicationViewModel(
         _applyAiPreview.value = null
         _applyAiResult.value = null
         _applyAiError.value = null
+        _assistantResult.value = null
+    }
+
+    fun loadApplicationRequirements(jobId: String) {
+        viewModelScope.launch {
+            _isLoadingRequirements.value = true
+            _applyAiError.value = null
+            try {
+                val res = apiService.getApplicationRequirements(jobId)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _requirementsData.value = res.body()!!.data
+                } else {
+                    val rawErr = res.errorBody()?.string()
+                    val msg = if (!rawErr.isNullOrBlank()) org.json.JSONObject(rawErr).optString("message", "") else ""
+                    _applyAiError.value = msg.ifBlank { "Unable to load application requirements (HTTP ${res.code()})." }
+                }
+            } catch (e: Exception) {
+                _applyAiError.value = e.message ?: "Network error loading application requirements"
+            } finally {
+                _isLoadingRequirements.value = false
+            }
+        }
+    }
+
+    fun submitInAppAssistantApplication(
+        jobId: String,
+        resumeId: String?,
+        answers: Map<String, String>,
+        fieldMappings: Map<String, String>,
+        userConfirmed: Boolean,
+        saveToProfile: Boolean,
+        pdfFile: File? = null
+    ) {
+        viewModelScope.launch {
+            _isApplyingAi.value = true
+            _applyAiError.value = null
+            try {
+                val res = if (pdfFile != null && pdfFile.exists()) {
+                    val textType = MediaType.parse("text/plain")
+                    val pdfBody = RequestBody.create(MediaType.parse("application/pdf"), pdfFile)
+                    val filePart = MultipartBody.Part.createFormData("resume_file", pdfFile.name, pdfBody)
+                    apiService.submitAssistantWithFile(
+                        jobId = RequestBody.create(textType, jobId),
+                        resumeId = RequestBody.create(textType, resumeId ?: ""),
+                        answersJson = RequestBody.create(textType, org.json.JSONObject(answers).toString()),
+                        fieldMappingsJson = RequestBody.create(textType, org.json.JSONObject(fieldMappings).toString()),
+                        userConfirmed = RequestBody.create(textType, userConfirmed.toString()),
+                        saveToProfile = RequestBody.create(textType, saveToProfile.toString()),
+                        resume_file = filePart
+                    )
+                } else {
+                    apiService.submitAssistantApplication(
+                        SubmitAssistantRequest(
+                            job_id = jobId,
+                            resume_id = resumeId,
+                            answers = answers,
+                            field_mappings = fieldMappings,
+                            user_confirmed = userConfirmed,
+                            save_to_profile = saveToProfile
+                        )
+                    )
+                }
+
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _assistantResult.value = res.body()!!.data
+                    refreshApplications()
+                } else {
+                    val errMsg = res.body()?.message ?: try {
+                        val rawErr = res.errorBody()?.string()
+                        if (!rawErr.isNullOrBlank()) org.json.JSONObject(rawErr).optString("message", "") else ""
+                    } catch (_: Exception) { "" }
+                    _applyAiError.value = errMsg.ifBlank { "Unable to prepare/submit application (HTTP ${res.code()})." }
+                }
+            } catch (e: Exception) {
+                _applyAiError.value = e.message ?: "Network error submitting application"
+            } finally {
+                _isApplyingAi.value = false
+            }
+        }
     }
 }

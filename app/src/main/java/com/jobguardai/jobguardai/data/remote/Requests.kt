@@ -168,3 +168,12 @@ data class UpdateApplicationStatusRequest(
     val interview_date: String? = null,
     val status_notes: String? = null
 )
+
+data class SubmitAssistantRequest(
+    val job_id: String,
+    val resume_id: String? = null,
+    val answers: Map<String, String> = emptyMap(),
+    val field_mappings: Map<String, String> = emptyMap(),
+    val user_confirmed: Boolean = false,
+    val save_to_profile: Boolean = false
+)
