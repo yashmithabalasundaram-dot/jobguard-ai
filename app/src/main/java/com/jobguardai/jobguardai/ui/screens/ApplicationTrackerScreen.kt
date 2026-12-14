@@ -103,6 +103,12 @@ fun ApplicationTrackerScreen(
     }
 
     val applications by applicationViewModel.applications.collectAsState()
+    val currentTab by com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator.currentTab.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(currentTab) {
+        if (currentTab == 3) {
+            applicationViewModel.refreshApplications()
+        }
+    }
     var selectedFilter by remember { mutableStateOf("All") }
     var editingApplication by remember { mutableStateOf<JobApplication?>(null) }
 

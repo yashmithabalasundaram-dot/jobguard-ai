@@ -24,7 +24,11 @@ class VaultRepository(
             if (res.isSuccessful && res.body()?.success == true && data != null) {
                 Result.success(data)
             } else {
-                Result.failure(Exception(res.body()?.message ?: "Failed to load Office Vault"))
+                val rawErr = try { res.errorBody()?.string() } catch (_: Exception) { null }
+                val msg = if (!rawErr.isNullOrBlank()) {
+                    try { org.json.JSONObject(rawErr).optString("message", "") } catch (_: Exception) { "" }
+                } else ""
+                Result.failure(Exception(msg.ifBlank { res.body()?.message ?: "Failed to load Office Vault (HTTP ${res.code()})" }))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -70,7 +74,11 @@ class VaultRepository(
             if (res.isSuccessful && res.body()?.success == true && data != null) {
                 Result.success(data)
             } else {
-                Result.failure(Exception(res.body()?.message ?: "Upload failed"))
+                val rawErr = try { res.errorBody()?.string() } catch (_: Exception) { null }
+                val msg = if (!rawErr.isNullOrBlank()) {
+                    try { org.json.JSONObject(rawErr).optString("message", "") } catch (_: Exception) { "" }
+                } else ""
+                Result.failure(Exception(msg.ifBlank { res.body()?.message ?: "Upload failed (HTTP ${res.code()})" }))
             }
         } catch (e: Exception) {
             Result.failure(e)

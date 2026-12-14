@@ -80,7 +80,7 @@ import com.jobguardai.jobguardai.ui.theme.WarningRed
 import com.jobguardai.jobguardai.viewmodel.VaultViewModel
 
 private val vaultCategories = listOf(
-    "All", "Offer Letter", "Payslip", "Experience Letter", "ID / KYC", "Certificate", "Tax / PF", "Other"
+    "All", "Offer Letter", "Payslip", "Experience Letter", "Other Documents", "ID / KYC", "Certificate", "Tax / PF"
 )
 
 @Composable
@@ -111,8 +111,11 @@ fun OfficeVaultScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        vaultViewModel.loadDocuments()
+    val currentTab by MainTabCoordinator.currentTab.collectAsState()
+    LaunchedEffect(currentTab) {
+        if (currentTab == 4) {
+            vaultViewModel.loadDocuments()
+        }
     }
 
     val isDark by com.jobguardai.jobguardai.ui.theme.ThemeManager.isDarkTheme.collectAsState()

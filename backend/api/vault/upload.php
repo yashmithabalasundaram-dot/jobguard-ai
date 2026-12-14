@@ -20,11 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJsonResponse(405, false, "Method not allowed. Use POST.");
 }
 
-if (!isset($_FILES['document']) || $_FILES['document']['error'] !== UPLOAD_ERR_OK) {
+$file = $_FILES['document'] ?? $_FILES['file'] ?? null;
+if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
     sendJsonResponse(400, false, "Please select a valid document file to upload.");
 }
-
-$file = $_FILES['document'];
 $maxBytes = 15 * 1024 * 1024; // 15 MB
 if ($file['size'] <= 0 || $file['size'] > $maxBytes) {
     sendJsonResponse(422, false, "File size must be between 1 byte and 15 MB.");
@@ -45,9 +44,9 @@ if ($title === '') {
     $title = pathinfo($origName, PATHINFO_FILENAME);
 }
 
-$allowedCategories = ['Offer Letter', 'Payslip', 'Experience Letter', 'ID / KYC', 'Certificate', 'Tax / PF', 'Other'];
+$allowedCategories = ['Offer Letter', 'Payslip', 'Experience Letter', 'Other Documents', 'ID / KYC', 'Certificate', 'Tax / PF', 'Other'];
 if (!in_array($category, $allowedCategories, true)) {
-    $category = 'Other';
+    $category = 'Other Documents';
 }
 
 $plainBytes = file_get_contents($file['tmp_name']);
@@ -98,6 +97,7 @@ sendJsonResponse(201, true, "Document encrypted (AES-256-GCM) and saved to your 
     'title'             => $title,
     'category'          => $category,
     'original_filename' => $origName,
+    'original_name'     => $origName,
     'mime_type'         => $mimeType,
     'file_size'         => (int)$file['size'],
     'sha256_hash'       => $sha256,
