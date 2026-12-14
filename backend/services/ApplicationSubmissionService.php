@@ -7,6 +7,7 @@
 
 require_once dirname(__DIR__) . '/services/ApplicationFieldMapper.php';
 require_once dirname(__DIR__) . '/services/NotificationService.php';
+require_once dirname(__DIR__) . '/services/EmailNotificationService.php';
 require_once dirname(__DIR__) . '/utils/mailer.php';
 
 class ApplicationSubmissionService {
@@ -240,6 +241,7 @@ class ApplicationSubmissionService {
             ];
         }
 
+        $emailNotif = null;
         if ($directSubmitted) {
             try {
                 NotificationService::dispatch(
@@ -247,22 +249,29 @@ class ApplicationSubmissionService {
                     "Applied Successfully: {$job['title']}",
                     "Your application to {$job['company_name']} for {$job['title']} was submitted ({$employerRef}).",
                     'application',
-                    ['in_app', 'email']
+                    ['in_app']
                 );
+                $emailNotif = EmailNotificationService::sendApplicationConfirmation($db, $user, $job, [
+                    'id'                    => $appId,
+                    'applied_date'          => $appliedDate,
+                    'status'                => $finalStatus,
+                    'external_reference_id' => $employerRef
+                ]);
             } catch (\Throwable $ignore) { }
         }
 
         return [
-            'http_code'        => 200,
-            'success'          => true,
-            'application_id'   => $appId,
-            'submission_id'    => $subId,
-            'status'           => $finalStatus,
-            'direct_submitted' => $directSubmitted,
-            'integration_type' => $integration['type'],
-            'integration_label'=> $integration['label'],
-            'employer_reference'=> $employerRef,
-            'message'          => $providerMsg
+            'http_code'          => 200,
+            'success'            => true,
+            'application_id'     => $appId,
+            'submission_id'      => $subId,
+            'status'             => $finalStatus,
+            'direct_submitted'   => $directSubmitted,
+            'integration_type'   => $integration['type'],
+            'integration_label'  => $integration['label'],
+            'employer_reference' => $employerRef,
+            'email_notification' => $emailNotif,
+            'message'            => $providerMsg
         ];
     }
 }
