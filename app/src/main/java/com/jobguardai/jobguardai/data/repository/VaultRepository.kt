@@ -51,8 +51,20 @@ class VaultRepository(
                     fileName = cursor.getString(idx) ?: fileName
                 }
             }
-            val mimeType = resolver.getType(uri) ?: "application/octet-stream"
-            val tempFile = File(context.cacheDir, "vault_upload_${System.currentTimeMillis()}_$fileName")
+            val mimeType = resolver.getType(uri) ?: "application/pdf"
+            if (!fileName.contains('.')) {
+                val extFromMime = when {
+                    mimeType.contains("pdf", ignoreCase = true) -> "pdf"
+                    mimeType.contains("wordprocessingml", ignoreCase = true) -> "docx"
+                    mimeType.contains("msword", ignoreCase = true) -> "doc"
+                    mimeType.contains("png", ignoreCase = true) -> "png"
+                    mimeType.contains("jpeg", ignoreCase = true) || mimeType.contains("jpg", ignoreCase = true) -> "jpg"
+                    else -> "pdf"
+                }
+                fileName = "$fileName.$extFromMime"
+            }
+            val safeTempName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            val tempFile = File(context.cacheDir, "vault_upload_${System.currentTimeMillis()}_$safeTempName")
             resolver.openInputStream(uri)?.use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return@withContext Result.failure(Exception("Could not read selected file"))

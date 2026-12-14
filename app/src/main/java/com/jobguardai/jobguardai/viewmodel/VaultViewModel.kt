@@ -28,6 +28,9 @@ class VaultViewModel(
     private val _selectedCategory = MutableStateFlow("All")
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
 
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
     init {
         loadDocuments()
     }
@@ -40,9 +43,13 @@ class VaultViewModel(
     fun loadDocuments(category: String = _selectedCategory.value) {
         viewModelScope.launch {
             _isLoading.value = true
+            _errorMessage.value = null
             val queryCat = if (category == "All") "" else category
             repository.getDocuments(queryCat).onSuccess {
                 _documents.value = it
+                _errorMessage.value = null
+            }.onFailure { err ->
+                _errorMessage.value = err.message ?: "Unable to load Office Vault"
             }
             _isLoading.value = false
         }
@@ -58,13 +65,18 @@ class VaultViewModel(
     ) {
         viewModelScope.launch {
             _isUploading.value = true
+            _errorMessage.value = null
             val res = repository.uploadDocument(context, uri, title, category, notes)
             _isUploading.value = false
-            res.onSuccess {
-                loadDocuments()
+            res.onSuccess { uploaded ->
+                _selectedCategory.value = "All"
+                _documents.value = listOf(uploaded) + _documents.value.filterNot { it.id == uploaded.id }
+                loadDocuments("All")
                 onResult(true, "Saved & encrypted (AES-256-GCM) in your Office Vault!")
             }.onFailure { err ->
-                onResult(false, err.message ?: "Upload failed")
+                val msg = err.message ?: "Upload failed"
+                _errorMessage.value = msg
+                onResult(false, msg)
             }
         }
     }

@@ -93,6 +93,7 @@ fun OfficeVaultScreen(
     val isLoading by vaultViewModel.isLoading.collectAsState()
     val isUploading by vaultViewModel.isUploading.collectAsState()
     val selectedCategory by vaultViewModel.selectedCategory.collectAsState()
+    val errorMessage by vaultViewModel.errorMessage.collectAsState()
 
     var showUploadDialog by remember { mutableStateOf(false) }
     var docToDelete by remember { mutableStateOf<OfficeDocumentDto?>(null) }
@@ -264,6 +265,22 @@ fun OfficeVaultScreen(
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Color.White)
             }
+        } else if (!errorMessage.isNullOrBlank() && documents.isEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = errorMessage!!,
+                        color = Color(0xFFFCA5A5),
+                        fontSize = 13.sp
+                    )
+                    Button(
+                        onClick = { vaultViewModel.loadDocuments() },
+                        colors = ButtonDefaults.buttonColors(containerColor = DeepTealPrimary)
+                    ) {
+                        Text("Retry")
+                    }
+                }
+            }
         } else if (documents.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Text(
@@ -324,6 +341,7 @@ fun OfficeVaultScreen(
                         onValueChange = { pendingTitle = it },
                         label = { Text("Document Name (e.g. Offer Letter)") },
                         singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFF0F172A), fontSize = 14.sp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text("Category:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
@@ -344,6 +362,7 @@ fun OfficeVaultScreen(
                         onValueChange = { pendingNotes = it },
                         label = { Text("Notes (Optional)") },
                         singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFF0F172A), fontSize = 14.sp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -442,8 +461,9 @@ private fun VaultDocumentCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    val dateTag = doc.created_at.take(10).takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
                     Text(
-                        text = "${doc.category} • $sizeLabel",
+                        text = "${doc.category} • $sizeLabel$dateTag",
                         fontSize = 12.sp,
                         color = TextSecondary
                     )
