@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,10 +130,21 @@ fun JobCard(
                             overflow = TextOverflow.Ellipsis,
                             lineHeight = 20.sp
                         )
+                        val fetchedHost = remember(job.externalUrl, job.effectiveSourceName) {
+                            val raw = (job.externalUrl ?: "").trim()
+                            if (raw.startsWith("http", ignoreCase = true)) {
+                                raw.substringAfter("://")
+                                    .substringBefore("/")
+                                    .substringBefore("?")
+                                    .removePrefix("www.")
+                            } else {
+                                job.effectiveSourceName
+                            }
+                        }
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = job.company,
-                            fontSize = 13.sp,
+                            text = "${job.company} • $fetchedHost",
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = TextSecondary,
                             maxLines = 1,
