@@ -12,7 +12,8 @@ class ApplicationEmailTemplate {
 
     public static function renderConfirmationEmail(array $d): array {
         $userName    = self::h($d['user_name'] ?? 'Job Seeker');
-        $companyName = self::h($d['company_name'] ?? 'Employer');
+        $companyNameRaw = (string)($d['company_name'] ?? 'Employer');
+        $companyName = self::h($companyNameRaw);
         $jobTitleRaw = (string)($d['job_title'] ?? 'Job Role');
         $jobTitle    = self::h($jobTitleRaw);
         $jobDesc     = self::h(mb_substr(trim((string)($d['job_description'] ?? 'See the original job listing for full role details.')), 0, 320));
@@ -31,7 +32,7 @@ class ApplicationEmailTemplate {
         $compHq       = self::h($d['company_hq'] ?? 'Not specified in verified records');
         $compServices = self::h($d['company_services'] ?? 'Not specified in verified records');
 
-        $subject = "JobGuard AI – Your {$jobTitleRaw} Application Confirmation";
+        $subject = "JobGuard AI – Application Confirmation for {$jobTitleRaw} at {$companyNameRaw}";
         $refHtml = $refId !== '' ? "<tr><td style=\"padding:6px 0;color:#64748b;font-size:13px;\">Reference ID</td><td style=\"padding:6px 0;font-weight:700;color:#0f172a;font-size:13px;\">" . self::h($refId) . "</td></tr>" : '';
         $companyLinkHtml = $companyUrl !== '' ? "<a href=\"" . self::h($companyUrl) . "\" style=\"display:inline-block;margin:4px 8px 4px 0;padding:10px 14px;background:#eef2ff;color:#3730a3;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700;\">Company Official Website ↗</a>" : '';
         $sourceLinkHtml  = $sourceUrl !== ''  ? "<a href=\"" . self::h($sourceUrl)  . "\" style=\"display:inline-block;margin:4px 8px 4px 0;padding:10px 14px;background:#ecfdf5;color:#065f46;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700;\">Original Job Listing ({$sourceName}) ↗</a>" : '';

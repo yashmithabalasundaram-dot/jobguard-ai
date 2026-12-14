@@ -586,6 +586,15 @@ data class ApplicationRequirementsData(
     val existing_application: ExistingApplicationSummaryDto? = null
 )
 
+data class EmailNotificationStatusDto(
+    val id: String? = null,
+    val sent: Boolean = false,
+    val status: String = "Pending",
+    val retries: Int = 0,
+    val smtp_response: String? = null,
+    val reason: String? = null
+)
+
 data class SubmitAssistantResponseData(
     val application_id: String? = null,
     val submission_id: String? = null,
@@ -594,5 +603,6 @@ data class SubmitAssistantResponseData(
     val integration_type: String = "",
     val integration_label: String = "",
     val employer_reference: String? = null,
+    val email_notification: EmailNotificationStatusDto? = null,
     val message: String = ""
 )

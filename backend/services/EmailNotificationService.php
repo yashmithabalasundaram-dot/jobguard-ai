@@ -21,8 +21,9 @@ class EmailNotificationService {
                 email_subject VARCHAR(255) NOT NULL,
                 notification_type VARCHAR(64) NOT NULL,
                 event_key VARCHAR(120) NOT NULL,
-                sending_status VARCHAR(32) NOT NULL DEFAULT 'pending',
+                sending_status VARCHAR(40) NOT NULL DEFAULT 'Pending',
                 retry_count INT NOT NULL DEFAULT 0,
+                smtp_response TEXT NULL,
                 sent_at DATETIME NULL,
                 failure_reason TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -31,6 +32,12 @@ class EmailNotificationService {
                 INDEX idx_hist_app (application_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
+        try {
+            $cols = $db->query("SHOW COLUMNS FROM email_notification_history")->fetchAll(PDO::FETCH_COLUMN);
+            if (!in_array('smtp_response', $cols, true)) {
+                $db->exec("ALTER TABLE email_notification_history ADD COLUMN smtp_response TEXT NULL");
+            }
+        } catch (\Throwable $ignore) { }
     }
 
     private static function isEmailEnabled(PDO $db, string $userId): bool {
@@ -66,57 +73,70 @@ class EmailNotificationService {
         $dup = $db->prepare("SELECT id, sending_status FROM email_notification_history WHERE user_id = :uid AND event_key = :ek LIMIT 1");
         $dup->execute([':uid' => $userId, ':ek' => $eventKey]);
         $existing = $dup->fetch(PDO::FETCH_ASSOC);
-        if ($existing && $existing['sending_status'] === 'sent') {
+        if ($existing && in_array($existing['sending_status'], ['Sent to SMTP server', 'Delivery confirmed', 'sent'], true)) {
             return ['sent' => false, 'status' => 'skipped_duplicate', 'id' => $existing['id'], 'reason' => 'Duplicate event ignored'];
         }
 
-        $sendFn = $transportFn ?? 'sendTemplatedEmailWithPHPMailer';
-        $attempts = 0;
-        $res = ['sent' => false, 'status' => 'failed', 'reason' => 'Not attempted'];
-        while ($attempts < 2) {
-            $attempts++;
-            $res = $sendFn($toEmail, $subject, $html, $text, $userName);
-            if (!empty($res['sent'])) break;
-        }
-
-        $status = !empty($res['sent']) ? 'sent' : 'failed';
-        $reason = !empty($res['sent']) ? null : ($res['reason'] ?? 'SMTP delivery failed');
         $histId = $existing['id'] ?? ('enh_' . bin2hex(random_bytes(8)));
-
-        $ins = $db->prepare("
+        // Record Pending -> Processing immediately
+        $db->prepare("
             INSERT INTO email_notification_history (
                 id, user_id, application_id, email_recipient, email_subject, notification_type,
-                event_key, sending_status, retry_count, sent_at, failure_reason
+                event_key, sending_status, retry_count
             ) VALUES (
                 :id, :uid, :aid, :recip, :subj, :ntype,
-                :ek, :st, :rc, :sat, :fail
+                :ek, 'Processing', 0
             )
-            ON DUPLICATE KEY UPDATE
-                sending_status = VALUES(sending_status),
-                retry_count = retry_count + VALUES(retry_count),
-                sent_at = VALUES(sent_at),
-                failure_reason = VALUES(failure_reason)
-        ");
-        $ins->execute([
+            ON DUPLICATE KEY UPDATE sending_status = 'Processing'
+        ")->execute([
             ':id'    => $histId,
             ':uid'   => $userId,
             ':aid'   => $appId,
             ':recip' => $toEmail,
             ':subj'  => $subject,
             ':ntype' => $type,
-            ':ek'    => $eventKey,
+            ':ek'    => $eventKey
+        ]);
+
+        $sendFn = $transportFn ?? 'sendTemplatedEmailWithPHPMailer';
+        $attempts = 0;
+        $res = ['sent' => false, 'status' => 'Failed', 'reason' => 'Not attempted'];
+        while ($attempts < 2) {
+            $attempts++;
+            $res = $sendFn($toEmail, $subject, $html, $text, $userName);
+            if (!empty($res['sent'])) break;
+        }
+
+        // Honest SMTP status: only 'Sent to SMTP server' when PHPMailer confirms acceptance (never fake 'Delivered')
+        $status = !empty($res['sent']) ? 'Sent to SMTP server' : 'Failed';
+        $smtpResp = (string)($res['reason'] ?? '');
+        $reason = !empty($res['sent']) ? null : ($smtpResp ?: 'SMTP delivery failed');
+
+        $ins = $db->prepare("
+            UPDATE email_notification_history
+            SET sending_status = :st,
+                retry_count = retry_count + :rc,
+                smtp_response = :sresp,
+                sent_at = :sat,
+                failure_reason = :fail
+            WHERE id = :id
+        ");
+        $ins->execute([
             ':st'    => $status,
             ':rc'    => $attempts - 1,
-            ':sat'   => $status === 'sent' ? date('Y-m-d H:i:s') : null,
-            ':fail'  => $reason
+            ':sresp' => $smtpResp,
+            ':sat'   => !empty($res['sent']) ? date('Y-m-d H:i:s') : null,
+            ':fail'  => $reason,
+            ':id'    => $histId
         ]);
 
         return [
-            'id'     => $histId,
-            'sent'   => ($status === 'sent'),
-            'status' => $status,
-            'retries'=> $attempts - 1,
-            'reason' => $reason ?: ($res['reason'] ?? 'Email sent')
+            'id'            => $histId,
+            'sent'          => !empty($res['sent']),
+            'status'        => $status,
+            'retries'       => $attempts - 1,
+            'smtp_response' => $smtpResp,
+            'reason'        => $reason ?: $smtpResp
         ];
     }
 

@@ -241,9 +241,10 @@ class ApplicationSubmissionService {
             ];
         }
 
+        // Always trigger application confirmation email & in-app record when user confirmed
         $emailNotif = null;
-        if ($directSubmitted) {
-            try {
+        try {
+            if ($directSubmitted) {
                 NotificationService::dispatch(
                     $userId,
                     "Applied Successfully: {$job['title']}",
@@ -251,14 +252,14 @@ class ApplicationSubmissionService {
                     'application',
                     ['in_app']
                 );
-                $emailNotif = EmailNotificationService::sendApplicationConfirmation($db, $user, $job, [
-                    'id'                    => $appId,
-                    'applied_date'          => $appliedDate,
-                    'status'                => $finalStatus,
-                    'external_reference_id' => $employerRef
-                ]);
-            } catch (\Throwable $ignore) { }
-        }
+            }
+            $emailNotif = EmailNotificationService::sendApplicationConfirmation($db, $user, $job, [
+                'id'                    => $appId,
+                'applied_date'          => $appliedDate,
+                'status'                => $finalStatus,
+                'external_reference_id' => $employerRef
+            ]);
+        } catch (\Throwable $ignore) { }
 
         return [
             'http_code'          => 200,
