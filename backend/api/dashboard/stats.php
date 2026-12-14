@@ -107,10 +107,16 @@ $jStmt = $db->prepare("
       AND j.external_url LIKE 'https://%'
       AND j.external_url NOT LIKE '%example.com%'
       AND $upcomingCond
+      AND NOT EXISTS (
+          SELECT 1 FROM job_applications ja
+          WHERE ja.user_id = :exclude_uid
+            AND ja.job_id = j.id
+            AND ja.status IN ('Submitted', 'Employer submission confirmed', 'Applied', 'Under Review', 'Interview Selected', 'Interview Scheduled', 'Offer Received', 'Accepted')
+      )
     ORDER BY j.created_at DESC
     LIMIT 800
 ");
-$jStmt->execute([':uid' => $userId]);
+$jStmt->execute([':uid' => $userId, ':exclude_uid' => $userId]);
 $fetchedJobs = $jStmt->fetchAll();
 if (empty($fetchedJobs)) {
     $fallbackStmt = $db->prepare("
@@ -119,10 +125,16 @@ if (empty($fetchedJobs)) {
         FROM jobs j
         WHERE j.is_active = 1
           AND j.is_scam_flagged = 0
+          AND NOT EXISTS (
+              SELECT 1 FROM job_applications ja
+              WHERE ja.user_id = :exclude_uid
+                AND ja.job_id = j.id
+                AND ja.status IN ('Submitted', 'Employer submission confirmed', 'Applied', 'Under Review', 'Interview Selected', 'Interview Scheduled', 'Offer Received', 'Accepted')
+          )
         ORDER BY j.created_at DESC
         LIMIT 800
     ");
-    $fallbackStmt->execute([':uid' => $userId]);
+    $fallbackStmt->execute([':uid' => $userId, ':exclude_uid' => $userId]);
     $fetchedJobs = $fallbackStmt->fetchAll();
 }
 $jobRows = rankAndFilterUpcomingJobs($fetchedJobs, $targetCtx, 12, true);

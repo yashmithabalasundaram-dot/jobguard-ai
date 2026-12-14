@@ -338,6 +338,12 @@ class ApplicationViewModel(
                 if (res.isSuccessful && res.body()?.success == true) {
                     _assistantResult.value = res.body()!!.data
                     refreshApplications()
+                    if (res.body()!!.data?.direct_submitted == true) {
+                        DashboardViewModel.invalidateCache()
+                        try {
+                            com.jobguardai.jobguardai.data.repository.JobRepository().getJobs().collect { }
+                        } catch (_: Exception) { }
+                    }
                 } else {
                     val errMsg = res.body()?.message ?: try {
                         val rawErr = res.errorBody()?.string()

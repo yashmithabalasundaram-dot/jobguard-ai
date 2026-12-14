@@ -67,6 +67,12 @@ fun SearchJobsScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val allJobs by jobViewModel.allJobs.collectAsState()
+    val currentTab by com.jobguardai.jobguardai.ui.navigation.MainTabCoordinator.currentTab.collectAsState()
+    LaunchedEffect(currentTab) {
+        if (currentTab == 1) {
+            jobViewModel.refreshAllJobs()
+        }
+    }
     val isGlobalLoading by jobViewModel.isLoading.collectAsState()
     var displayJobs by remember(allJobs) { mutableStateOf(allJobs) }
     var isSearching by remember { mutableStateOf(false) }

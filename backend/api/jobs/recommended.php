@@ -52,14 +52,21 @@ if ($pref && !empty($pref['preferred_roles'])) {
 }
 
 // 2. Fetch active verified job vacancies from MySQL
-$jobStmt = $db->query("
+$jobStmt = $db->prepare("
     SELECT j.*, 
-           (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.user_id = '{$userId}' AND sj.job_id = j.id) as is_saved
+           (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.user_id = :uid AND sj.job_id = j.id) as is_saved
     FROM jobs j
     WHERE j.is_active = 1 AND j.is_scam_flagged = 0
+      AND NOT EXISTS (
+          SELECT 1 FROM job_applications ja
+          WHERE ja.user_id = :exclude_uid
+            AND ja.job_id = j.id
+            AND ja.status IN ('Submitted', 'Employer submission confirmed', 'Applied', 'Under Review', 'Interview Selected', 'Interview Scheduled', 'Offer Received', 'Accepted')
+      )
     ORDER BY j.created_at DESC
     LIMIT 40
 ");
+$jobStmt->execute([':uid' => $userId, ':exclude_uid' => $userId]);
 $activeJobs = $jobStmt->fetchAll(PDO::FETCH_ASSOC);
 
 $recommendations = [];

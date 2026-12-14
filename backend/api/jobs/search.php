@@ -48,6 +48,25 @@ $where = [
 ];
 $params = [];
 
+if ($userId) {
+    $where[] = "NOT EXISTS (
+        SELECT 1 FROM job_applications ja
+        WHERE ja.user_id = :exclude_uid
+          AND ja.job_id = j.id
+          AND ja.status IN (
+              'Submitted',
+              'Employer submission confirmed',
+              'Applied',
+              'Under Review',
+              'Interview Selected',
+              'Interview Scheduled',
+              'Offer Received',
+              'Accepted'
+          )
+    )";
+    $params[':exclude_uid'] = $userId;
+}
+
 if ($q !== '') {
     $where[] = "(j.title LIKE :q1 OR j.company_name LIKE :q2 OR j.description LIKE :q3 OR j.skills LIKE :q4)";
     $qVal = '%' . $q . '%';
