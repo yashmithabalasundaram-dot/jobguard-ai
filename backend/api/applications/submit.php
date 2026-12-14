@@ -31,7 +31,7 @@ $resumeId = !empty($input['resume_id']) ? trim($input['resume_id']) : null;
 $db = getDatabaseConnection();
 
 // 1. Verify Job exists
-$jStmt = $db->prepare("SELECT * FROM jobs WHERE id = :id LIMIT 1");
+$jStmt = $db->prepare("SELECT id, title, company_name, company_logo FROM jobs WHERE id = :id LIMIT 1");
 $jStmt->execute([':id' => $jobId]);
 $job = $jStmt->fetch();
 if (!$job) {
@@ -93,17 +93,18 @@ try {
 
     $db->commit();
 
-    // Trigger multi-channel confirmation email with verified company background
-    require_once dirname(__DIR__, 2) . '/services/EmailNotificationService.php';
+    // Trigger multi-channel alerts (In-App + Email & WhatsApp per user preferences)
+    require_once dirname(__DIR__, 2) . '/services/NotificationService.php';
     try {
-        EmailNotificationService::sendApplicationConfirmation($db, $currentUser, $job, [
-            'id'                    => $appId,
-            'applied_date'          => $appliedDate,
-            'status'                => 'Submitted',
-            'external_reference_id' => ''
-        ]);
-    } catch (\Throwable $notifErr) {
-        error_log("Failed to dispatch confirmation email: " . $notifErr->getMessage());
+        NotificationService::dispatch(
+            $currentUser['id'],
+            "Applied Successfully: {$job['title']}",
+            "Your application for {$job['title']} at {$job['company_name']} has been submitted successfully. We will notify you in-app and via email for every status update.",
+            'application',
+            ['email', 'whatsapp']
+        );
+    } catch (Exception $notifErr) {
+        error_log("Failed to dispatch external notifications: " . $notifErr->getMessage());
     }
 
     jsonSuccess([

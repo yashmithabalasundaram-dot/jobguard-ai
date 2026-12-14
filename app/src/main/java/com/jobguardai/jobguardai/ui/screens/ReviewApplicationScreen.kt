@@ -678,26 +678,6 @@ fun ReviewApplicationScreen(
                         if (!res?.employer_reference.isNullOrBlank()) {
                             Text("Reference ID: ${res?.employer_reference}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DeepTealPrimary)
                         }
-                        res?.email_notification?.let { emailInfo ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (emailInfo.sent) Color(0xFFECFDF5) else Color(0xFFFEF2F2))
-                                    .padding(10.dp)
-                            ) {
-                                Text(
-                                    text = if (emailInfo.sent) {
-                                        "Email Status: ${emailInfo.status}"
-                                    } else {
-                                        "Email Status: ${emailInfo.status} (${emailInfo.reason ?: "SMTP not configured"})"
-                                    },
-                                    fontSize = 11.sp,
-                                    color = if (emailInfo.sent) Color(0xFF065F46) else Color(0xFF991B1B),
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         PrimaryButton(text = "Track Application Status", onClick = {
                             navController.navigate(ScreenRoutes.ApplicationTracker.route) {

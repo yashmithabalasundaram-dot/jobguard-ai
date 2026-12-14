@@ -270,11 +270,11 @@ function sendAlertEmailWithPHPMailer(string $toEmail, string $subject, string $p
     }
 
     $env  = loadBackendEnv();
-    $host = trim(($env['SMTP_HOST'] ?? '') ?: (getenv('SMTP_HOST') ?: ''));
-    $port = intval(($env['SMTP_PORT'] ?? '') ?: (getenv('SMTP_PORT') ?: 587));
-    $user = trim(($env['SMTP_USER'] ?? '') ?: (getenv('SMTP_USER') ?: ''));
-    $pass = trim(($env['SMTP_PASS'] ?? '') ?: (getenv('SMTP_PASS') ?: ''));
-    $from = trim(($env['SMTP_FROM'] ?? '') ?: (getenv('SMTP_FROM') ?: $user));
+    $host = trim($env['SMTP_HOST'] ?? '');
+    $port = intval($env['SMTP_PORT'] ?? 587);
+    $user = trim($env['SMTP_USER'] ?? '');
+    $pass = trim($env['SMTP_PASS'] ?? '');
+    $from = trim($env['SMTP_FROM'] ?? $user);
 
     $phpmailerDir = dirname(__DIR__) . '/vendor/phpmailer/src';
     if (file_exists($phpmailerDir . '/PHPMailer.php')) {
@@ -383,88 +383,4 @@ HTML;
         'provider' => 'phpmailer_pending_smtp',
         'reason'   => "Alert queued for {$toEmail}. Add free Gmail SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) in backend/.env to send live emails."
     ];
-}
-
-/**
- * Send a pre-rendered responsive HTML email via official PHPMailer SMTP.
- * Never simulates success: only returns sent=true when SMTP confirms delivery.
- */
-function sendTemplatedEmailWithPHPMailer(
-    string $toEmail,
-    string $subject,
-    string $htmlBody,
-    string $altBody,
-    string $recipientName = ''
-): array {
-    $toEmail = trim($toEmail);
-    if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
-        return ['sent' => false, 'status' => 'failed', 'provider' => 'phpmailer_smtp', 'reason' => 'Invalid recipient email address'];
-    }
-
-    $env  = loadBackendEnv();
-    $host = trim(($env['SMTP_HOST'] ?? '') ?: (getenv('SMTP_HOST') ?: ''));
-    $port = intval(($env['SMTP_PORT'] ?? '') ?: (getenv('SMTP_PORT') ?: 587));
-    $user = trim(($env['SMTP_USER'] ?? '') ?: (getenv('SMTP_USER') ?: ''));
-    $pass = trim(($env['SMTP_PASS'] ?? '') ?: (getenv('SMTP_PASS') ?: ''));
-    $from = trim(($env['SMTP_FROM'] ?? '') ?: (getenv('SMTP_FROM') ?: $user));
-
-    $phpmailerDir = dirname(__DIR__) . '/vendor/phpmailer/src';
-    if (file_exists($phpmailerDir . '/PHPMailer.php')) {
-        require_once $phpmailerDir . '/Exception.php';
-        require_once $phpmailerDir . '/PHPMailer.php';
-        require_once $phpmailerDir . '/SMTP.php';
-    }
-
-    if (empty($host) || empty($user) || empty($pass) || !class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
-        $missing = [];
-        if (empty($host)) $missing[] = 'SMTP_HOST';
-        if (empty($user)) $missing[] = 'SMTP_USER';
-        if (empty($pass)) $missing[] = 'SMTP_PASS';
-        $reason = 'SMTP credentials not configured in backend/.env' . (!empty($missing) ? ' (missing: ' . implode(', ', $missing) . ')' : '');
-        error_log("[JobGuard AI SMTP] {$reason} | port={$port}");
-        return [
-            'sent'     => false,
-            'status'   => 'failed',
-            'provider' => 'phpmailer_smtp',
-            'reason'   => $reason
-        ];
-    }
-
-    try {
-        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host       = $host;
-        $mail->SMTPAuth   = true;
-        $mail->Username   = $user;
-        $mail->Password   = $pass;
-        $mail->SMTPSecure = ($port === 465)
-            ? \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
-            : \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = $port;
-        $mail->Timeout    = 10;
-
-        $mail->setFrom($from ?: $user, 'JobGuard AI');
-        $mail->addAddress($toEmail, $recipientName ?: $toEmail);
-        $mail->isHTML(true);
-        $mail->Subject = $subject;
-        $mail->Body    = $htmlBody;
-        $mail->AltBody = $altBody;
-
-        $mail->send();
-        error_log("[JobGuard AI SMTP] Sent to SMTP server host={$host} port={$port} from={$from} to={$toEmail}");
-        return [
-            'sent'     => true,
-            'status'   => 'sent',
-            'provider' => 'phpmailer_smtp',
-            'reason'   => "Email confirmed sent via SMTP to {$toEmail}"
-        ];
-    } catch (\Throwable $e) {
-        error_log("[JobGuard AI SMTP] Failed host={$host} port={$port} user={$user} error=" . $e->getMessage());
-        return [
-            'sent'     => false,
-            'status'   => 'failed',
-            'provider' => 'phpmailer_smtp',
-            'reason'   => 'PHPMailer SMTP error: ' . $e->getMessage()
-        ];
-    }
 }
