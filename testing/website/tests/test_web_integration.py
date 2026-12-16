@@ -26,9 +26,10 @@ def test_web_002_register_login_and_vault_sync():
     ts = int(time.time())
     email = f"web_qa_{ts}@example.com"
     password = f"WebQa#{ts}!"
+    phone = f"9{((ts + 99) % 1000000000):09d}"
     reg = requests.post(
         f"{API_BASE_URL}/auth/register.php",
-        json={"full_name": "Web QA User", "email": email, "phone": "9876543219", "password": password},
+        json={"full_name": "Web QA User", "email": email, "phone": phone, "password": password},
         timeout=10,
     )
     assert reg.status_code == 201

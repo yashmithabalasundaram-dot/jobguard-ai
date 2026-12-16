@@ -2,5 +2,9 @@
 exclude_dirs:
   - testing
   - __pycache__
+  - venv
+  - .venv
+  - ai_service/venv
+  - site-packages
 skips:
   - B101

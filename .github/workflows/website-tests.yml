@@ -23,21 +23,27 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install web-app dependencies and build
-        working-directory: web-app
+      - name: Check web-app directory
         run: |
-          if [ -f package.json ]; then
-            npm ci
-            npm run build
+          if [ -d "web-app" ] && [ -f "web-app/package.json" ]; then
+            cd web-app && npm ci && npm run build
           else
             echo "web-app/package.json not tracked in this repo (see Jobguard-AI-Website repo)."
           fi
 
+      - name: Install Playwright & Verify Browser Test Discovery
+        working-directory: testing/website
+        run: |
+          npm ci
+          npx playwright test --config=config/playwright.config.ts --list
+
       - name: Install Python test dependencies
         run: python -m pip install --upgrade pip && pip install pytest requests
 
-      - name: Verify Website Test Suite Syntax
-        run: python -m py_compile testing/website/tests/test_web_integration.py
+      - name: Verify Website Test Suite Syntax & Discovery
+        run: |
+          python -m py_compile testing/website/tests/test_web_integration.py
+          pytest testing/website/tests/test_web_integration.py --collect-only
 
       - name: Upload Website Test Reports
         if: always()

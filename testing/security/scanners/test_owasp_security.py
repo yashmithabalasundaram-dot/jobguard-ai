@@ -22,9 +22,10 @@ def two_users():
     for idx in (1, 2):
         email = f"sec_user{idx}_{ts}@example.com"
         pwd = f"SecTest#{ts}{idx}!"
+        phone = f"9{((ts + idx * 17) % 1000000000):09d}"
         r = requests.post(
             f"{API_BASE_URL}/auth/register.php",
-            json={"full_name": f"Sec User {idx}", "email": email, "phone": f"987654321{idx}", "password": pwd},
+            json={"full_name": f"Sec User {idx}", "email": email, "phone": phone, "password": pwd},
             timeout=10,
         )
         assert r.status_code == 201

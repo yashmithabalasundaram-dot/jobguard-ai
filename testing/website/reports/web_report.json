@@ -1,0 +1,272 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\SCAD LAB\\AppData\\Local\\Programs\\nodejs\\node.exe",
+      "C:\\Users\\SCAD LAB\\AndroidStudioProjects\\jobguardai3\\testing\\website\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config=testing/website/config/playwright.config.ts"
+    ],
+    "configFile": "C:\\Users\\SCAD LAB\\AndroidStudioProjects\\jobguardai3\\testing\\website\\config\\playwright.config.ts",
+    "rootDir": "C:/Users/SCAD LAB/AndroidStudioProjects/jobguardai3/testing/website/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/SCAD LAB/AndroidStudioProjects/jobguardai3/testing/website/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/SCAD LAB/AndroidStudioProjects/jobguardai3/testing/website/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\SCAD LAB\\AndroidStudioProjects\\jobguardai3\\testing\\website\\test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\SCAD LAB\\AndroidStudioProjects\\jobguardai3\\testing\\website\\tests",
+        "snapshotDir": "C:\\Users\\SCAD LAB\\AndroidStudioProjects\\jobguardai3\\testing\\website\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:5173",
+          "screenshot": "only-on-failure",
+          "trace": "on-first-retry",
+          "headless": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../reports/html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/web_report.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "../reports/web_junit.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 6,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "jobguard_web.spec.ts",
+      "file": "jobguard_web.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "JobGuard AI Website E2E Suite",
+          "file": "jobguard_web.spec.ts",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "WEB-001: Unauthenticated user redirects to /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 440,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-16T04:03:51.766Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d288b081fe22bf3cd01-5d9c1fb99ea0c3ced10d",
+              "file": "jobguard_web.spec.ts",
+              "line": 7,
+              "column": 3
+            },
+            {
+              "title": "WEB-002: Login page renders form inputs cleanly",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 396,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-16T04:03:53.339Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d288b081fe22bf3cd01-a7b8d9e149cc3f03dbb6",
+              "file": "jobguard_web.spec.ts",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "WEB-003: Register page renders all required registration fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 349,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-16T04:03:53.740Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d288b081fe22bf3cd01-431bdd05926dcd44b294",
+              "file": "jobguard_web.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "WEB-004: Register, Login, Dashboard, Search, Vault, Tracker & Profile E2E flow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 985,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-16T04:03:54.092Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d288b081fe22bf3cd01-973a6c32aaf6079ff5cf",
+              "file": "jobguard_web.spec.ts",
+              "line": 24,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-16T04:03:51.281Z",
+    "duration": 3869.239,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

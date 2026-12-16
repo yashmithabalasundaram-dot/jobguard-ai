@@ -6,6 +6,7 @@ already-applied exclusion, Office Vault AES-256-GCM sync, and ADB device checks.
 
 import json
 import os
+import shutil
 import time
 import tempfile
 from pathlib import Path
@@ -20,10 +21,11 @@ from testing.mobile.pages.android_pages import AndroidDeviceHelper
 def synthetic_account():
     ts = int(time.time())
     email = f"mob_qa_{ts}@example.com"
+    phone = f"9{(ts % 899999999) + 100000000}"
     password = f"MobQa#{ts}!"
     r = requests.post(
         f"{API_BASE_URL}/auth/register.php",
-        json={"full_name": "Mobile QA Candidate", "email": email, "phone": "9876543210", "password": password},
+        json={"full_name": "Mobile QA Candidate", "email": email, "phone": phone, "password": password},
         timeout=10,
     )
     assert r.status_code == 201, f"Register failed: {r.text}"
@@ -105,10 +107,12 @@ def test_mob_004_office_vault_upload_list_decrypt_delete(synthetic_account):
 
 def test_mob_005_adb_emulator_package_check():
     adb_candidates = [
-        ADB_PATH,
+        shutil.which(ADB_PATH),
         r"C:\Users\SCAD LAB\AppData\Local\Android\Sdk\platform-tools\adb.exe",
     ]
-    adb_bin = next((p for p in adb_candidates if p == "adb" or os.path.exists(p)), ADB_PATH)
+    adb_bin = next((p for p in adb_candidates if p and os.path.exists(p)), None)
+    if not adb_bin:
+        pytest.skip("ADB binary not found")
     helper = AndroidDeviceHelper(adb_bin, ANDROID_PACKAGE)
     devices = helper.connected_devices()
     if not devices:

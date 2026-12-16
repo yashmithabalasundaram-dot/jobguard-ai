@@ -1,11 +1,17 @@
 name: Load and Performance Testing
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'testing/performance/**'
+      - '.github/workflows/performance-tests.yml'
   workflow_dispatch:
     inputs:
       target_api_url:
-        description: 'Staging API Base URL for controlled load test'
-        required: true
+        description: 'Staging API Base URL for controlled load test (leave blank for suite validation only)'
+        required: false
+        default: ''
 
 jobs:
   controlled-load-test:
@@ -22,10 +28,17 @@ jobs:
       - name: Install dependencies
         run: pip install requests locust
 
-      - name: Run Controlled Load Benchmark
+      - name: Run Controlled Load Benchmark or Validate Locust Suite
         env:
           JOBGUARD_API_BASE_URL: ${{ github.event.inputs.target_api_url }}
-        run: python testing/performance/scripts/run_perf_benchmark.py
+        run: |
+          python -m py_compile testing/performance/scenarios/locustfile.py testing/performance/scripts/run_perf_benchmark.py
+          locust -f testing/performance/scenarios/locustfile.py --list
+          if [ -n "$JOBGUARD_API_BASE_URL" ]; then
+            python testing/performance/scripts/run_perf_benchmark.py
+          else
+            echo "No remote staging URL provided; Locust suite validated without hitting external hosts."
+          fi
 
       - name: Upload Performance Reports
         if: always()

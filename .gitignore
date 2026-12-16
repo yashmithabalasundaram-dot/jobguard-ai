@@ -27,3 +27,6 @@ __pycache__/
 web-app/
 web-app/node_modules/
 web-app/dist/
+testing/website/node_modules/
+testing/website/test-results/
+backend/uploads/vault/usr_*/
