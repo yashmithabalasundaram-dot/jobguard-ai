@@ -73,7 +73,15 @@ object RetrofitClient {
                 (brand.startsWith("generic") && android.os.Build.DEVICE.lowercase().startsWith("generic"))
     }
 
+    fun resetWorkingHost() {
+        currentWorkingHost = null
+        failedHostCooldownMs.clear()
+    }
+
     fun getCandidateHosts(): List<String> {
+        if (com.jobguardai.jobguardai.BuildConfig.IS_PRODUCTION) {
+            return emptyList()
+        }
         val list = mutableListOf<String>()
         val custom = appContext?.let { SessionManager.getInstance(it).getServerIp() }
         if (!custom.isNullOrBlank()) {
@@ -81,24 +89,24 @@ object RetrofitClient {
         }
         if (isRunningOnEmulator()) {
             list.add(EMULATOR_HOST)
-            list.add(LOCALHOST)
             list.add(LAN_HOST)
+            list.add(LOCALHOST)
         } else {
             // Physical Phone:
-            // 1. 127.0.0.1 works directly with ADB Reverse over USB & Wi-Fi
-            list.add(LOCALHOST)
-            // 2. LAN Host (PC Wi-Fi / Ethernet IP)
+            // 1. LAN Host (PC Wi-Fi / Ethernet IP) works directly across all physical devices without ADB
             list.add(LAN_HOST)
+            // 2. 127.0.0.1 works when ADB Reverse is active over USB/Wi-Fi debugging
+            list.add(LOCALHOST)
             // 3. Fallback emulator host if running on an unusual emulator
             list.add(EMULATOR_HOST)
         }
         return list.distinct()
     }
 
-    var BASE_URL: String = if (isRunningOnEmulator()) {
-        "http://$EMULATOR_HOST/jobguard_ai/backend/api/"
-    } else {
-        "http://$LOCALHOST/jobguard_ai/backend/api/"
+    var BASE_URL: String = when {
+        com.jobguardai.jobguardai.BuildConfig.IS_PRODUCTION -> com.jobguardai.jobguardai.BuildConfig.API_BASE_URL
+        isRunningOnEmulator() -> "http://$EMULATOR_HOST/jobguard_ai/backend/api/"
+        else -> com.jobguardai.jobguardai.BuildConfig.API_BASE_URL
     }
 
     private var appContext: Context? = null
@@ -135,6 +143,12 @@ object RetrofitClient {
             }
 
             requestBuilder.addHeader("Accept", "application/json")
+            requestBuilder.addHeader("Cache-Control", "no-cache")
+            requestBuilder.addHeader("Pragma", "no-cache")
+
+            if (com.jobguardai.jobguardai.BuildConfig.IS_PRODUCTION) {
+                return@Interceptor chain.proceed(requestBuilder.build())
+            }
 
             val candidates = getCandidateHosts()
             val now = System.currentTimeMillis()
@@ -183,14 +197,10 @@ object RetrofitClient {
         val builder = OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
             .connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES))
-            .connectTimeout(1200, TimeUnit.MILLISECONDS)
-            .readTimeout(6, TimeUnit.SECONDS)
-            .writeTimeout(6, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-
-        appContext?.let { ctx ->
-            builder.cache(Cache(File(ctx.cacheDir, "http_cache"), 10L * 1024 * 1024))
-        }
 
         return builder.build()
     }

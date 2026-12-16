@@ -1,0 +1,48 @@
+name: Full Regression & Excel Suite Validation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'testing/**'
+      - '.github/workflows/regression-excel.yml'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validate-framework-and-excel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python QA dependencies
+        run: pip install openpyxl pytest pytest-html requests selenium Appium-Python-Client
+
+      - name: Validate Python Test Suites Syntax & Discovery
+        run: |
+          python -m py_compile testing/backend/tests/test_api_comprehensive.py testing/website/tests/test_selenium_e2e.py testing/mobile/tests/test_appium_e2e.py testing/security/scanners/test_owasp_security.py
+          python -m pytest --collect-only testing/backend/tests/test_api_comprehensive.py testing/website/tests/test_selenium_e2e.py testing/mobile/tests/test_appium_e2e.py
+
+      - name: Validate 300-Row Excel Workbook Schema & Summary Formulas
+        run: |
+          python - << 'EOF'
+          import openpyxl
+          wb = openpyxl.load_workbook('testing/test-cases/Complete_Software_Testing_Suite.xlsx', data_only=False)
+          assert 'Test Cases' in wb.sheetnames, f"Missing 'Test Cases' sheet: {wb.sheetnames}"
+          assert 'Execution Summary' in wb.sheetnames, f"Missing 'Execution Summary' sheet: {wb.sheetnames}"
+          ws = wb['Test Cases']
+          ids = [ws.cell(r, 1).value for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value]
+          assert len(ids) == 300, f"Expected 300 test cases, found {len(ids)}"
+          assert len(set(ids)) == 300, "Duplicate Test Case IDs found"
+          cats = {ws.cell(r, 4).value for r in range(2, ws.max_row + 1) if ws.cell(r, 4).value}
+          for req in ('Appium', 'Selenium', 'Vulnerability'):
+              assert req in cats, f"Missing required Testing Category: {req}"
+          print("Validated 300 unique test cases, categories:", sorted(cats))
+          EOF

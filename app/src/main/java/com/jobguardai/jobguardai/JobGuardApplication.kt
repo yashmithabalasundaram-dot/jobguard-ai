@@ -14,5 +14,6 @@ class JobGuardApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        com.jobguardai.jobguardai.data.remote.RetrofitClient.initialize(this)
     }
 }

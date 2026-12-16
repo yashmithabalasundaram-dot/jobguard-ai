@@ -455,4 +455,21 @@ class AuthRepository(
         _isLoggedIn.value = false
         _currentUser.value = null
     }
+
+    suspend fun deleteAccount(): Result<String> {
+        return try {
+            val response = apiService.deleteAccount()
+            if (response.isSuccessful && response.body()?.success == true) {
+                sessionManager?.saveLoginCredentials("", "", false)
+                sessionManager?.clearSession()
+                _isLoggedIn.value = false
+                _currentUser.value = null
+                Result.success(response.body()?.message ?: "Account permanently deleted")
+            } else {
+                Result.failure(Exception(response.body()?.message ?: "Failed to delete account (HTTP ${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

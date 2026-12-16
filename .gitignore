@@ -30,3 +30,8 @@ web-app/dist/
 testing/website/node_modules/
 testing/website/test-results/
 backend/uploads/vault/usr_*/
+*.jks
+*.keystore
+deploy/.env.production
+backend/.env
+ai_service/.env

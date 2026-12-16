@@ -52,6 +52,9 @@ interface ApiService {
     @POST("auth/logout.php")
     suspend fun logout(): Response<ApiResponse<Any>>
 
+    @POST("auth/delete_account.php")
+    suspend fun deleteAccount(): Response<ApiResponse<Any>>
+
     // --- Profile & Personal Details ---
     @GET("profile/get.php")
     suspend fun getProfile(): Response<ApiResponse<Map<String, Any>>>

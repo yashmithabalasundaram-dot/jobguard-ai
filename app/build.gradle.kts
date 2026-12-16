@@ -8,9 +8,13 @@ plugins {
 
 fun detectHostLanIp(): String {
     return try {
+        val virtualKeywords = listOf("vmware", "vmnet", "virtual", "vbox", "hyper-v", "vethernet", "docker", "wsl", "loopback", "tunnel")
         val interfaces = NetworkInterface.getNetworkInterfaces()?.toList() ?: emptyList()
         val candidates = interfaces
-            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .filter { iface ->
+                val label = "${iface.name} ${iface.displayName}".lowercase()
+                iface.isUp && !iface.isLoopback && !iface.isVirtual && virtualKeywords.none { label.contains(it) }
+            }
             .flatMap { it.inetAddresses.toList() }
             .filterIsInstance<Inet4Address>()
             .map { it.hostAddress }
@@ -24,6 +28,22 @@ fun detectHostLanIp(): String {
 }
 
 val hostLanIp = detectHostLanIp()
+val prodApiUrl = (project.findProperty("PROD_API_URL") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+    ?: "https://api.jobguardai.com/jobguard_ai/backend/api/"
+
+val releaseStorePath = (project.findProperty("JOBGUARD_STORE_FILE") as? String) ?: System.getenv("JOBGUARD_STORE_FILE")
+val releaseStoreFile = releaseStorePath?.takeIf { it.isNotBlank() }?.let { file(it) }?.takeIf { it.exists() }
+val isReleaseBuildRequested = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+if (isReleaseBuildRequested) {
+    val lowerProd = prodApiUrl.lowercase()
+    require(lowerProd.startsWith("https://")) {
+        "Release build requires an HTTPS PROD_API_URL, got: $prodApiUrl"
+    }
+    val forbiddenHosts = listOf("localhost", "127.0.0.1", "10.0.2.2", "192.168.", "172.16.", "172.23.")
+    require(forbiddenHosts.none { lowerProd.contains(it) }) {
+        "Release build PROD_API_URL must not point to a local/private address: $prodApiUrl"
+    }
+}
 
 android {
     namespace = "com.jobguardai.jobguardai"
@@ -33,16 +53,38 @@ android {
         applicationId = "com.jobguardai.jobguardai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         buildConfigField("String", "LOCAL_SERVER_IP", "\"$hostLanIp\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = (project.findProperty("JOBGUARD_STORE_PASSWORD") as? String) ?: System.getenv("JOBGUARD_STORE_PASSWORD") ?: ""
+                keyAlias = (project.findProperty("JOBGUARD_KEY_ALIAS") as? String) ?: System.getenv("JOBGUARD_KEY_ALIAS") ?: ""
+                keyPassword = (project.findProperty("JOBGUARD_KEY_PASSWORD") as? String) ?: System.getenv("JOBGUARD_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+            buildConfigField("String", "API_BASE_URL", "\"http://$hostLanIp/jobguard_ai/backend/api/\"")
+            buildConfigField("Boolean", "IS_PRODUCTION", "false")
+        }
         release {
             isMinifyEnabled = false
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+            buildConfigField("String", "API_BASE_URL", "\"$prodApiUrl\"")
+            buildConfigField("Boolean", "IS_PRODUCTION", "true")
         }
     }
     compileOptions {

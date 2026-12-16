@@ -29,11 +29,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Bandit & Python Security Test Tools
-        run: pip install bandit pytest requests
+      - name: Install Bandit, pip-audit, detect-secrets & Python Security Tools
+        run: pip install bandit pip-audit detect-secrets pytest requests
 
       - name: Run Bandit SAST on Python Backend
         run: bandit -r python_backend ai_service -c testing/security/configurations/bandit.yaml -f json -o testing/security/reports/bandit_report.json || true
+
+      - name: Run pip-audit Dependency Vulnerability Scan
+        run: pip-audit -r ai_service/requirements.txt --format json -o testing/security/reports/pip_audit_report.json || true
+
+      - name: Run detect-secrets Scan
+        run: python -m detect_secrets scan $(git ls-files) > testing/security/reports/detect_secrets_report.json || true
 
       - name: Run Static Secret & Security Tests
         env:

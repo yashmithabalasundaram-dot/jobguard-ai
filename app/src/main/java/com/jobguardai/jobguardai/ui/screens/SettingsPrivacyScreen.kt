@@ -124,6 +124,8 @@ fun SettingsPrivacyScreen(
 
     // Logout Confirmation Dialog State
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+    var isDeletingAccount by remember { mutableStateOf(false) }
 
     // FAQs Expansion State
     var expandedFaqIndex by remember { mutableStateOf<Int?>(null) }
@@ -783,10 +785,11 @@ fun SettingsPrivacyScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        if (!com.jobguardai.jobguardai.BuildConfig.IS_PRODUCTION) {
+            Spacer(modifier = Modifier.height(14.dp))
 
-        // 5b. SERVER & PHONE CONNECTION CARD
-        Card(
+            // 5b. SERVER & PHONE CONNECTION CARD (Development Only)
+            Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -882,6 +885,7 @@ fun SettingsPrivacyScreen(
                     }
                 }
             }
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -900,6 +904,71 @@ fun SettingsPrivacyScreen(
             Icon(imageVector = Icons.Default.Logout, contentDescription = null, tint = WarningRed)
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = "Sign Out of JobGuard AI", fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 7. PERMANENT ACCOUNT DELETION BUTTON (Play Store Account Deletion Requirement)
+        OutlinedButton(
+            onClick = { showDeleteAccountDialog = true },
+            enabled = !isDeletingAccount,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = WarningRed)
+        ) {
+            Icon(imageVector = Icons.Default.DeleteSweep, contentDescription = null, tint = WarningRed)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (isDeletingAccount) "Deleting Account..." else "Delete Account & All Data",
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (showDeleteAccountDialog) {
+            AlertDialog(
+                onDismissRequest = { if (!isDeletingAccount) showDeleteAccountDialog = false },
+                title = {
+                    Text(text = "Delete Account Permanently?", fontWeight = FontWeight.Bold, color = WarningRed)
+                },
+                text = {
+                    Text(
+                        text = "This permanently deletes your JobGuard AI account, profile, uploaded resumes, job applications, notifications, and encrypted Vault documents. This action cannot be undone.",
+                        color = TextSecondary,
+                        fontSize = 14.sp
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = !isDeletingAccount,
+                        onClick = {
+                            isDeletingAccount = true
+                            authViewModel.deleteAccount { success, msg ->
+                                isDeletingAccount = false
+                                showDeleteAccountDialog = false
+                                if (success) {
+                                    Toast.makeText(context, msg ?: "Account deleted permanently", Toast.LENGTH_LONG).show()
+                                    navController.navigate(ScreenRoutes.Login.route) {
+                                        popUpTo(ScreenRoutes.HomeDashboard.route) { inclusive = true }
+                                    }
+                                } else {
+                                    Toast.makeText(context, msg ?: "Could not delete account", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }
+                    ) {
+                        Text(text = if (isDeletingAccount) "Deleting..." else "Delete Forever", color = WarningRed, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(enabled = !isDeletingAccount, onClick = { showDeleteAccountDialog = false }) {
+                        Text(text = "Cancel", color = TextSecondary)
+                    }
+                },
+                containerColor = Color.White,
+                shape = RoundedCornerShape(16.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))

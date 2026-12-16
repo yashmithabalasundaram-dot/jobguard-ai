@@ -36,10 +36,15 @@ $extractedExperience = json_decode($row['extracted_experience'] ?? '[]', true) ?
 $missingSections = json_decode($row['missing_sections'] ?? '[]', true) ?: [];
 $improvementSuggestions = json_decode($row['improvement_suggestions'] ?? '[]', true) ?: [];
 
+$env = function_exists('loadEnv') ? loadEnv() : [];
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$appBase = rtrim($env['APP_URL'] ?? $_ENV['APP_URL'] ?? "$scheme://$host/jobguard_ai", '/');
+
 $resume = [
     'id'                     => $row['id'],
     'fileName'               => $row['file_name'],
-    'fileUri'                => 'http://localhost/jobguard_ai/backend/uploads/resumes/' . basename($row['file_path']),
+    'fileUri'                => $appBase . '/backend/uploads/resumes/' . basename($row['file_path']),
     'uploadDate'             => $row['upload_date'],
     'fileSize'               => $row['file_size'],
     'parsedText'             => $row['parsed_text'] ?: '',

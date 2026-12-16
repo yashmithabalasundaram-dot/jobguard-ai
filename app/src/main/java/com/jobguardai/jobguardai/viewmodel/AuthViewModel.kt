@@ -101,4 +101,16 @@ class AuthViewModel(private val repository: AuthRepository = AuthRepository.inst
             _uiState.value = AuthUiState.Idle
         }
     }
+
+    fun deleteAccount(onComplete: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            val result = repository.deleteAccount()
+            if (result.isSuccess) {
+                _uiState.value = AuthUiState.Idle
+                onComplete(true, result.getOrNull())
+            } else {
+                onComplete(false, result.exceptionOrNull()?.message)
+            }
+        }
+    }
 }

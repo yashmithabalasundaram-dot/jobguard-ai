@@ -173,11 +173,15 @@ try {
 
     $db->commit();
 
-    // Construct response matching Android Resume model
+    // Construct response matching Android Resume model using configured APP_URL or request origin
+    $env = function_exists('loadEnv') ? loadEnv() : [];
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $appBase = rtrim($env['APP_URL'] ?? $_ENV['APP_URL'] ?? "$scheme://$host/jobguard_ai", '/');
     $resumeModel = [
         'id'                     => $resumeId,
         'fileName'               => $fileName,
-        'fileUri'                => 'http://localhost/jobguard_ai/backend/uploads/resumes/' . basename($savedFilePath),
+        'fileUri'                => $appBase . '/backend/uploads/resumes/' . basename($savedFilePath),
         'uploadDate'             => $uploadDate,
         'fileSize'               => $fileSizeStr,
         'parsedText'             => $analysis['parsed_text'],

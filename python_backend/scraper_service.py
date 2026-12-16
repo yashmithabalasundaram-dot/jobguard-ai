@@ -25,7 +25,7 @@ from scrapers.jobicy_scraper import JobicyScraper
 from scrapers.greenhouse_scraper import GreenhouseScraper
 from scrapers.weworkremotely_scraper import WeWorkRemotelyScraper
 
-PHP_INGEST_URL = "http://127.0.0.1/jobguard_ai/backend/api/jobs/ingest.php"
+PHP_INGEST_URL = os.getenv("PHP_INGEST_URL", "http://127.0.0.1/jobguard_ai/backend/api/jobs/ingest.php")
 
 # Registered scrapers map
 SCRAPER_REGISTRY = {

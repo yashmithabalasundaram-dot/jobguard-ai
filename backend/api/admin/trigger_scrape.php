@@ -24,11 +24,9 @@ if ($sourceId === 'all') {
     $stmt->execute([':sid' => $sourceId]);
 }
 
-// Find Python executable
-$pythonExe = 'C:\\Users\\SCAD LAB\\AppData\\Local\\Programs\\Python\\Python312\\python.exe';
-if (!file_exists($pythonExe)) {
-    $pythonExe = 'C:\\Program Files\\MySQL\\MySQL Workbench 8.0\\python.exe';
-}
+// Find Python executable (cross-platform: env override, Linux python3, or local fallback)
+$env = function_exists('loadEnv') ? loadEnv() : [];
+$pythonExe = $env['PYTHON_BIN'] ?? $_ENV['PYTHON_BIN'] ?? (PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3');
 
 $scriptPath = dirname(__DIR__, 2) . '/../python_backend/scraper_service.py';
 $realScript = realpath($scriptPath);

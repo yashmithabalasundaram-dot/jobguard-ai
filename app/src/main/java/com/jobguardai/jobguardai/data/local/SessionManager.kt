@@ -72,11 +72,16 @@ class SessionManager(context: Context) {
     fun isLoggedIn(): Boolean = !getAuthToken().isNullOrBlank()
 
     fun clearSession() {
+        val savedIp = getServerIp()
         prefs.edit().clear().apply()
+        if (savedIp.isNotBlank()) {
+            saveServerIp(savedIp)
+        }
     }
 
     fun saveServerIp(ip: String) {
         prefs.edit().putString("custom_server_ip", ip.trim()).apply()
+        com.jobguardai.jobguardai.data.remote.RetrofitClient.resetWorkingHost()
     }
 
     fun getServerIp(): String = prefs.getString("custom_server_ip", "") ?: ""
