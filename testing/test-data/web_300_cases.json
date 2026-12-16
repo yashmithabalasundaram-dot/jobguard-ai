@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "WEB-001",
+    "module": "Website Launch & Routing",
+    "scenario": "Navigating to http://localhost:5173 loads React application without console errors"
+  },
+  {
+    "id": "WEB-002",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /dashboard redirects to /login via ProtectedRoute"
+  },
+  {
+    "id": "WEB-003",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /vault redirects to /login"
+  },
+  {
+    "id": "WEB-004",
+    "module": "Website Launch & Routing",
+    "scenario": "Authenticated visit to / redirects to /dashboard"
+  },
+  {
+    "id": "WEB-005",
+    "module": "Website Launch & Routing",
+    "scenario": "Unknown route /* redirects cleanly to /dashboard when authenticated"
+  },
+  {
+    "id": "WEB-006",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser refresh on /jobs, /tracker, or /vault preserves route and session"
+  },
+  {
+    "id": "WEB-007",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser Back and Forward buttons navigate history cleanly between pages"
+  },
+  {
+    "id": "WEB-008",
+    "module": "Website Launch & Routing",
+    "scenario": "Dark mode toggle in AppLayout switches aurora-bg and persists in localStorage"
+  },
+  {
+    "id": "WEB-009",
+    "module": "Website Launch & Routing",
+    "scenario": "Desktop sidebar highlights active NavLink route"
+  },
+  {
+    "id": "WEB-010",
+    "module": "Website Launch & Routing",
+    "scenario": "Mobile responsive header hamburger menu opens and closes drawer cleanly"
+  },
+  {
+    "id": "WEB-011",
+    "module": "Registration & Login",
+    "scenario": "Registering on /register creates account in shared MySQL users table"
+  },
+  {
+    "id": "WEB-012",
+    "module": "Registration & Login",
+    "scenario": "Account created on Android logs into /login on Website seamlessly"
+  },
+  {
+    "id": "WEB-013",
+    "module": "Registration & Login",
+    "scenario": "Account created on /register logs into Android app seamlessly"
+  },
+  {
+    "id": "WEB-014",
+    "module": "Registration & Login",
+    "scenario": "Invalid email format on /register shows validation feedback"
+  },
+  {
+    "id": "WEB-015",
+    "module": "Registration & Login",
+    "scenario": "Duplicate email registration displays server 409/422 error toast"
+  },
+  {
+    "id": "WEB-016",
+    "module": "Registration & Login",
+    "scenario": "Login with valid credentials stores jg_auth_token and jg_user in localStorage"
+  },
+  {
+    "id": "WEB-017",
+    "module": "Registration & Login",
+    "scenario": "Login with invalid password shows error toast without storing token"
+  },
+  {
+    "id": "WEB-018",
+    "module": "Registration & Login",
+    "scenario": "Multi-device login reuses active token without logging out Android app"
+  },
+  {
+    "id": "WEB-019",
+    "module": "Registration & Login",
+    "scenario": "Logout clears localStorage jg_auth_token and redirects to /login"
+  },
+  {
+    "id": "WEB-020",
+    "module": "Registration & Login",
+    "scenario": "HTTP 401 API response interceptor clears stale localStorage and redirects to /login"
+  },
+  {
+    "id": "WEB-021",
+    "module": "Dashboard",
+    "scenario": "Dashboard header displays personalized greeting and active resume filename"
+  },
+  {
+    "id": "WEB-022",
+    "module": "Dashboard",
+    "scenario": "Profile Ready percentage matches Android HomeDashboardScreen percentage"
+  },
+  {
+    "id": "WEB-023",
+    "module": "Dashboard",
+    "scenario": "Saved Jobs, Applied, and Placements cards show exact shared MySQL counts"
+  },
+  {
+    "id": "WEB-024",
+    "module": "Dashboard",
+    "scenario": "Clicking Saved Jobs card navigates to /saved"
+  },
+  {
+    "id": "WEB-025",
+    "module": "Dashboard",
+    "scenario": "Clicking Applied card navigates to /tracker"
+  },
+  {
+    "id": "WEB-026",
+    "module": "Dashboard",
+    "scenario": "Clicking Placements card navigates to /placements"
+  },
+  {
+    "id": "WEB-027",
+    "module": "Dashboard",
+    "scenario": "Quick Action buttons navigate to /jobs, /ai, /ai?tab=courses, and /ai?tab=skills"
+  },
+  {
+    "id": "WEB-028",
+    "module": "Dashboard",
+    "scenario": "Dashboard Recommended jobs match user's resume and exclude already-submitted jobs"
+  },
+  {
+    "id": "WEB-029",
+    "module": "Dashboard",
+    "scenario": "Glassy surface cards render cleanly in both light and dark modes"
+  },
+  {
+    "id": "WEB-030",
+    "module": "Dashboard",
+    "scenario": "Loading skeleton pulses while dashboard/stats.php is in flight"
+  },
+  {
+    "id": "WEB-031",
+    "module": "Job Search & Job Details",
+    "scenario": "JobsPage loads resume-matched active jobs from /api/jobs/search.php"
+  },
+  {
+    "id": "WEB-032",
+    "module": "Job Search & Job Details",
+    "scenario": "Already-submitted jobs (from Android or Website) are hidden from /jobs list"
+  },
+  {
+    "id": "WEB-033",
+    "module": "Job Search & Job Details",
+    "scenario": "Typing search query debounces 220ms and filters jobs by role/company/skills"
+  },
+  {
+    "id": "WEB-034",
+    "module": "Job Search & Job Details",
+    "scenario": "Work mode dropdown filters Remote, Hybrid, and Onsite vacancies"
+  },
+  {
+    "id": "WEB-035",
+    "module": "Job Search & Job Details",
+    "scenario": "JobCard displays role, company, source website, salary, and match percentage"
+  },
+  {
+    "id": "WEB-036",
+    "module": "Job Search & Job Details",
+    "scenario": "Bookmark toggle updates saved_jobs in MySQL and persists across reload"
+  },
+  {
+    "id": "WEB-037",
+    "module": "Job Search & Job Details",
+    "scenario": "Clicking a job card opens /jobs/:id (JobDetailPage)"
+  },
+  {
+    "id": "WEB-038",
+    "module": "Job Search & Job Details",
+    "scenario": "JobDetailPage displays full requirements, skills, and scam safety status"
+  },
+  {
+    "id": "WEB-039",
+    "module": "Job Search & Job Details",
+    "scenario": "Submitting/applying from Website hides job from /jobs on both Website and Android"
+  },
+  {
+    "id": "WEB-040",
+    "module": "Job Search & Job Details",
+    "scenario": "Empty search result displays dashed empty-state card cleanly"
+  },
+  {
+    "id": "WEB-041",
+    "module": "Saved Jobs & Placements",
+    "scenario": "SavedJobsPage lists all jobs bookmarked on either Android or Website"
+  },
+  {
+    "id": "WEB-042",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Removing a saved job on /saved immediately removes it on Android SavedJobsScreen"
+  },
+  {
+    "id": "WEB-043",
+    "module": "Saved Jobs & Placements",
+    "scenario": "PlacementsPage displays active campus/placement drives from placements/list.php"
+  },
+  {
+    "id": "WEB-044",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Placement drive cards display company, role, eligibility, and deadline"
+  },
+  {
+    "id": "WEB-045",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Empty saved jobs state shows guidance link to Search Jobs"
+  },
+  {
+    "id": "WEB-046",
+    "module": "Application Tracker",
+    "scenario": "TrackerPage displays all applications submitted from Android or Website"
+  },
+  {
+    "id": "WEB-047",
+    "module": "Application Tracker",
+    "scenario": "Status dropdown allows updating status (Submitted, Under Review, Interview Selected, Offer Received, Rejected)"
+  },
+  {
+    "id": "WEB-048",
+    "module": "Application Tracker",
+    "scenario": "Updating status on /tracker updates Android ApplicationTrackerScreen on refresh"
+  },
+  {
+    "id": "WEB-049",
+    "module": "Application Tracker",
+    "scenario": "Interview date and notes persist via applications/update_status.php"
+  },
+  {
+    "id": "WEB-050",
+    "module": "Application Tracker",
+    "scenario": "Prepared Ready for Review applications show accurate non-submitted status"
+  },
+  {
+    "id": "WEB-051",
+    "module": "Office Document Vault",
+    "scenario": "VaultPage lists all documents uploaded from Android or Website"
+  },
+  {
+    "id": "WEB-052",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Offer Letter on /vault sends multipart field 'document' to vault/upload.php"
+  },
+  {
+    "id": "WEB-053",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Payslip on /vault appears immediately in Android OfficeVaultScreen"
+  },
+  {
+    "id": "WEB-054",
+    "module": "Office Document Vault",
+    "scenario": "Category filter pills (All, Offer Letter, Payslip, Experience Letter, Other Documents) filter accurately"
+  },
+  {
+    "id": "WEB-055",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, size in KB, and upload date"
+  },
+  {
+    "id": "WEB-056",
+    "module": "Office Document Vault",
+    "scenario": "Download button decrypts blob via vault/download.php and saves original filename"
+  },
+  {
+    "id": "WEB-057",
+    "module": "Office Document Vault",
+    "scenario": "Delete button removes document from MySQL and server storage"
+  },
+  {
+    "id": "WEB-058",
+    "module": "Office Document Vault",
+    "scenario": "Deleting document on /vault removes it from Android Vault on refresh"
+  },
+  {
+    "id": "WEB-059",
+    "module": "Office Document Vault",
+    "scenario": "Empty upload submission without file shows validation toast"
+  },
+  {
+    "id": "WEB-060",
+    "module": "Office Document Vault",
+    "scenario": "Network failure during upload resets uploading spinner and shows error toast"
+  },
+  {
+    "id": "WEB-061",
+    "module": "AI Career Suite",
+    "scenario": "Resume tab shows 'Uploaded & Active' banner when resume already exists"
+  },
+  {
+    "id": "WEB-062",
+    "module": "AI Career Suite",
+    "scenario": "Replace Resume picker rejects image/non-PDF/DOCX files with clear toast"
+  },
+  {
+    "id": "WEB-063",
+    "module": "AI Career Suite",
+    "scenario": "Valid PDF/DOCX selection uploads automatically and updates AI Resume Score"
+  },
+  {
+    "id": "WEB-064",
+    "module": "AI Career Suite",
+    "scenario": "Skill Gap Analysis tab displays Readiness %, Matched Skills, and Missing Skills"
+  },
+  {
+    "id": "WEB-065",
+    "module": "AI Career Suite",
+    "scenario": "Free Courses tab lists relevant learning courses from backend"
+  },
+  {
+    "id": "WEB-066",
+    "module": "AI Career Suite",
+    "scenario": "Tab pills switch smoothly between Resume & Parser, Skill Gap Analysis, and Free Courses"
+  },
+  {
+    "id": "WEB-067",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "ProfilePage loads user details, headline, location, bio, education, skills, and avatar"
+  },
+  {
+    "id": "WEB-068",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Profile photo upload persists on ProfilePage and syncs cleanly"
+  },
+  {
+    "id": "WEB-069",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Updating headline or location on ProfilePage reflects on Android MyProfileScreen"
+  },
+  {
+    "id": "WEB-070",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Adding or removing skills updates Dashboard and Job Search matching"
+  },
+  {
+    "id": "WEB-071",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "SettingsPage updates email/in-app notification preferences"
+  },
+  {
+    "id": "WEB-072",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "NotificationsPage displays in-app application and vacancy notifications"
+  },
+  {
+    "id": "WEB-073",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Mark Read updates unread status in MySQL notifications table"
+  },
+  {
+    "id": "WEB-074",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 1920x1080 desktop resolution without horizontal overflow"
+  },
+  {
+    "id": "WEB-075",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 768x1024 tablet breakpoint"
+  },
+  {
+    "id": "WEB-076",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 390x844 mobile viewport with sticky topbar"
+  },
+  {
+    "id": "WEB-077",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Keyboard Tab navigation reaches all buttons, inputs, and links in logical order"
+  },
+  {
+    "id": "WEB-078",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Focus rings remain visible on interactive elements"
+  },
+  {
+    "id": "WEB-079",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Production Vite build compiles with zero TypeScript errors (tsc -b && vite build)"
+  },
+  {
+    "id": "WEB-080",
+    "module": "Website Launch & Routing",
+    "scenario": "Navigating to http://localhost:5173 loads React application without console errors [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-081",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /dashboard redirects to /login via ProtectedRoute [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-082",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /vault redirects to /login [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-083",
+    "module": "Website Launch & Routing",
+    "scenario": "Authenticated visit to / redirects to /dashboard [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-084",
+    "module": "Website Launch & Routing",
+    "scenario": "Unknown route /* redirects cleanly to /dashboard when authenticated [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-085",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser refresh on /jobs, /tracker, or /vault preserves route and session [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-086",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser Back and Forward buttons navigate history cleanly between pages [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-087",
+    "module": "Website Launch & Routing",
+    "scenario": "Dark mode toggle in AppLayout switches aurora-bg and persists in localStorage [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-088",
+    "module": "Website Launch & Routing",
+    "scenario": "Desktop sidebar highlights active NavLink route [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-089",
+    "module": "Website Launch & Routing",
+    "scenario": "Mobile responsive header hamburger menu opens and closes drawer cleanly [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-090",
+    "module": "Registration & Login",
+    "scenario": "Registering on /register creates account in shared MySQL users table [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-091",
+    "module": "Registration & Login",
+    "scenario": "Account created on Android logs into /login on Website seamlessly [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-092",
+    "module": "Registration & Login",
+    "scenario": "Account created on /register logs into Android app seamlessly [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-093",
+    "module": "Registration & Login",
+    "scenario": "Invalid email format on /register shows validation feedback [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-094",
+    "module": "Registration & Login",
+    "scenario": "Duplicate email registration displays server 409/422 error toast [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-095",
+    "module": "Registration & Login",
+    "scenario": "Login with valid credentials stores jg_auth_token and jg_user in localStorage [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-096",
+    "module": "Registration & Login",
+    "scenario": "Login with invalid password shows error toast without storing token [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-097",
+    "module": "Registration & Login",
+    "scenario": "Multi-device login reuses active token without logging out Android app [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-098",
+    "module": "Registration & Login",
+    "scenario": "Logout clears localStorage jg_auth_token and redirects to /login [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-099",
+    "module": "Registration & Login",
+    "scenario": "HTTP 401 API response interceptor clears stale localStorage and redirects to /login [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-100",
+    "module": "Dashboard",
+    "scenario": "Dashboard header displays personalized greeting and active resume filename [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-101",
+    "module": "Dashboard",
+    "scenario": "Profile Ready percentage matches Android HomeDashboardScreen percentage [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-102",
+    "module": "Dashboard",
+    "scenario": "Saved Jobs, Applied, and Placements cards show exact shared MySQL counts [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-103",
+    "module": "Dashboard",
+    "scenario": "Clicking Saved Jobs card navigates to /saved [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-104",
+    "module": "Dashboard",
+    "scenario": "Clicking Applied card navigates to /tracker [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-105",
+    "module": "Dashboard",
+    "scenario": "Clicking Placements card navigates to /placements [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-106",
+    "module": "Dashboard",
+    "scenario": "Quick Action buttons navigate to /jobs, /ai, /ai?tab=courses, and /ai?tab=skills [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-107",
+    "module": "Dashboard",
+    "scenario": "Dashboard Recommended jobs match user's resume and exclude already-submitted jobs [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-108",
+    "module": "Dashboard",
+    "scenario": "Glassy surface cards render cleanly in both light and dark modes [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-109",
+    "module": "Dashboard",
+    "scenario": "Loading skeleton pulses while dashboard/stats.php is in flight [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-110",
+    "module": "Job Search & Job Details",
+    "scenario": "JobsPage loads resume-matched active jobs from /api/jobs/search.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-111",
+    "module": "Job Search & Job Details",
+    "scenario": "Already-submitted jobs (from Android or Website) are hidden from /jobs list [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-112",
+    "module": "Job Search & Job Details",
+    "scenario": "Typing search query debounces 220ms and filters jobs by role/company/skills [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-113",
+    "module": "Job Search & Job Details",
+    "scenario": "Work mode dropdown filters Remote, Hybrid, and Onsite vacancies [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-114",
+    "module": "Job Search & Job Details",
+    "scenario": "JobCard displays role, company, source website, salary, and match percentage [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-115",
+    "module": "Job Search & Job Details",
+    "scenario": "Bookmark toggle updates saved_jobs in MySQL and persists across reload [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-116",
+    "module": "Job Search & Job Details",
+    "scenario": "Clicking a job card opens /jobs/:id (JobDetailPage) [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-117",
+    "module": "Job Search & Job Details",
+    "scenario": "JobDetailPage displays full requirements, skills, and scam safety status [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-118",
+    "module": "Job Search & Job Details",
+    "scenario": "Submitting/applying from Website hides job from /jobs on both Website and Android [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-119",
+    "module": "Job Search & Job Details",
+    "scenario": "Empty search result displays dashed empty-state card cleanly [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-120",
+    "module": "Saved Jobs & Placements",
+    "scenario": "SavedJobsPage lists all jobs bookmarked on either Android or Website [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-121",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Removing a saved job on /saved immediately removes it on Android SavedJobsScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-122",
+    "module": "Saved Jobs & Placements",
+    "scenario": "PlacementsPage displays active campus/placement drives from placements/list.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-123",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Placement drive cards display company, role, eligibility, and deadline [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-124",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Empty saved jobs state shows guidance link to Search Jobs [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-125",
+    "module": "Application Tracker",
+    "scenario": "TrackerPage displays all applications submitted from Android or Website [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-126",
+    "module": "Application Tracker",
+    "scenario": "Status dropdown allows updating status (Submitted, Under Review, Interview Selected, Offer Received, Rejected) [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-127",
+    "module": "Application Tracker",
+    "scenario": "Updating status on /tracker updates Android ApplicationTrackerScreen on refresh [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-128",
+    "module": "Application Tracker",
+    "scenario": "Interview date and notes persist via applications/update_status.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-129",
+    "module": "Application Tracker",
+    "scenario": "Prepared Ready for Review applications show accurate non-submitted status [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-130",
+    "module": "Office Document Vault",
+    "scenario": "VaultPage lists all documents uploaded from Android or Website [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-131",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Offer Letter on /vault sends multipart field 'document' to vault/upload.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-132",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Payslip on /vault appears immediately in Android OfficeVaultScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-133",
+    "module": "Office Document Vault",
+    "scenario": "Category filter pills (All, Offer Letter, Payslip, Experience Letter, Other Documents) filter accurately [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-134",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, size in KB, and upload date [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-135",
+    "module": "Office Document Vault",
+    "scenario": "Download button decrypts blob via vault/download.php and saves original filename [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-136",
+    "module": "Office Document Vault",
+    "scenario": "Delete button removes document from MySQL and server storage [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-137",
+    "module": "Office Document Vault",
+    "scenario": "Deleting document on /vault removes it from Android Vault on refresh [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-138",
+    "module": "Office Document Vault",
+    "scenario": "Empty upload submission without file shows validation toast [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-139",
+    "module": "Office Document Vault",
+    "scenario": "Network failure during upload resets uploading spinner and shows error toast [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-140",
+    "module": "AI Career Suite",
+    "scenario": "Resume tab shows 'Uploaded & Active' banner when resume already exists [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-141",
+    "module": "AI Career Suite",
+    "scenario": "Replace Resume picker rejects image/non-PDF/DOCX files with clear toast [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-142",
+    "module": "AI Career Suite",
+    "scenario": "Valid PDF/DOCX selection uploads automatically and updates AI Resume Score [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-143",
+    "module": "AI Career Suite",
+    "scenario": "Skill Gap Analysis tab displays Readiness %, Matched Skills, and Missing Skills [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-144",
+    "module": "AI Career Suite",
+    "scenario": "Free Courses tab lists relevant learning courses from backend [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-145",
+    "module": "AI Career Suite",
+    "scenario": "Tab pills switch smoothly between Resume & Parser, Skill Gap Analysis, and Free Courses [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-146",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "ProfilePage loads user details, headline, location, bio, education, skills, and avatar [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-147",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Profile photo upload persists on ProfilePage and syncs cleanly [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-148",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Updating headline or location on ProfilePage reflects on Android MyProfileScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-149",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Adding or removing skills updates Dashboard and Job Search matching [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-150",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "SettingsPage updates email/in-app notification preferences [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-151",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "NotificationsPage displays in-app application and vacancy notifications [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-152",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Mark Read updates unread status in MySQL notifications table [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-153",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 1920x1080 desktop resolution without horizontal overflow [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-154",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 768x1024 tablet breakpoint [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-155",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 390x844 mobile viewport with sticky topbar [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-156",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Keyboard Tab navigation reaches all buttons, inputs, and links in logical order [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-157",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Focus rings remain visible on interactive elements [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-158",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Production Vite build compiles with zero TypeScript errors (tsc -b && vite build) [Boundary / Edge Input]"
+  },
+  {
+    "id": "WEB-159",
+    "module": "Website Launch & Routing",
+    "scenario": "Navigating to http://localhost:5173 loads React application without console errors [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-160",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /dashboard redirects to /login via ProtectedRoute [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-161",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /vault redirects to /login [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-162",
+    "module": "Website Launch & Routing",
+    "scenario": "Authenticated visit to / redirects to /dashboard [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-163",
+    "module": "Website Launch & Routing",
+    "scenario": "Unknown route /* redirects cleanly to /dashboard when authenticated [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-164",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser refresh on /jobs, /tracker, or /vault preserves route and session [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-165",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser Back and Forward buttons navigate history cleanly between pages [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-166",
+    "module": "Website Launch & Routing",
+    "scenario": "Dark mode toggle in AppLayout switches aurora-bg and persists in localStorage [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-167",
+    "module": "Website Launch & Routing",
+    "scenario": "Desktop sidebar highlights active NavLink route [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-168",
+    "module": "Website Launch & Routing",
+    "scenario": "Mobile responsive header hamburger menu opens and closes drawer cleanly [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-169",
+    "module": "Registration & Login",
+    "scenario": "Registering on /register creates account in shared MySQL users table [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-170",
+    "module": "Registration & Login",
+    "scenario": "Account created on Android logs into /login on Website seamlessly [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-171",
+    "module": "Registration & Login",
+    "scenario": "Account created on /register logs into Android app seamlessly [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-172",
+    "module": "Registration & Login",
+    "scenario": "Invalid email format on /register shows validation feedback [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-173",
+    "module": "Registration & Login",
+    "scenario": "Duplicate email registration displays server 409/422 error toast [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-174",
+    "module": "Registration & Login",
+    "scenario": "Login with valid credentials stores jg_auth_token and jg_user in localStorage [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-175",
+    "module": "Registration & Login",
+    "scenario": "Login with invalid password shows error toast without storing token [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-176",
+    "module": "Registration & Login",
+    "scenario": "Multi-device login reuses active token without logging out Android app [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-177",
+    "module": "Registration & Login",
+    "scenario": "Logout clears localStorage jg_auth_token and redirects to /login [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-178",
+    "module": "Registration & Login",
+    "scenario": "HTTP 401 API response interceptor clears stale localStorage and redirects to /login [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-179",
+    "module": "Dashboard",
+    "scenario": "Dashboard header displays personalized greeting and active resume filename [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-180",
+    "module": "Dashboard",
+    "scenario": "Profile Ready percentage matches Android HomeDashboardScreen percentage [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-181",
+    "module": "Dashboard",
+    "scenario": "Saved Jobs, Applied, and Placements cards show exact shared MySQL counts [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-182",
+    "module": "Dashboard",
+    "scenario": "Clicking Saved Jobs card navigates to /saved [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-183",
+    "module": "Dashboard",
+    "scenario": "Clicking Applied card navigates to /tracker [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-184",
+    "module": "Dashboard",
+    "scenario": "Clicking Placements card navigates to /placements [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-185",
+    "module": "Dashboard",
+    "scenario": "Quick Action buttons navigate to /jobs, /ai, /ai?tab=courses, and /ai?tab=skills [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-186",
+    "module": "Dashboard",
+    "scenario": "Dashboard Recommended jobs match user's resume and exclude already-submitted jobs [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-187",
+    "module": "Dashboard",
+    "scenario": "Glassy surface cards render cleanly in both light and dark modes [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-188",
+    "module": "Dashboard",
+    "scenario": "Loading skeleton pulses while dashboard/stats.php is in flight [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-189",
+    "module": "Job Search & Job Details",
+    "scenario": "JobsPage loads resume-matched active jobs from /api/jobs/search.php [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-190",
+    "module": "Job Search & Job Details",
+    "scenario": "Already-submitted jobs (from Android or Website) are hidden from /jobs list [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-191",
+    "module": "Job Search & Job Details",
+    "scenario": "Typing search query debounces 220ms and filters jobs by role/company/skills [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-192",
+    "module": "Job Search & Job Details",
+    "scenario": "Work mode dropdown filters Remote, Hybrid, and Onsite vacancies [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-193",
+    "module": "Job Search & Job Details",
+    "scenario": "JobCard displays role, company, source website, salary, and match percentage [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-194",
+    "module": "Job Search & Job Details",
+    "scenario": "Bookmark toggle updates saved_jobs in MySQL and persists across reload [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-195",
+    "module": "Job Search & Job Details",
+    "scenario": "Clicking a job card opens /jobs/:id (JobDetailPage) [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-196",
+    "module": "Job Search & Job Details",
+    "scenario": "JobDetailPage displays full requirements, skills, and scam safety status [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-197",
+    "module": "Job Search & Job Details",
+    "scenario": "Submitting/applying from Website hides job from /jobs on both Website and Android [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-198",
+    "module": "Job Search & Job Details",
+    "scenario": "Empty search result displays dashed empty-state card cleanly [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-199",
+    "module": "Saved Jobs & Placements",
+    "scenario": "SavedJobsPage lists all jobs bookmarked on either Android or Website [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-200",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Removing a saved job on /saved immediately removes it on Android SavedJobsScreen [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-201",
+    "module": "Saved Jobs & Placements",
+    "scenario": "PlacementsPage displays active campus/placement drives from placements/list.php [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-202",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Placement drive cards display company, role, eligibility, and deadline [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-203",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Empty saved jobs state shows guidance link to Search Jobs [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-204",
+    "module": "Application Tracker",
+    "scenario": "TrackerPage displays all applications submitted from Android or Website [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-205",
+    "module": "Application Tracker",
+    "scenario": "Status dropdown allows updating status (Submitted, Under Review, Interview Selected, Offer Received, Rejected) [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-206",
+    "module": "Application Tracker",
+    "scenario": "Updating status on /tracker updates Android ApplicationTrackerScreen on refresh [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-207",
+    "module": "Application Tracker",
+    "scenario": "Interview date and notes persist via applications/update_status.php [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-208",
+    "module": "Application Tracker",
+    "scenario": "Prepared Ready for Review applications show accurate non-submitted status [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-209",
+    "module": "Office Document Vault",
+    "scenario": "VaultPage lists all documents uploaded from Android or Website [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-210",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Offer Letter on /vault sends multipart field 'document' to vault/upload.php [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-211",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Payslip on /vault appears immediately in Android OfficeVaultScreen [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-212",
+    "module": "Office Document Vault",
+    "scenario": "Category filter pills (All, Offer Letter, Payslip, Experience Letter, Other Documents) filter accurately [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-213",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, size in KB, and upload date [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-214",
+    "module": "Office Document Vault",
+    "scenario": "Download button decrypts blob via vault/download.php and saves original filename [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-215",
+    "module": "Office Document Vault",
+    "scenario": "Delete button removes document from MySQL and server storage [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-216",
+    "module": "Office Document Vault",
+    "scenario": "Deleting document on /vault removes it from Android Vault on refresh [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-217",
+    "module": "Office Document Vault",
+    "scenario": "Empty upload submission without file shows validation toast [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-218",
+    "module": "Office Document Vault",
+    "scenario": "Network failure during upload resets uploading spinner and shows error toast [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-219",
+    "module": "AI Career Suite",
+    "scenario": "Resume tab shows 'Uploaded & Active' banner when resume already exists [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-220",
+    "module": "AI Career Suite",
+    "scenario": "Replace Resume picker rejects image/non-PDF/DOCX files with clear toast [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-221",
+    "module": "AI Career Suite",
+    "scenario": "Valid PDF/DOCX selection uploads automatically and updates AI Resume Score [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-222",
+    "module": "AI Career Suite",
+    "scenario": "Skill Gap Analysis tab displays Readiness %, Matched Skills, and Missing Skills [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-223",
+    "module": "AI Career Suite",
+    "scenario": "Free Courses tab lists relevant learning courses from backend [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-224",
+    "module": "AI Career Suite",
+    "scenario": "Tab pills switch smoothly between Resume & Parser, Skill Gap Analysis, and Free Courses [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-225",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "ProfilePage loads user details, headline, location, bio, education, skills, and avatar [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-226",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Profile photo upload persists on ProfilePage and syncs cleanly [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-227",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Updating headline or location on ProfilePage reflects on Android MyProfileScreen [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-228",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Adding or removing skills updates Dashboard and Job Search matching [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-229",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "SettingsPage updates email/in-app notification preferences [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-230",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "NotificationsPage displays in-app application and vacancy notifications [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-231",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Mark Read updates unread status in MySQL notifications table [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-232",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 1920x1080 desktop resolution without horizontal overflow [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-233",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 768x1024 tablet breakpoint [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-234",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Layout renders cleanly at 390x844 mobile viewport with sticky topbar [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-235",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Keyboard Tab navigation reaches all buttons, inputs, and links in logical order [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-236",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Focus rings remain visible on interactive elements [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-237",
+    "module": "Browser Compatibility, Responsive & A11y",
+    "scenario": "Production Vite build compiles with zero TypeScript errors (tsc -b && vite build) [Error / Negative Condition]"
+  },
+  {
+    "id": "WEB-238",
+    "module": "Website Launch & Routing",
+    "scenario": "Navigating to http://localhost:5173 loads React application without console errors [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-239",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /dashboard redirects to /login via ProtectedRoute [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-240",
+    "module": "Website Launch & Routing",
+    "scenario": "Unauthenticated visit to /vault redirects to /login [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-241",
+    "module": "Website Launch & Routing",
+    "scenario": "Authenticated visit to / redirects to /dashboard [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-242",
+    "module": "Website Launch & Routing",
+    "scenario": "Unknown route /* redirects cleanly to /dashboard when authenticated [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-243",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser refresh on /jobs, /tracker, or /vault preserves route and session [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-244",
+    "module": "Website Launch & Routing",
+    "scenario": "Browser Back and Forward buttons navigate history cleanly between pages [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-245",
+    "module": "Website Launch & Routing",
+    "scenario": "Dark mode toggle in AppLayout switches aurora-bg and persists in localStorage [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-246",
+    "module": "Website Launch & Routing",
+    "scenario": "Desktop sidebar highlights active NavLink route [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-247",
+    "module": "Website Launch & Routing",
+    "scenario": "Mobile responsive header hamburger menu opens and closes drawer cleanly [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-248",
+    "module": "Registration & Login",
+    "scenario": "Registering on /register creates account in shared MySQL users table [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-249",
+    "module": "Registration & Login",
+    "scenario": "Account created on Android logs into /login on Website seamlessly [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-250",
+    "module": "Registration & Login",
+    "scenario": "Account created on /register logs into Android app seamlessly [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-251",
+    "module": "Registration & Login",
+    "scenario": "Invalid email format on /register shows validation feedback [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-252",
+    "module": "Registration & Login",
+    "scenario": "Duplicate email registration displays server 409/422 error toast [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-253",
+    "module": "Registration & Login",
+    "scenario": "Login with valid credentials stores jg_auth_token and jg_user in localStorage [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-254",
+    "module": "Registration & Login",
+    "scenario": "Login with invalid password shows error toast without storing token [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-255",
+    "module": "Registration & Login",
+    "scenario": "Multi-device login reuses active token without logging out Android app [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-256",
+    "module": "Registration & Login",
+    "scenario": "Logout clears localStorage jg_auth_token and redirects to /login [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-257",
+    "module": "Registration & Login",
+    "scenario": "HTTP 401 API response interceptor clears stale localStorage and redirects to /login [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-258",
+    "module": "Dashboard",
+    "scenario": "Dashboard header displays personalized greeting and active resume filename [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-259",
+    "module": "Dashboard",
+    "scenario": "Profile Ready percentage matches Android HomeDashboardScreen percentage [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-260",
+    "module": "Dashboard",
+    "scenario": "Saved Jobs, Applied, and Placements cards show exact shared MySQL counts [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-261",
+    "module": "Dashboard",
+    "scenario": "Clicking Saved Jobs card navigates to /saved [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-262",
+    "module": "Dashboard",
+    "scenario": "Clicking Applied card navigates to /tracker [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-263",
+    "module": "Dashboard",
+    "scenario": "Clicking Placements card navigates to /placements [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-264",
+    "module": "Dashboard",
+    "scenario": "Quick Action buttons navigate to /jobs, /ai, /ai?tab=courses, and /ai?tab=skills [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-265",
+    "module": "Dashboard",
+    "scenario": "Dashboard Recommended jobs match user's resume and exclude already-submitted jobs [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-266",
+    "module": "Dashboard",
+    "scenario": "Glassy surface cards render cleanly in both light and dark modes [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-267",
+    "module": "Dashboard",
+    "scenario": "Loading skeleton pulses while dashboard/stats.php is in flight [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-268",
+    "module": "Job Search & Job Details",
+    "scenario": "JobsPage loads resume-matched active jobs from /api/jobs/search.php [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-269",
+    "module": "Job Search & Job Details",
+    "scenario": "Already-submitted jobs (from Android or Website) are hidden from /jobs list [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-270",
+    "module": "Job Search & Job Details",
+    "scenario": "Typing search query debounces 220ms and filters jobs by role/company/skills [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-271",
+    "module": "Job Search & Job Details",
+    "scenario": "Work mode dropdown filters Remote, Hybrid, and Onsite vacancies [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-272",
+    "module": "Job Search & Job Details",
+    "scenario": "JobCard displays role, company, source website, salary, and match percentage [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-273",
+    "module": "Job Search & Job Details",
+    "scenario": "Bookmark toggle updates saved_jobs in MySQL and persists across reload [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-274",
+    "module": "Job Search & Job Details",
+    "scenario": "Clicking a job card opens /jobs/:id (JobDetailPage) [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-275",
+    "module": "Job Search & Job Details",
+    "scenario": "JobDetailPage displays full requirements, skills, and scam safety status [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-276",
+    "module": "Job Search & Job Details",
+    "scenario": "Submitting/applying from Website hides job from /jobs on both Website and Android [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-277",
+    "module": "Job Search & Job Details",
+    "scenario": "Empty search result displays dashed empty-state card cleanly [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-278",
+    "module": "Saved Jobs & Placements",
+    "scenario": "SavedJobsPage lists all jobs bookmarked on either Android or Website [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-279",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Removing a saved job on /saved immediately removes it on Android SavedJobsScreen [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-280",
+    "module": "Saved Jobs & Placements",
+    "scenario": "PlacementsPage displays active campus/placement drives from placements/list.php [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-281",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Placement drive cards display company, role, eligibility, and deadline [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-282",
+    "module": "Saved Jobs & Placements",
+    "scenario": "Empty saved jobs state shows guidance link to Search Jobs [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-283",
+    "module": "Application Tracker",
+    "scenario": "TrackerPage displays all applications submitted from Android or Website [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-284",
+    "module": "Application Tracker",
+    "scenario": "Status dropdown allows updating status (Submitted, Under Review, Interview Selected, Offer Received, Rejected) [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-285",
+    "module": "Application Tracker",
+    "scenario": "Updating status on /tracker updates Android ApplicationTrackerScreen on refresh [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-286",
+    "module": "Application Tracker",
+    "scenario": "Interview date and notes persist via applications/update_status.php [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-287",
+    "module": "Application Tracker",
+    "scenario": "Prepared Ready for Review applications show accurate non-submitted status [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-288",
+    "module": "Office Document Vault",
+    "scenario": "VaultPage lists all documents uploaded from Android or Website [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-289",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Offer Letter on /vault sends multipart field 'document' to vault/upload.php [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-290",
+    "module": "Office Document Vault",
+    "scenario": "Uploading Payslip on /vault appears immediately in Android OfficeVaultScreen [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-291",
+    "module": "Office Document Vault",
+    "scenario": "Category filter pills (All, Offer Letter, Payslip, Experience Letter, Other Documents) filter accurately [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-292",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, size in KB, and upload date [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-293",
+    "module": "Office Document Vault",
+    "scenario": "Download button decrypts blob via vault/download.php and saves original filename [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-294",
+    "module": "Office Document Vault",
+    "scenario": "Delete button removes document from MySQL and server storage [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-295",
+    "module": "Office Document Vault",
+    "scenario": "Deleting document on /vault removes it from Android Vault on refresh [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-296",
+    "module": "Office Document Vault",
+    "scenario": "Empty upload submission without file shows validation toast [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-297",
+    "module": "Office Document Vault",
+    "scenario": "Network failure during upload resets uploading spinner and shows error toast [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-298",
+    "module": "AI Career Suite",
+    "scenario": "Resume tab shows 'Uploaded & Active' banner when resume already exists [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-299",
+    "module": "AI Career Suite",
+    "scenario": "Replace Resume picker rejects image/non-PDF/DOCX files with clear toast [Cross-Platform / State Sync]"
+  },
+  {
+    "id": "WEB-300",
+    "module": "AI Career Suite",
+    "scenario": "Valid PDF/DOCX selection uploads automatically and updates AI Resume Score [Cross-Platform / State Sync]"
+  }
+]

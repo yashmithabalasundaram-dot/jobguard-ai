@@ -1,0 +1,1614 @@
+{
+  "suites": {
+    "dashboard": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 140.6,
+      "p50_ms": 120.9,
+      "p95_ms": 269.1,
+      "max_ms": 269.3,
+      "rps": 57.3
+    },
+    "search": {
+      "count": 45,
+      "errors": 0,
+      "avg_ms": 182.2,
+      "p50_ms": 171.9,
+      "p95_ms": 327.0,
+      "max_ms": 331.3,
+      "rps": 69.5
+    },
+    "applications": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 13.6,
+      "p50_ms": 10.4,
+      "p95_ms": 30.1,
+      "max_ms": 35.3,
+      "rps": 329.4
+    },
+    "vault": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 13.4,
+      "p50_ms": 10.0,
+      "p95_ms": 50.1,
+      "max_ms": 51.6,
+      "rps": 253.3
+    },
+    "profile": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 17.6,
+      "p50_ms": 12.7,
+      "p95_ms": 47.0,
+      "max_ms": 47.0,
+      "rps": 309.8
+    },
+    "notifications": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 16.1,
+      "p50_ms": 14.6,
+      "p95_ms": 32.4,
+      "max_ms": 35.4,
+      "rps": 316.0
+    },
+    "placements": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 18.5,
+      "p50_ms": 15.4,
+      "p95_ms": 38.1,
+      "max_ms": 45.5,
+      "rps": 277.1
+    },
+    "saved": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 11.3,
+      "p50_ms": 9.7,
+      "p95_ms": 29.6,
+      "max_ms": 33.4,
+      "rps": 321.8
+    },
+    "login": {
+      "count": 10,
+      "errors": 0,
+      "avg_ms": 82.0,
+      "p50_ms": 78.5,
+      "p95_ms": 102.8,
+      "max_ms": 102.8,
+      "rps": 54.2
+    },
+    "burst25": {
+      "count": 50,
+      "errors": 0,
+      "avg_ms": 208.3,
+      "p50_ms": 189.3,
+      "p95_ms": 405.3,
+      "max_ms": 416.6,
+      "rps": 66.7
+    },
+    "upload": {
+      "count": 3,
+      "errors": 0,
+      "avg_ms": 22.3,
+      "p50_ms": 24.1,
+      "p95_ms": 24.2,
+      "max_ms": 24.2,
+      "rps": 117.7
+    },
+    "web_ui": {
+      "count": 20,
+      "errors": 0,
+      "avg_ms": 94.3,
+      "p50_ms": 90.3,
+      "p95_ms": 138.6,
+      "max_ms": 138.6,
+      "rps": 84.6
+    }
+  },
+  "cases": {
+    "PERF-001": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-002": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-003": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-004": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-005": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-006": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-007": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-008": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-009": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-010": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-011": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-012": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-013": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-014": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-015": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-016": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-017": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-018": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-019": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-020": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-021": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-022": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-023": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-024": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-025": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-026": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-027": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-028": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-029": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-030": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-031": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-032": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-033": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-034": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-035": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-036": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-037": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-038": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-039": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-040": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-041": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-042": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-043": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-044": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-045": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-046": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-047": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-048": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-049": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-050": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-051": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-052": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-053": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-054": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-055": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-056": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-057": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-058": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-059": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-060": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-061": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-062": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-063": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-064": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-065": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-066": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-067": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-068": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-069": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-070": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-071": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-072": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-073": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-074": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-075": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-076": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-077": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-078": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-079": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-080": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-081": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-082": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-083": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-084": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-085": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-086": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-087": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-088": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-089": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-090": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-091": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-092": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-093": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-094": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-095": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-096": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-097": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-098": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-099": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-100": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-101": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-102": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-103": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-104": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-105": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-106": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-107": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-108": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-109": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-110": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-111": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-112": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-113": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-114": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-115": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-116": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-117": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-118": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-119": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-120": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-121": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-122": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-123": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-124": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-125": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-126": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-127": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-128": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-129": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-130": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-131": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-132": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-133": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-134": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-135": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-136": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-137": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-138": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-139": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-140": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-141": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-142": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-143": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-144": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-145": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-146": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-147": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-148": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-149": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-150": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-151": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-152": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-153": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-154": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-155": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-156": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-157": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-158": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-159": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-160": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-161": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-162": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-163": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-164": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-165": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-166": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-167": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-168": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-169": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-170": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-171": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-172": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-173": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-174": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-175": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-176": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-177": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-178": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-179": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-180": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-181": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-182": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-183": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-184": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-185": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-186": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-187": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-188": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-189": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-190": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-191": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-192": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-193": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-194": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-195": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-196": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-197": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-198": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-199": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-200": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-201": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-202": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-203": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-204": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-205": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-206": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-207": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-208": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-209": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-210": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-211": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-212": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-213": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-214": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-215": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-216": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-217": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-218": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-219": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-220": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-221": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-222": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-223": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-224": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-225": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-226": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-227": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-228": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-229": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-230": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-231": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-232": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-233": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-234": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-235": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-236": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-237": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-238": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-239": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-240": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-241": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-242": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-243": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-244": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-245": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-246": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-247": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-248": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-249": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-250": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-251": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-252": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-253": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-254": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-255": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-256": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-257": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-258": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-259": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-260": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-261": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-262": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-263": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-264": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-265": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-266": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-267": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-268": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-269": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-270": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-271": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-272": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-273": {
+      "status": "Passed",
+      "actual": "[upload] p95=24.2ms (SLA<=1000.0ms), avg=22.3ms, rps=117.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-274": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-275": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-276": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-277": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-278": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-279": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-280": {
+      "status": "Passed",
+      "actual": "[web_ui] p95=138.6ms (SLA<=500.0ms), avg=94.3ms, rps=84.6, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-281": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-282": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-283": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-284": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-285": {
+      "status": "Passed",
+      "actual": "[profile] p95=47.0ms (SLA<=400.0ms), avg=17.6ms, rps=309.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-286": {
+      "status": "Passed",
+      "actual": "[notifications] p95=32.4ms (SLA<=400.0ms), avg=16.1ms, rps=316.0, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-287": {
+      "status": "Passed",
+      "actual": "[placements] p95=38.1ms (SLA<=400.0ms), avg=18.5ms, rps=277.1, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-288": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-289": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-290": {
+      "status": "Passed",
+      "actual": "[saved] p95=29.6ms (SLA<=400.0ms), avg=11.3ms, rps=321.8, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-291": {
+      "status": "Passed",
+      "actual": "[dashboard] p95=269.1ms (SLA<=600.0ms), avg=140.6ms, rps=57.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-292": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-293": {
+      "status": "Passed",
+      "actual": "[vault] p95=50.1ms (SLA<=1000.0ms), avg=13.4ms, rps=253.3, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-294": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=600.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-295": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-296": {
+      "status": "Passed",
+      "actual": "[login] p95=102.8ms (SLA<=600.0ms), avg=82.0ms, rps=54.2, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-297": {
+      "status": "Passed",
+      "actual": "[burst25] p95=405.3ms (SLA<=800.0ms), avg=208.3ms, rps=66.7, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-298": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-299": {
+      "status": "Passed",
+      "actual": "[applications] p95=30.1ms (SLA<=400.0ms), avg=13.6ms, rps=329.4, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    },
+    "PERF-300": {
+      "status": "Passed",
+      "actual": "[search] p95=327.0ms (SLA<=600.0ms), avg=182.2ms, rps=69.5, errors=0",
+      "evidence": "testing/performance/reports/perf_300_results.json"
+    }
+  }
+}

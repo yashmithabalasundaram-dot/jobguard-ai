@@ -1,0 +1,1502 @@
+{
+  "SEC-001": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-002": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-003": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-004": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-005": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-006": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-007": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-008": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-009": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-010": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-011": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-012": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-013": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-014": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-015": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-016": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-017": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-018": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-019": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-020": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-021": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-022": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-023": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-024": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-025": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-026": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-027": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-028": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-029": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-030": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-031": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-032": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-033": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-034": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-035": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-036": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-037": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-038": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-039": {
+    "status": "Failed",
+    "actual": "Fake PDF magic-byte probe HTTP 201",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-040": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-041": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-042": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-043": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-044": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-045": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-046": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-047": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-048": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-049": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-050": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-051": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-052": {
+    "status": "Passed",
+    "actual": "Release network_security_config cleartextTrafficPermitted=false: True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-053": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-054": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-055": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-056": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-057": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-058": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-059": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-060": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-061": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-062": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-063": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-064": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-065": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-066": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-067": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-068": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-069": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-070": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-071": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-072": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-073": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-074": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-075": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-076": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-077": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-078": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-079": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-080": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-081": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-082": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-083": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-084": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-085": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-086": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-087": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-088": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-089": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-090": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-091": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-092": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-093": {
+    "status": "Failed",
+    "actual": "Fake PDF magic-byte probe HTTP 201",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-094": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-095": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-096": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-097": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-098": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-099": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-100": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-101": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-102": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-103": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-104": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-105": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-106": {
+    "status": "Passed",
+    "actual": "Release network_security_config cleartextTrafficPermitted=false: True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-107": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-108": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-109": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-110": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-111": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-112": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-113": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-114": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-115": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-116": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-117": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-118": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-119": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-120": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-121": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-122": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-123": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-124": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-125": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-126": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-127": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-128": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-129": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-130": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-131": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-132": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-133": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-134": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-135": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-136": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-137": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-138": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-139": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-140": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-141": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-142": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-143": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-144": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-145": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-146": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-147": {
+    "status": "Failed",
+    "actual": "Fake PDF magic-byte probe HTTP 201",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-148": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-149": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-150": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-151": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-152": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-153": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-154": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-155": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-156": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-157": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-158": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-159": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-160": {
+    "status": "Passed",
+    "actual": "Release network_security_config cleartextTrafficPermitted=false: True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-161": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-162": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-163": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-164": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-165": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-166": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-167": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-168": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-169": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-170": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-171": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-172": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-173": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-174": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-175": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-176": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-177": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-178": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-179": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-180": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-181": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-182": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-183": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-184": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-185": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-186": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-187": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-188": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-189": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-190": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-191": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-192": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-193": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-194": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-195": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-196": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-197": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-198": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-199": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-200": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-201": {
+    "status": "Failed",
+    "actual": "Fake PDF magic-byte probe HTTP 201",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-202": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-203": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-204": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-205": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-206": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-207": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-208": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-209": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-210": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-211": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-212": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-213": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-214": {
+    "status": "Passed",
+    "actual": "Release network_security_config cleartextTrafficPermitted=false: True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-215": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-216": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-217": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-218": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-219": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-220": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-221": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-222": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-223": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-224": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-225": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-226": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-227": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-228": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-229": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-230": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-231": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-232": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-233": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-234": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-235": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-236": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-237": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-238": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-239": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-240": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-241": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-242": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-243": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-244": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-245": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-246": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-247": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-248": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-249": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-250": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-251": {
+    "status": "Passed",
+    "actual": "CORS OPTIONS 200; X-Content-Type-Options=nosniff, X-Frame-Options=DENY",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-252": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-253": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-254": {
+    "status": "Passed",
+    "actual": "XSS probe handled HTTP 200 with nosniff/DENY headers",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-255": {
+    "status": "Failed",
+    "actual": "Fake PDF magic-byte probe HTTP 201",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-256": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-257": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-258": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-259": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-260": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-261": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-262": {
+    "status": "Passed",
+    "actual": "Rejected .php=422, .html=422, .exe=422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-263": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-264": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-265": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-266": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-267": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-268": {
+    "status": "Passed",
+    "actual": "Release network_security_config cleartextTrafficPermitted=false: True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-269": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-270": {
+    "status": "Passed",
+    "actual": "AES-256-GCM ciphertext verified on disk (2 .enc file(s)); release HTTPS-only=True",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-271": {
+    "status": "Passed",
+    "actual": "IDOR detail HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-272": {
+    "status": "Passed",
+    "actual": "IDOR download HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-273": {
+    "status": "Passed",
+    "actual": "IDOR delete HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-274": {
+    "status": "Passed",
+    "actual": "IDOR update HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-275": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-276": {
+    "status": "Passed",
+    "actual": "Direct vault HTTP 403",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-277": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-278": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-279": {
+    "status": "Failed",
+    "actual": "Unauth 401 verified across 6 endpoints; cross-user app HTTP 422",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-280": {
+    "status": "Passed",
+    "actual": "Traversal blocked HTTP 404",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-281": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-282": {
+    "status": "Passed",
+    "actual": "password_hash stripped from /auth/me.php",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-283": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-284": {
+    "status": "Passed",
+    "actual": "Invalid/expired token rejected HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-285": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-286": {
+    "status": "Passed",
+    "actual": "Logout HTTP 200; post-logout /me HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-287": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-288": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-289": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-290": {
+    "status": "Passed",
+    "actual": "Valid auth HTTP 200; wrong pwd HTTP 401",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-291": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-292": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-293": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-294": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-295": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-296": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-297": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-298": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-299": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  },
+  "SEC-300": {
+    "status": "Passed",
+    "actual": "SQLi probes safe (login=True, search=True); 63 PHP files use PDO prepare()",
+    "evidence": "testing/security/reports/sec_300_results.json"
+  }
+}

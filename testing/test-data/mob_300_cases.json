@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "MOB-001",
+    "module": "Install & Launch",
+    "scenario": "Fresh APK install on Android 14 emulator completes without signature or manifest errors"
+  },
+  {
+    "id": "MOB-002",
+    "module": "Install & Launch",
+    "scenario": "Cold start launches SplashScreen and transitions to Login when unauthenticated"
+  },
+  {
+    "id": "MOB-003",
+    "module": "Install & Launch",
+    "scenario": "Warm launch resumes authenticated user directly into HomeDashboardScreen"
+  },
+  {
+    "id": "MOB-004",
+    "module": "Install & Launch",
+    "scenario": "App icon adaptive foreground and background render cleanly on launcher"
+  },
+  {
+    "id": "MOB-005",
+    "module": "Install & Launch",
+    "scenario": "Deep link navigation into JobDetails opens target jobId without crash"
+  },
+  {
+    "id": "MOB-006",
+    "module": "Install & Launch",
+    "scenario": "In-app Play update check handles unavailable Play Store gracefully on emulator"
+  },
+  {
+    "id": "MOB-007",
+    "module": "Install & Launch",
+    "scenario": "Minimum SDK compatibility check on Android 8.0+ passes"
+  },
+  {
+    "id": "MOB-008",
+    "module": "Install & Launch",
+    "scenario": "App launch under low memory keeps MainActivity alive without ANR"
+  },
+  {
+    "id": "MOB-009",
+    "module": "Install & Launch",
+    "scenario": "Multiple rapid app icon taps launch singleTop MainActivity instance"
+  },
+  {
+    "id": "MOB-010",
+    "module": "Install & Launch",
+    "scenario": "Package name com.jobguardai.jobguardai matches AndroidManifest and Gradle config"
+  },
+  {
+    "id": "MOB-011",
+    "module": "Install & Launch",
+    "scenario": "Dark theme system setting applies Midnight Indigo aurora background on launch"
+  },
+  {
+    "id": "MOB-012",
+    "module": "Install & Launch",
+    "scenario": "Light theme system setting maintains legible contrast across auth screens"
+  },
+  {
+    "id": "MOB-013",
+    "module": "Install & Launch",
+    "scenario": "Splash animation finishes cleanly without blocking main thread"
+  },
+  {
+    "id": "MOB-014",
+    "module": "Install & Launch",
+    "scenario": "Clean reinstall clears stale cache without crashing Room AppDatabase"
+  },
+  {
+    "id": "MOB-015",
+    "module": "Install & Launch",
+    "scenario": "Upgrade install preserves SessionManager token and Room cached jobs"
+  },
+  {
+    "id": "MOB-016",
+    "module": "Registration & Auth",
+    "scenario": "Register new account with valid full name, Gmail, 10-digit phone, and strong password"
+  },
+  {
+    "id": "MOB-017",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with malformed email syntax before API submission"
+  },
+  {
+    "id": "MOB-018",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with duplicate email already stored in MySQL users table"
+  },
+  {
+    "id": "MOB-019",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with weak password missing uppercase, digit, or symbol"
+  },
+  {
+    "id": "MOB-020",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with invalid phone number length (<10 digits)"
+  },
+  {
+    "id": "MOB-021",
+    "module": "Registration & Auth",
+    "scenario": "Google Sign-In account picker displays device Google accounts and signs in via google_login.php"
+  },
+  {
+    "id": "MOB-022",
+    "module": "Registration & Auth",
+    "scenario": "Email verification OTP screen validates 6-digit code via verify_email.php"
+  },
+  {
+    "id": "MOB-023",
+    "module": "Registration & Auth",
+    "scenario": "Resend OTP button triggers resend_otp.php and respects cooldown"
+  },
+  {
+    "id": "MOB-024",
+    "module": "Registration & Auth",
+    "scenario": "Login with valid email and password stores Bearer token in SessionManager"
+  },
+  {
+    "id": "MOB-025",
+    "module": "Registration & Auth",
+    "scenario": "Login with valid 10-digit phone number authenticates via login.php"
+  },
+  {
+    "id": "MOB-026",
+    "module": "Registration & Auth",
+    "scenario": "Login with wrong password returns HTTP 401 and displays clear error banner"
+  },
+  {
+    "id": "MOB-027",
+    "module": "Registration & Auth",
+    "scenario": "Forgot password sends reset token and ResetPasswordScreen updates password"
+  },
+  {
+    "id": "MOB-028",
+    "module": "Registration & Auth",
+    "scenario": "Password visibility toggle switches masking on CreateAccount and Login fields"
+  },
+  {
+    "id": "MOB-029",
+    "module": "Registration & Auth",
+    "scenario": "CuteAssistantCharacter types in side profile when Email/Name/Password input is focused"
+  },
+  {
+    "id": "MOB-030",
+    "module": "Registration & Auth",
+    "scenario": "Logout clears SessionManager token via logout.php and returns to LoginScreen"
+  },
+  {
+    "id": "MOB-031",
+    "module": "Registration & Auth",
+    "scenario": "Re-login after logout restores profile, saved jobs, applications, and Vault docs"
+  },
+  {
+    "id": "MOB-032",
+    "module": "Registration & Auth",
+    "scenario": "Session token remains valid across simultaneous Android and Website logins"
+  },
+  {
+    "id": "MOB-033",
+    "module": "Registration & Auth",
+    "scenario": "Expired or tampered Bearer token redirects gracefully or prompts re-authentication"
+  },
+  {
+    "id": "MOB-034",
+    "module": "Registration & Auth",
+    "scenario": "Save login credentials checkbox persists autofill state locally"
+  },
+  {
+    "id": "MOB-035",
+    "module": "Registration & Auth",
+    "scenario": "Back button on LoginScreen does not return to authenticated HomeDashboardScreen"
+  },
+  {
+    "id": "MOB-036",
+    "module": "Navigation & Pager",
+    "scenario": "Floating glassy BottomNavigationBar displays 6 tabs: Home, Search, Saved, Tracker, Vault, Profile"
+  },
+  {
+    "id": "MOB-037",
+    "module": "Navigation & Pager",
+    "scenario": "Tapping each tab smoothly animates HorizontalPager to the corresponding screen"
+  },
+  {
+    "id": "MOB-038",
+    "module": "Navigation & Pager",
+    "scenario": "Swiping horizontally across Home -> Search -> Saved -> Tracker -> Vault -> Profile syncs indicator pill"
+  },
+  {
+    "id": "MOB-039",
+    "module": "Navigation & Pager",
+    "scenario": "Dragging finger across BottomNavigationBar slides rolling-chair chibi assistant without freezing"
+  },
+  {
+    "id": "MOB-040",
+    "module": "Navigation & Pager",
+    "scenario": "Releasing drag on same tab snaps indicator cleanly without getting stuck"
+  },
+  {
+    "id": "MOB-041",
+    "module": "Navigation & Pager",
+    "scenario": "Hardware Back button on tabs 1-5 returns smoothly to Home tab (index 0)"
+  },
+  {
+    "id": "MOB-042",
+    "module": "Navigation & Pager",
+    "scenario": "Hardware Back button on Home tab exits app cleanly"
+  },
+  {
+    "id": "MOB-043",
+    "module": "Navigation & Pager",
+    "scenario": "Chibi assistant wheel rotation and chair tilt animate proportionally to pagerPosition"
+  },
+  {
+    "id": "MOB-044",
+    "module": "Navigation & Pager",
+    "scenario": "Bottom navigation bar remains visible and clickable above system navigation bar insets"
+  },
+  {
+    "id": "MOB-045",
+    "module": "Navigation & Pager",
+    "scenario": "Frosted glassmorphic surface and specular border render on BottomNavigationBar"
+  },
+  {
+    "id": "MOB-046",
+    "module": "Navigation & Pager",
+    "scenario": "NavController routes to JobDetails, ReviewApplication, UploadResume, and AIHelpAssistant cleanly"
+  },
+  {
+    "id": "MOB-047",
+    "module": "Navigation & Pager",
+    "scenario": "Up/Back arrow on detail screens pops back stack without losing tab state"
+  },
+  {
+    "id": "MOB-048",
+    "module": "Navigation & Pager",
+    "scenario": "Rapid tab switching between Search, Tracker, and Vault does not crash ViewModels"
+  },
+  {
+    "id": "MOB-049",
+    "module": "Navigation & Pager",
+    "scenario": "Tab indicator aligns centered under active icon across small and large screen widths"
+  },
+  {
+    "id": "MOB-050",
+    "module": "Navigation & Pager",
+    "scenario": "Deep navigation from Home QuickNavChip to Search, UploadResume, FreeCourses, SkillGaps works"
+  },
+  {
+    "id": "MOB-051",
+    "module": "Home Dashboard",
+    "scenario": "Greeting displays time-aware Good Morning/Afternoon/Evening with authenticated user name"
+  },
+  {
+    "id": "MOB-052",
+    "module": "Home Dashboard",
+    "scenario": "AI Match Score hero card shows real profileCompletion percentage and circular progress arc"
+  },
+  {
+    "id": "MOB-053",
+    "module": "Home Dashboard",
+    "scenario": "Stat cards display live MySQL counts for Saved, Applied, and Placements"
+  },
+  {
+    "id": "MOB-054",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Saved stat card switches to Saved tab (index 2)"
+  },
+  {
+    "id": "MOB-055",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Applied stat card switches to Tracker tab (index 3)"
+  },
+  {
+    "id": "MOB-056",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Placements stat card opens PlacementOpportunitiesScreen"
+  },
+  {
+    "id": "MOB-057",
+    "module": "Home Dashboard",
+    "scenario": "Dashboard search pill bar taps straight into Search tab (index 1)"
+  },
+  {
+    "id": "MOB-058",
+    "module": "Home Dashboard",
+    "scenario": "Recommended for You shows only unapplied jobs matched to user's uploaded resume"
+  },
+  {
+    "id": "MOB-059",
+    "module": "Home Dashboard",
+    "scenario": "Already-submitted jobs are excluded from Home Recommended for You list"
+  },
+  {
+    "id": "MOB-060",
+    "module": "Home Dashboard",
+    "scenario": "See All pill navigates directly to SearchJobsScreen"
+  },
+  {
+    "id": "MOB-061",
+    "module": "Home Dashboard",
+    "scenario": "Dashboard refreshes automatically after uploading a new resume"
+  },
+  {
+    "id": "MOB-062",
+    "module": "Home Dashboard",
+    "scenario": "Glassy search bar, stat cards, hero card, and quick action tiles render legibly"
+  },
+  {
+    "id": "MOB-063",
+    "module": "Home Dashboard",
+    "scenario": "Notification bell icon navigates to NotificationsScreen"
+  },
+  {
+    "id": "MOB-064",
+    "module": "Home Dashboard",
+    "scenario": "Settings gear icon navigates to SettingsPrivacyScreen"
+  },
+  {
+    "id": "MOB-065",
+    "module": "Home Dashboard",
+    "scenario": "Offline fallback loads cached resume-matched jobs when server is unreachable"
+  },
+  {
+    "id": "MOB-066",
+    "module": "Job Search & Filters",
+    "scenario": "SearchJobsScreen refreshes automatically when switching to Search tab"
+  },
+  {
+    "id": "MOB-067",
+    "module": "Job Search & Filters",
+    "scenario": "Default Search results exclude jobs with status Submitted or Employer submission confirmed"
+  },
+  {
+    "id": "MOB-068",
+    "module": "Job Search & Filters",
+    "scenario": "Prepared-only jobs (Ready for Review) remain visible in Search results"
+  },
+  {
+    "id": "MOB-069",
+    "module": "Job Search & Filters",
+    "scenario": "Result count header updates accurately after filtering and searching"
+  },
+  {
+    "id": "MOB-070",
+    "module": "Job Search & Filters",
+    "scenario": "Typing keyword 'Android' filters locally immediately and queries search.php online"
+  },
+  {
+    "id": "MOB-071",
+    "module": "Job Search & Filters",
+    "scenario": "Typing company name 'Canonical' or 'Microsoft' returns matching openings"
+  },
+  {
+    "id": "MOB-072",
+    "module": "Job Search & Filters",
+    "scenario": "Each JobCard displays job role and fetched website domain in small font underneath"
+  },
+  {
+    "id": "MOB-073",
+    "module": "Job Search & Filters",
+    "scenario": "Authorized source pill displays Canonical, Arbeitnow, RemoteOK, Jobicy, or company host"
+  },
+  {
+    "id": "MOB-074",
+    "module": "Job Search & Filters",
+    "scenario": "Match score percentage chip reflects resume and profile skill overlap"
+  },
+  {
+    "id": "MOB-075",
+    "module": "Job Search & Filters",
+    "scenario": "ScamDetectionEngine flags suspicious postings and shows Verified badge on safe jobs"
+  },
+  {
+    "id": "MOB-076",
+    "module": "Job Search & Filters",
+    "scenario": "Bookmark icon on JobCard toggles saved state via saved_jobs/toggle.php"
+  },
+  {
+    "id": "MOB-077",
+    "module": "Job Search & Filters",
+    "scenario": "JobFiltersScreen filters by Work Mode (Remote, Hybrid, Onsite)"
+  },
+  {
+    "id": "MOB-078",
+    "module": "Job Search & Filters",
+    "scenario": "JobFiltersScreen filters by Job Type and Minimum Salary"
+  },
+  {
+    "id": "MOB-079",
+    "module": "Job Search & Filters",
+    "scenario": "Clearing filters restores full resume-matched Search results"
+  },
+  {
+    "id": "MOB-080",
+    "module": "Job Search & Filters",
+    "scenario": "Empty search query with no matches displays friendly empty state"
+  },
+  {
+    "id": "MOB-081",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen displays full description, requirements, skills, and safety report"
+  },
+  {
+    "id": "MOB-082",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen 'Tailor Resume for this Vacancy' navigates to CustomizedResumeScreen"
+  },
+  {
+    "id": "MOB-083",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen 'Review & Apply with AI Assistant' opens in-app assistant without external redirect"
+  },
+  {
+    "id": "MOB-084",
+    "module": "Job Search & Filters",
+    "scenario": "CompanyProfile screen opens when tapping employer info from JobDetails"
+  },
+  {
+    "id": "MOB-085",
+    "module": "Job Search & Filters",
+    "scenario": "Recently viewed job is recorded via history/activity.php"
+  },
+  {
+    "id": "MOB-086",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Clicking Review & Apply opens In-App AI Application Assistant without launching external browser"
+  },
+  {
+    "id": "MOB-087",
+    "module": "In-App AI Application Assistant",
+    "scenario": "4-step progress indicator updates across Requirements, Resume, Review, and Result"
+  },
+  {
+    "id": "MOB-088",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Endpoint requirements.php detects employer integration type (greenhouse_ats, integrated_partner, etc.)"
+  },
+  {
+    "id": "MOB-089",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Greenhouse job fetches real custom employer questions from boards-api.greenhouse.io"
+  },
+  {
+    "id": "MOB-090",
+    "module": "In-App AI Application Assistant",
+    "scenario": "ApplicationFieldMapper auto-populates Full Name, Email, Phone, Education, Skills from profile"
+  },
+  {
+    "id": "MOB-091",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Missing Details Needed section appears only when required employer fields are blank"
+  },
+  {
+    "id": "MOB-092",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Each missing field displays employer rationale explaining why it is required"
+  },
+  {
+    "id": "MOB-093",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Save reusable details checkbox persists Phone/Location to profile only when checked"
+  },
+  {
+    "id": "MOB-094",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Email and Phone inline validation blocks invalid values before advancing to Step 2"
+  },
+  {
+    "id": "MOB-095",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Step 2 lists uploaded resumes with ATS score and allows selection"
+  },
+  {
+    "id": "MOB-096",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Preview Resume button opens modal showing ATS score, size, and parsed resume text"
+  },
+  {
+    "id": "MOB-097",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Missing resume state prompts user to Upload PDF Resume before proceeding"
+  },
+  {
+    "id": "MOB-098",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Step 3 Review displays Company, Role, Resume, All Answers, and Custom Questions"
+  },
+  {
+    "id": "MOB-099",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Confirm button remains disabled until explicit confirmation checkbox is checked"
+  },
+  {
+    "id": "MOB-100",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Unsupported external ATS saves application as Ready for Review with honest notice"
+  },
+  {
+    "id": "MOB-101",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Authorised integrated submission saves application as Submitted with reference ID"
+  },
+  {
+    "id": "MOB-102",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Duplicate application submission for same user and job is blocked with HTTP 409"
+  },
+  {
+    "id": "MOB-103",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Successful submission refreshes Tracker, Home, and hides job from Search"
+  },
+  {
+    "id": "MOB-104",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Submission failure keeps status as Submission Failed and displays server error message"
+  },
+  {
+    "id": "MOB-105",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Track Application Status button navigates cleanly to ApplicationTrackerScreen"
+  },
+  {
+    "id": "MOB-106",
+    "module": "Resume Upload & AI Career",
+    "scenario": "UploadResumeScreen file picker restricts selection to PDF, DOC, and DOCX"
+  },
+  {
+    "id": "MOB-107",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Renamed image file with .pdf extension is rejected by magic-byte header validation"
+  },
+  {
+    "id": "MOB-108",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Non-resume plain text file is rejected with appropriate resume prompt"
+  },
+  {
+    "id": "MOB-109",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Selecting valid PDF resume auto-starts AI analysis without requiring a second click"
+  },
+  {
+    "id": "MOB-110",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Returning to UploadResumeScreen with active resume shows Done and Replace Resume buttons"
+  },
+  {
+    "id": "MOB-111",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIAnalysisProgressScreen animates parsing progress and navigates to ResumeAnalysisResults"
+  },
+  {
+    "id": "MOB-112",
+    "module": "Resume Upload & AI Career",
+    "scenario": "ResumeAnalysisResultsScreen renders all ChoiceCard badges on single horizontal line"
+  },
+  {
+    "id": "MOB-113",
+    "module": "Resume Upload & AI Career",
+    "scenario": "CustomizedResumeScreen tailors summary and highlights matching skills for target job"
+  },
+  {
+    "id": "MOB-114",
+    "module": "Resume Upload & AI Career",
+    "scenario": "SkillGapAnalysisScreen displays Readiness %, Matched Skills, and Missing Skills"
+  },
+  {
+    "id": "MOB-115",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AILearningRoadmapScreen switches between Before Applying and While Working tracks"
+  },
+  {
+    "id": "MOB-116",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Completing a roadmap task updates completion % via ai/roadmap.php"
+  },
+  {
+    "id": "MOB-117",
+    "module": "Resume Upload & AI Career",
+    "scenario": "FreeCoursesScreen lists courses for missing skills and opens CourseDetails"
+  },
+  {
+    "id": "MOB-118",
+    "module": "Resume Upload & AI Career",
+    "scenario": "SkillAssessmentScreen submits quiz answers and updates verified skills"
+  },
+  {
+    "id": "MOB-119",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIHelpAssistantScreen sends chat message and persists conversation in MySQL"
+  },
+  {
+    "id": "MOB-120",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIResumeBuilderScreen generates structured resume preview from profile data"
+  },
+  {
+    "id": "MOB-121",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "ApplicationTrackerScreen refreshes automatically when Tracker tab is opened"
+  },
+  {
+    "id": "MOB-122",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Summary chips accurately count Visited, Applied, Interview, Offer, and Rejected"
+  },
+  {
+    "id": "MOB-123",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Status filter chips filter displayed application cards accurately"
+  },
+  {
+    "id": "MOB-124",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Updating application status to Under Review or Interview Selected persists via update_status.php"
+  },
+  {
+    "id": "MOB-125",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Cover letter and notes remain legible in dark and light mode"
+  },
+  {
+    "id": "MOB-126",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "SavedJobsScreen lists all bookmarked jobs synced from saved_jobs/list.php"
+  },
+  {
+    "id": "MOB-127",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Unsaving a job on SavedJobsScreen removes it immediately and updates Home count"
+  },
+  {
+    "id": "MOB-128",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Tapping a saved job opens JobDetailsScreen"
+  },
+  {
+    "id": "MOB-129",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "PlacementOpportunitiesScreen loads active campus/placement drives"
+  },
+  {
+    "id": "MOB-130",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "PlacementDriveDetailsScreen displays eligibility, deadline, and application link"
+  },
+  {
+    "id": "MOB-131",
+    "module": "Office Document Vault",
+    "scenario": "Save New Office Document opens Android OpenDocument file picker"
+  },
+  {
+    "id": "MOB-132",
+    "module": "Office Document Vault",
+    "scenario": "Selected file without extension derives .pdf/.docx extension from MIME type"
+  },
+  {
+    "id": "MOB-133",
+    "module": "Office Document Vault",
+    "scenario": "Upload dialog allows entering Document Name, Category, and Notes"
+  },
+  {
+    "id": "MOB-134",
+    "module": "Office Document Vault",
+    "scenario": "Supported categories Offer Letter, Payslip, Experience Letter, Other Documents work"
+  },
+  {
+    "id": "MOB-135",
+    "module": "Office Document Vault",
+    "scenario": "Uploading real PDF transmits multipart/form-data to vault/upload.php with Bearer token"
+  },
+  {
+    "id": "MOB-136",
+    "module": "Office Document Vault",
+    "scenario": "VaultViewModel immediately prepends uploaded document and refreshes list from MySQL"
+  },
+  {
+    "id": "MOB-137",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, formatted file size, and upload date"
+  },
+  {
+    "id": "MOB-138",
+    "module": "Office Document Vault",
+    "scenario": "Tapping View / Restore downloads and decrypts AES-256-GCM document via FileProvider"
+  },
+  {
+    "id": "MOB-139",
+    "module": "Office Document Vault",
+    "scenario": "Deleting a document confirms removal and deletes encrypted file and MySQL row"
+  },
+  {
+    "id": "MOB-140",
+    "module": "Office Document Vault",
+    "scenario": "Switching away and back to Vault tab refreshes documents from shared backend"
+  },
+  {
+    "id": "MOB-141",
+    "module": "Office Document Vault",
+    "scenario": "Failed Vault load shows real error message and Retry button instead of fake empty state"
+  },
+  {
+    "id": "MOB-142",
+    "module": "Office Document Vault",
+    "scenario": "Empty state message appears only when backend confirms zero documents"
+  },
+  {
+    "id": "MOB-143",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "MyProfileScreen displays user name, headline, email, completion bar, and profile photo"
+  },
+  {
+    "id": "MOB-144",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Uploading profile photo persists image across app restarts"
+  },
+  {
+    "id": "MOB-145",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "PersonalDetailsScreen updates full name, phone, headline, bio, and location"
+  },
+  {
+    "id": "MOB-146",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "EducationDetailsScreen adds and deletes degree records via education/*.php"
+  },
+  {
+    "id": "MOB-147",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "SkillsPreferencesScreen updates technical skills and preferred roles"
+  },
+  {
+    "id": "MOB-148",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "NotificationsScreen displays real vacancy and application update alerts"
+  },
+  {
+    "id": "MOB-149",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Tapping Mark All Read updates unread notification count on Home"
+  },
+  {
+    "id": "MOB-150",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "Android 13+ POST_NOTIFICATIONS runtime permission prompt triggers cleanly"
+  },
+  {
+    "id": "MOB-151",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "AppNotificationHelper posts local notification for high-match vacancies"
+  },
+  {
+    "id": "MOB-152",
+    "module": "Profile, Settings & Notifications",
+    "scenario": "SettingsPrivacyScreen toggles Dark/Light theme and notification preferences"
+  },
+  {
+    "id": "MOB-153",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "Room AppDatabase serves cached jobs when device is in Airplane Mode"
+  },
+  {
+    "id": "MOB-154",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "SocketTimeoutException surfaces user-friendly retry error without crashing"
+  },
+  {
+    "id": "MOB-155",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "HTTP 500 JSON error body is parsed cleanly by ViewModels"
+  },
+  {
+    "id": "MOB-156",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "Screen rotation on Home, Search, and ReviewApplication preserves state"
+  },
+  {
+    "id": "MOB-157",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "Backgrounding app during WebView or Assistant retains form inputs"
+  },
+  {
+    "id": "MOB-158",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "TalkBack contentDescriptions exist on Back, Bookmark, Refresh, and Delete buttons"
+  },
+  {
+    "id": "MOB-159",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "Font scaling 1.3x does not clip ChoiceCard badges or bottom navigation labels"
+  },
+  {
+    "id": "MOB-160",
+    "module": "Offline, Lifecycle & Error Handling",
+    "scenario": "Memory usage stays stable across 20 consecutive screen transitions"
+  },
+  {
+    "id": "MOB-161",
+    "module": "Install & Launch",
+    "scenario": "Fresh APK install on Android 14 emulator completes without signature or manifest errors [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-162",
+    "module": "Install & Launch",
+    "scenario": "Cold start launches SplashScreen and transitions to Login when unauthenticated [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-163",
+    "module": "Install & Launch",
+    "scenario": "Warm launch resumes authenticated user directly into HomeDashboardScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-164",
+    "module": "Install & Launch",
+    "scenario": "App icon adaptive foreground and background render cleanly on launcher [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-165",
+    "module": "Install & Launch",
+    "scenario": "Deep link navigation into JobDetails opens target jobId without crash [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-166",
+    "module": "Install & Launch",
+    "scenario": "In-app Play update check handles unavailable Play Store gracefully on emulator [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-167",
+    "module": "Install & Launch",
+    "scenario": "Minimum SDK compatibility check on Android 8.0+ passes [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-168",
+    "module": "Install & Launch",
+    "scenario": "App launch under low memory keeps MainActivity alive without ANR [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-169",
+    "module": "Install & Launch",
+    "scenario": "Multiple rapid app icon taps launch singleTop MainActivity instance [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-170",
+    "module": "Install & Launch",
+    "scenario": "Package name com.jobguardai.jobguardai matches AndroidManifest and Gradle config [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-171",
+    "module": "Install & Launch",
+    "scenario": "Dark theme system setting applies Midnight Indigo aurora background on launch [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-172",
+    "module": "Install & Launch",
+    "scenario": "Light theme system setting maintains legible contrast across auth screens [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-173",
+    "module": "Install & Launch",
+    "scenario": "Splash animation finishes cleanly without blocking main thread [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-174",
+    "module": "Install & Launch",
+    "scenario": "Clean reinstall clears stale cache without crashing Room AppDatabase [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-175",
+    "module": "Install & Launch",
+    "scenario": "Upgrade install preserves SessionManager token and Room cached jobs [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-176",
+    "module": "Registration & Auth",
+    "scenario": "Register new account with valid full name, Gmail, 10-digit phone, and strong password [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-177",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with malformed email syntax before API submission [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-178",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with duplicate email already stored in MySQL users table [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-179",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with weak password missing uppercase, digit, or symbol [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-180",
+    "module": "Registration & Auth",
+    "scenario": "Reject registration with invalid phone number length (<10 digits) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-181",
+    "module": "Registration & Auth",
+    "scenario": "Google Sign-In account picker displays device Google accounts and signs in via google_login.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-182",
+    "module": "Registration & Auth",
+    "scenario": "Email verification OTP screen validates 6-digit code via verify_email.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-183",
+    "module": "Registration & Auth",
+    "scenario": "Resend OTP button triggers resend_otp.php and respects cooldown [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-184",
+    "module": "Registration & Auth",
+    "scenario": "Login with valid email and password stores Bearer token in SessionManager [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-185",
+    "module": "Registration & Auth",
+    "scenario": "Login with valid 10-digit phone number authenticates via login.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-186",
+    "module": "Registration & Auth",
+    "scenario": "Login with wrong password returns HTTP 401 and displays clear error banner [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-187",
+    "module": "Registration & Auth",
+    "scenario": "Forgot password sends reset token and ResetPasswordScreen updates password [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-188",
+    "module": "Registration & Auth",
+    "scenario": "Password visibility toggle switches masking on CreateAccount and Login fields [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-189",
+    "module": "Registration & Auth",
+    "scenario": "CuteAssistantCharacter types in side profile when Email/Name/Password input is focused [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-190",
+    "module": "Registration & Auth",
+    "scenario": "Logout clears SessionManager token via logout.php and returns to LoginScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-191",
+    "module": "Registration & Auth",
+    "scenario": "Re-login after logout restores profile, saved jobs, applications, and Vault docs [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-192",
+    "module": "Registration & Auth",
+    "scenario": "Session token remains valid across simultaneous Android and Website logins [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-193",
+    "module": "Registration & Auth",
+    "scenario": "Expired or tampered Bearer token redirects gracefully or prompts re-authentication [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-194",
+    "module": "Registration & Auth",
+    "scenario": "Save login credentials checkbox persists autofill state locally [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-195",
+    "module": "Registration & Auth",
+    "scenario": "Back button on LoginScreen does not return to authenticated HomeDashboardScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-196",
+    "module": "Navigation & Pager",
+    "scenario": "Floating glassy BottomNavigationBar displays 6 tabs: Home, Search, Saved, Tracker, Vault, Profile [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-197",
+    "module": "Navigation & Pager",
+    "scenario": "Tapping each tab smoothly animates HorizontalPager to the corresponding screen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-198",
+    "module": "Navigation & Pager",
+    "scenario": "Swiping horizontally across Home -> Search -> Saved -> Tracker -> Vault -> Profile syncs indicator pill [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-199",
+    "module": "Navigation & Pager",
+    "scenario": "Dragging finger across BottomNavigationBar slides rolling-chair chibi assistant without freezing [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-200",
+    "module": "Navigation & Pager",
+    "scenario": "Releasing drag on same tab snaps indicator cleanly without getting stuck [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-201",
+    "module": "Navigation & Pager",
+    "scenario": "Hardware Back button on tabs 1-5 returns smoothly to Home tab (index 0) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-202",
+    "module": "Navigation & Pager",
+    "scenario": "Hardware Back button on Home tab exits app cleanly [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-203",
+    "module": "Navigation & Pager",
+    "scenario": "Chibi assistant wheel rotation and chair tilt animate proportionally to pagerPosition [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-204",
+    "module": "Navigation & Pager",
+    "scenario": "Bottom navigation bar remains visible and clickable above system navigation bar insets [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-205",
+    "module": "Navigation & Pager",
+    "scenario": "Frosted glassmorphic surface and specular border render on BottomNavigationBar [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-206",
+    "module": "Navigation & Pager",
+    "scenario": "NavController routes to JobDetails, ReviewApplication, UploadResume, and AIHelpAssistant cleanly [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-207",
+    "module": "Navigation & Pager",
+    "scenario": "Up/Back arrow on detail screens pops back stack without losing tab state [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-208",
+    "module": "Navigation & Pager",
+    "scenario": "Rapid tab switching between Search, Tracker, and Vault does not crash ViewModels [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-209",
+    "module": "Navigation & Pager",
+    "scenario": "Tab indicator aligns centered under active icon across small and large screen widths [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-210",
+    "module": "Navigation & Pager",
+    "scenario": "Deep navigation from Home QuickNavChip to Search, UploadResume, FreeCourses, SkillGaps works [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-211",
+    "module": "Home Dashboard",
+    "scenario": "Greeting displays time-aware Good Morning/Afternoon/Evening with authenticated user name [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-212",
+    "module": "Home Dashboard",
+    "scenario": "AI Match Score hero card shows real profileCompletion percentage and circular progress arc [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-213",
+    "module": "Home Dashboard",
+    "scenario": "Stat cards display live MySQL counts for Saved, Applied, and Placements [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-214",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Saved stat card switches to Saved tab (index 2) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-215",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Applied stat card switches to Tracker tab (index 3) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-216",
+    "module": "Home Dashboard",
+    "scenario": "Tapping Placements stat card opens PlacementOpportunitiesScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-217",
+    "module": "Home Dashboard",
+    "scenario": "Dashboard search pill bar taps straight into Search tab (index 1) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-218",
+    "module": "Home Dashboard",
+    "scenario": "Recommended for You shows only unapplied jobs matched to user's uploaded resume [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-219",
+    "module": "Home Dashboard",
+    "scenario": "Already-submitted jobs are excluded from Home Recommended for You list [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-220",
+    "module": "Home Dashboard",
+    "scenario": "See All pill navigates directly to SearchJobsScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-221",
+    "module": "Home Dashboard",
+    "scenario": "Dashboard refreshes automatically after uploading a new resume [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-222",
+    "module": "Home Dashboard",
+    "scenario": "Glassy search bar, stat cards, hero card, and quick action tiles render legibly [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-223",
+    "module": "Home Dashboard",
+    "scenario": "Notification bell icon navigates to NotificationsScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-224",
+    "module": "Home Dashboard",
+    "scenario": "Settings gear icon navigates to SettingsPrivacyScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-225",
+    "module": "Home Dashboard",
+    "scenario": "Offline fallback loads cached resume-matched jobs when server is unreachable [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-226",
+    "module": "Job Search & Filters",
+    "scenario": "SearchJobsScreen refreshes automatically when switching to Search tab [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-227",
+    "module": "Job Search & Filters",
+    "scenario": "Default Search results exclude jobs with status Submitted or Employer submission confirmed [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-228",
+    "module": "Job Search & Filters",
+    "scenario": "Prepared-only jobs (Ready for Review) remain visible in Search results [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-229",
+    "module": "Job Search & Filters",
+    "scenario": "Result count header updates accurately after filtering and searching [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-230",
+    "module": "Job Search & Filters",
+    "scenario": "Typing keyword 'Android' filters locally immediately and queries search.php online [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-231",
+    "module": "Job Search & Filters",
+    "scenario": "Typing company name 'Canonical' or 'Microsoft' returns matching openings [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-232",
+    "module": "Job Search & Filters",
+    "scenario": "Each JobCard displays job role and fetched website domain in small font underneath [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-233",
+    "module": "Job Search & Filters",
+    "scenario": "Authorized source pill displays Canonical, Arbeitnow, RemoteOK, Jobicy, or company host [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-234",
+    "module": "Job Search & Filters",
+    "scenario": "Match score percentage chip reflects resume and profile skill overlap [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-235",
+    "module": "Job Search & Filters",
+    "scenario": "ScamDetectionEngine flags suspicious postings and shows Verified badge on safe jobs [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-236",
+    "module": "Job Search & Filters",
+    "scenario": "Bookmark icon on JobCard toggles saved state via saved_jobs/toggle.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-237",
+    "module": "Job Search & Filters",
+    "scenario": "JobFiltersScreen filters by Work Mode (Remote, Hybrid, Onsite) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-238",
+    "module": "Job Search & Filters",
+    "scenario": "JobFiltersScreen filters by Job Type and Minimum Salary [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-239",
+    "module": "Job Search & Filters",
+    "scenario": "Clearing filters restores full resume-matched Search results [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-240",
+    "module": "Job Search & Filters",
+    "scenario": "Empty search query with no matches displays friendly empty state [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-241",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen displays full description, requirements, skills, and safety report [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-242",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen 'Tailor Resume for this Vacancy' navigates to CustomizedResumeScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-243",
+    "module": "Job Search & Filters",
+    "scenario": "JobDetailsScreen 'Review & Apply with AI Assistant' opens in-app assistant without external redirect [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-244",
+    "module": "Job Search & Filters",
+    "scenario": "CompanyProfile screen opens when tapping employer info from JobDetails [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-245",
+    "module": "Job Search & Filters",
+    "scenario": "Recently viewed job is recorded via history/activity.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-246",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Clicking Review & Apply opens In-App AI Application Assistant without launching external browser [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-247",
+    "module": "In-App AI Application Assistant",
+    "scenario": "4-step progress indicator updates across Requirements, Resume, Review, and Result [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-248",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Endpoint requirements.php detects employer integration type (greenhouse_ats, integrated_partner, etc.) [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-249",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Greenhouse job fetches real custom employer questions from boards-api.greenhouse.io [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-250",
+    "module": "In-App AI Application Assistant",
+    "scenario": "ApplicationFieldMapper auto-populates Full Name, Email, Phone, Education, Skills from profile [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-251",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Missing Details Needed section appears only when required employer fields are blank [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-252",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Each missing field displays employer rationale explaining why it is required [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-253",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Save reusable details checkbox persists Phone/Location to profile only when checked [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-254",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Email and Phone inline validation blocks invalid values before advancing to Step 2 [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-255",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Step 2 lists uploaded resumes with ATS score and allows selection [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-256",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Preview Resume button opens modal showing ATS score, size, and parsed resume text [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-257",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Missing resume state prompts user to Upload PDF Resume before proceeding [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-258",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Step 3 Review displays Company, Role, Resume, All Answers, and Custom Questions [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-259",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Confirm button remains disabled until explicit confirmation checkbox is checked [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-260",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Unsupported external ATS saves application as Ready for Review with honest notice [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-261",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Authorised integrated submission saves application as Submitted with reference ID [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-262",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Duplicate application submission for same user and job is blocked with HTTP 409 [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-263",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Successful submission refreshes Tracker, Home, and hides job from Search [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-264",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Submission failure keeps status as Submission Failed and displays server error message [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-265",
+    "module": "In-App AI Application Assistant",
+    "scenario": "Track Application Status button navigates cleanly to ApplicationTrackerScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-266",
+    "module": "Resume Upload & AI Career",
+    "scenario": "UploadResumeScreen file picker restricts selection to PDF, DOC, and DOCX [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-267",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Renamed image file with .pdf extension is rejected by magic-byte header validation [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-268",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Non-resume plain text file is rejected with appropriate resume prompt [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-269",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Selecting valid PDF resume auto-starts AI analysis without requiring a second click [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-270",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Returning to UploadResumeScreen with active resume shows Done and Replace Resume buttons [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-271",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIAnalysisProgressScreen animates parsing progress and navigates to ResumeAnalysisResults [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-272",
+    "module": "Resume Upload & AI Career",
+    "scenario": "ResumeAnalysisResultsScreen renders all ChoiceCard badges on single horizontal line [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-273",
+    "module": "Resume Upload & AI Career",
+    "scenario": "CustomizedResumeScreen tailors summary and highlights matching skills for target job [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-274",
+    "module": "Resume Upload & AI Career",
+    "scenario": "SkillGapAnalysisScreen displays Readiness %, Matched Skills, and Missing Skills [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-275",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AILearningRoadmapScreen switches between Before Applying and While Working tracks [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-276",
+    "module": "Resume Upload & AI Career",
+    "scenario": "Completing a roadmap task updates completion % via ai/roadmap.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-277",
+    "module": "Resume Upload & AI Career",
+    "scenario": "FreeCoursesScreen lists courses for missing skills and opens CourseDetails [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-278",
+    "module": "Resume Upload & AI Career",
+    "scenario": "SkillAssessmentScreen submits quiz answers and updates verified skills [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-279",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIHelpAssistantScreen sends chat message and persists conversation in MySQL [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-280",
+    "module": "Resume Upload & AI Career",
+    "scenario": "AIResumeBuilderScreen generates structured resume preview from profile data [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-281",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "ApplicationTrackerScreen refreshes automatically when Tracker tab is opened [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-282",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Summary chips accurately count Visited, Applied, Interview, Offer, and Rejected [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-283",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Status filter chips filter displayed application cards accurately [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-284",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Updating application status to Under Review or Interview Selected persists via update_status.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-285",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Cover letter and notes remain legible in dark and light mode [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-286",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "SavedJobsScreen lists all bookmarked jobs synced from saved_jobs/list.php [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-287",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Unsaving a job on SavedJobsScreen removes it immediately and updates Home count [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-288",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "Tapping a saved job opens JobDetailsScreen [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-289",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "PlacementOpportunitiesScreen loads active campus/placement drives [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-290",
+    "module": "Application Tracker & Saved Jobs",
+    "scenario": "PlacementDriveDetailsScreen displays eligibility, deadline, and application link [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-291",
+    "module": "Office Document Vault",
+    "scenario": "Save New Office Document opens Android OpenDocument file picker [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-292",
+    "module": "Office Document Vault",
+    "scenario": "Selected file without extension derives .pdf/.docx extension from MIME type [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-293",
+    "module": "Office Document Vault",
+    "scenario": "Upload dialog allows entering Document Name, Category, and Notes [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-294",
+    "module": "Office Document Vault",
+    "scenario": "Supported categories Offer Letter, Payslip, Experience Letter, Other Documents work [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-295",
+    "module": "Office Document Vault",
+    "scenario": "Uploading real PDF transmits multipart/form-data to vault/upload.php with Bearer token [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-296",
+    "module": "Office Document Vault",
+    "scenario": "VaultViewModel immediately prepends uploaded document and refreshes list from MySQL [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-297",
+    "module": "Office Document Vault",
+    "scenario": "Document card displays title, category, formatted file size, and upload date [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-298",
+    "module": "Office Document Vault",
+    "scenario": "Tapping View / Restore downloads and decrypts AES-256-GCM document via FileProvider [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-299",
+    "module": "Office Document Vault",
+    "scenario": "Deleting a document confirms removal and deletes encrypted file and MySQL row [Boundary / Edge Input]"
+  },
+  {
+    "id": "MOB-300",
+    "module": "Office Document Vault",
+    "scenario": "Switching away and back to Vault tab refreshes documents from shared backend [Boundary / Edge Input]"
+  }
+]

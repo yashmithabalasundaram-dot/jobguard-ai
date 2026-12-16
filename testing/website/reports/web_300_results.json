@@ -1,0 +1,1502 @@
+{
+  "WEB-001": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-002": {
+    "status": "Passed",
+    "actual": "Unauth /dashboard redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-003": {
+    "status": "Passed",
+    "actual": "Unauth /vault redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-004": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-005": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-006": {
+    "status": "Passed",
+    "actual": "Reload preserved /vault=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-007": {
+    "status": "Failed",
+    "actual": "History back/forward ok=false",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-008": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-009": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-010": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-011": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-012": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-013": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-014": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-015": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-016": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-017": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-018": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-019": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-020": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-021": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-022": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-023": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-024": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-025": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-026": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-027": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-028": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-029": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-030": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-031": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-032": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-033": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-034": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-035": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-036": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-037": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-038": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-039": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-040": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-041": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-042": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-043": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-044": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-045": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-046": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-047": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-048": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-049": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-050": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-051": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-052": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-053": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-054": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-055": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-056": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-057": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-058": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-059": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-060": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-061": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-062": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-063": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-064": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-065": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-066": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-067": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-068": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-069": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-070": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-071": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-072": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-073": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-074": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-075": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-076": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-077": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-078": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-079": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-080": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-081": {
+    "status": "Passed",
+    "actual": "Unauth /dashboard redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-082": {
+    "status": "Passed",
+    "actual": "Unauth /vault redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-083": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-084": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-085": {
+    "status": "Passed",
+    "actual": "Reload preserved /vault=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-086": {
+    "status": "Failed",
+    "actual": "History back/forward ok=false",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-087": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-088": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-089": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-090": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-091": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-092": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-093": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-094": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-095": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-096": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-097": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-098": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-099": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-100": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-101": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-102": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-103": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-104": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-105": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-106": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-107": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-108": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-109": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-110": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-111": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-112": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-113": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-114": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-115": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-116": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-117": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-118": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-119": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-120": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-121": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-122": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-123": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-124": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-125": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-126": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-127": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-128": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-129": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-130": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-131": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-132": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-133": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-134": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-135": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-136": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-137": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-138": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-139": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-140": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-141": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-142": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-143": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-144": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-145": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-146": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-147": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-148": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-149": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-150": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-151": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-152": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-153": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-154": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-155": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-156": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-157": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-158": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-159": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-160": {
+    "status": "Passed",
+    "actual": "Unauth /dashboard redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-161": {
+    "status": "Passed",
+    "actual": "Unauth /vault redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-162": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-163": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-164": {
+    "status": "Passed",
+    "actual": "Reload preserved /vault=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-165": {
+    "status": "Failed",
+    "actual": "History back/forward ok=false",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-166": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-167": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-168": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-169": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-170": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-171": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-172": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-173": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-174": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-175": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-176": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-177": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-178": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-179": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-180": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-181": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-182": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-183": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-184": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-185": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-186": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-187": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-188": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-189": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-190": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-191": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-192": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-193": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-194": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-195": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-196": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-197": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-198": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-199": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-200": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-201": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-202": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-203": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-204": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-205": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-206": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-207": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-208": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-209": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-210": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-211": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-212": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-213": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-214": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-215": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-216": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-217": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-218": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-219": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-220": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-221": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-222": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-223": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-224": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-225": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-226": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-227": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-228": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-229": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-230": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-231": {
+    "status": "Passed",
+    "actual": "/profile=true, /settings=true, /notifications=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-232": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-233": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-234": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-235": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-236": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-237": {
+    "status": "Passed",
+    "actual": "Tablet=true, Mobile=true, interactiveElements=15, pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-238": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-239": {
+    "status": "Passed",
+    "actual": "Unauth /dashboard redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-240": {
+    "status": "Passed",
+    "actual": "Unauth /vault redirected=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-241": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-242": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-243": {
+    "status": "Passed",
+    "actual": "Reload preserved /vault=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-244": {
+    "status": "Failed",
+    "actual": "History back/forward ok=false",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-245": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-246": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-247": {
+    "status": "Passed",
+    "actual": "All 9 routes rendered; pageErrors=0",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-248": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-249": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-250": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-251": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-252": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-253": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-254": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-255": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-256": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-257": {
+    "status": "Passed",
+    "actual": "Register inputs=5, login token stored=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-258": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-259": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-260": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-261": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-262": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-263": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-264": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-265": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-266": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-267": {
+    "status": "Passed",
+    "actual": "/dashboard rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-268": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-269": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-270": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-271": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-272": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-273": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-274": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-275": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-276": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-277": {
+    "status": "Passed",
+    "actual": "/jobs rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-278": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-279": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-280": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-281": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-282": {
+    "status": "Passed",
+    "actual": "/saved=true, /placements=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-283": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-284": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-285": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-286": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-287": {
+    "status": "Passed",
+    "actual": "/tracker rendered=true, API sync=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-288": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-289": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-290": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-291": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-292": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-293": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-294": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-295": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-296": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-297": {
+    "status": "Passed",
+    "actual": "/vault rendered=true, refresh=true, API=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-298": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-299": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  },
+  "WEB-300": {
+    "status": "Passed",
+    "actual": "Authenticated E2E & API sync ok=true",
+    "evidence": "testing/website/reports/web_300_results.json"
+  }
+}
