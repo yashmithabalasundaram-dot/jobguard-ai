@@ -1,0 +1,38 @@
+{
+  "environment": {
+    "api_base_url": "http://127.0.0.1/jobguard_ai/backend/api",
+    "web_base_url": "http://localhost:5173",
+    "android_package": "com.jobguardai.jobguardai",
+    "android_main_activity": ".MainActivity"
+  },
+  "synthetic_users": {
+    "primary_test_user": {
+      "full_name": "QA Synthetic Candidate",
+      "email_prefix": "qa_candidate",
+      "phone": "9876543210",
+      "headline": "AI/ML & Android Engineer",
+      "location": "Chennai, India",
+      "skills": ["Kotlin", "Python", "SQL", "Jetpack Compose", "Machine Learning"]
+    },
+    "secondary_isolation_user": {
+      "full_name": "QA Isolation Candidate",
+      "email_prefix": "qa_isolation",
+      "phone": "9123456780"
+    }
+  },
+  "vault_categories": [
+    "Offer Letter",
+    "Payslip",
+    "Experience Letter",
+    "Other Documents"
+  ],
+  "application_statuses": [
+    "Draft",
+    "Missing Information",
+    "Ready for Review",
+    "Awaiting Confirmation",
+    "Submitted",
+    "Submission Failed",
+    "Employer Confirmation Pending"
+  ]
+}

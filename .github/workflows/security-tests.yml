@@ -1,0 +1,58 @@
+name: Security and Vulnerability Testing
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+      - 'app/**'
+      - 'testing/security/**'
+      - '.github/workflows/security-tests.yml'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      target_api_url:
+        description: 'Staging API Base URL (leave blank for static/SAST only)'
+        required: false
+        default: ''
+
+jobs:
+  sast-and-security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-java@v4
+        if: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Bandit & Python Security Test Tools
+        run: pip install bandit pytest requests
+
+      - name: Run Bandit SAST on Python Backend
+        run: bandit -r python_backend ai_service -c testing/security/configurations/bandit.yaml -f json -o testing/security/reports/bandit_report.json || true
+
+      - name: Run Static Secret & Security Tests
+        env:
+          JOBGUARD_API_BASE_URL: ${{ github.event.inputs.target_api_url }}
+        run: |
+          if [ -n "$JOBGUARD_API_BASE_URL" ]; then
+            pytest testing/security/scanners/test_owasp_security.py --junitxml=testing/security/reports/security_junit.xml
+          else
+            pytest testing/security/scanners/test_owasp_security.py -k "test_sec_007" --junitxml=testing/security/reports/security_junit.xml
+          fi
+
+      - name: Upload Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-reports
+          path: testing/security/reports/
+          if-no-files-found: ignore

@@ -1,0 +1,6 @@
+# Bandit configuration for Python AI/backend modules
+exclude_dirs:
+  - testing
+  - __pycache__
+skips:
+  - B101

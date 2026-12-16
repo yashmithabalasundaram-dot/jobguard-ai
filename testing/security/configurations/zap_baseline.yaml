@@ -1,0 +1,23 @@
+# OWASP ZAP Baseline Safe Scan Configuration (Local/Staging Only)
+env:
+  contexts:
+    - name: JobGuard-Local-Web
+      urls:
+        - http://localhost:5173
+        - http://127.0.0.1/jobguard_ai/backend/api
+      excludePaths:
+        - ".*logout.*"
+        - ".*delete.*"
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+  - type: spider
+    parameters:
+      maxDuration: 2
+      maxDepth: 3
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: testing/security/reports
+      reportFile: zap_baseline_report.html

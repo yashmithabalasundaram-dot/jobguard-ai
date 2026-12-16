@@ -1,0 +1,12 @@
+rules:
+  - id: jobguard-no-hardcoded-bearer-secret
+    patterns:
+      - pattern: Bearer ...
+    message: "Do not hardcode Bearer tokens in client code."
+    languages: [kotlin, typescript]
+    severity: ERROR
+  - id: jobguard-php-prepared-statements
+    pattern: $db->query($VAR)
+    message: "Prefer PDO prepared statements over interpolated $db->query()."
+    languages: [php]
+    severity: WARNING

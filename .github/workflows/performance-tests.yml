@@ -1,0 +1,36 @@
+name: Load and Performance Testing
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_api_url:
+        description: 'Staging API Base URL for controlled load test'
+        required: true
+
+jobs:
+  controlled-load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests locust
+
+      - name: Run Controlled Load Benchmark
+        env:
+          JOBGUARD_API_BASE_URL: ${{ github.event.inputs.target_api_url }}
+        run: python testing/performance/scripts/run_perf_benchmark.py
+
+      - name: Upload Performance Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-benchmark-reports
+          path: testing/performance/reports/
+          if-no-files-found: ignore
