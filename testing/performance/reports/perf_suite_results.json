@@ -1,0 +1,106 @@
+{
+  "PERF-001": {
+    "status": "Passed",
+    "actual": "p95=260.5ms (SLA<=500.0ms), avg=171.3ms, rps=51.9, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 171.3,
+      "p50_ms": 187.2,
+      "p95_ms": 260.5,
+      "max_ms": 263.5,
+      "rps": 51.9
+    }
+  },
+  "PERF-002": {
+    "status": "Passed",
+    "actual": "p95=171.3ms (SLA<=400.0ms), avg=110.0ms, rps=78.1, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 110.0,
+      "p50_ms": 107.7,
+      "p95_ms": 171.3,
+      "max_ms": 171.7,
+      "rps": 78.1
+    }
+  },
+  "PERF-003": {
+    "status": "Passed",
+    "actual": "p95=26.0ms (SLA<=300.0ms), avg=13.1ms, rps=458.5, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 13.1,
+      "p50_ms": 12.6,
+      "p95_ms": 26.0,
+      "max_ms": 29.6,
+      "rps": 458.5
+    }
+  },
+  "PERF-004": {
+    "status": "Passed",
+    "actual": "p95=26.7ms (SLA<=250.0ms), avg=12.9ms, rps=326.6, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 12.9,
+      "p50_ms": 11.6,
+      "p95_ms": 26.7,
+      "max_ms": 44.1,
+      "rps": 326.6
+    }
+  },
+  "PERF-005": {
+    "status": "Passed",
+    "actual": "p95=30.4ms (SLA<=200.0ms), avg=15.8ms, rps=441.5, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 15.8,
+      "p50_ms": 12.4,
+      "p95_ms": 30.4,
+      "max_ms": 36.4,
+      "rps": 441.5
+    }
+  },
+  "PERF-006": {
+    "status": "Passed",
+    "actual": "p95=23.7ms (SLA<=250.0ms), avg=14.2ms, rps=399.2, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 14.2,
+      "p50_ms": 13.9,
+      "p95_ms": 23.7,
+      "max_ms": 24.9,
+      "rps": 399.2
+    }
+  },
+  "PERF-007": {
+    "status": "Passed",
+    "actual": "p95=31.1ms (SLA<=250.0ms), avg=13.4ms, rps=420.9, errors=0",
+    "stats": {
+      "count": 30,
+      "errors": 0,
+      "avg_ms": 13.4,
+      "p50_ms": 12.6,
+      "p95_ms": 31.1,
+      "max_ms": 38.3,
+      "rps": 420.9
+    }
+  },
+  "PERF-009": {
+    "status": "Passed",
+    "actual": "p95=105.0ms (SLA<=450.0ms), avg=81.7ms, rps=52.7, errors=0",
+    "stats": {
+      "count": 15,
+      "errors": 0,
+      "avg_ms": 81.7,
+      "p50_ms": 78.4,
+      "p95_ms": 105.0,
+      "max_ms": 105.0,
+      "rps": 52.7
+    }
+  }
+}

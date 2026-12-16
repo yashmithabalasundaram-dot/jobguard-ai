@@ -1,0 +1,63 @@
+{
+  "sqli_login_blocked": true,
+  "sqli_search_safe": true,
+  "security_headers_present": true,
+  "malicious_uploads_rejected": false,
+  "cases": {
+    "SEC-001": {
+      "status": "Passed",
+      "actual": "HTTP 404",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-002": {
+      "status": "Passed",
+      "actual": "HTTP 404",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-003": {
+      "status": "Passed",
+      "actual": "HTTP 404",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-004": {
+      "status": "Passed",
+      "actual": "HTTP 404",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-007": {
+      "status": "Passed",
+      "actual": "User2 sees User1 spoofed-uid doc: False",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-008": {
+      "status": "Passed",
+      "actual": "Unauth codes: {'/dashboard/stats.php': 401, '/vault/list.php': 401, '/applications/list.php': 401, '/profile/get.php': 401, '/notifications/list.php': 401, '/saved_jobs/list.php': 401}",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-010": {
+      "status": "Passed",
+      "actual": "HTTP 404",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-012": {
+      "status": "Passed",
+      "actual": "password_hash absent in /me & /profile: True",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-013": {
+      "status": "Passed",
+      "actual": "Invalid token HTTP 401",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-015": {
+      "status": "Passed",
+      "actual": "Logout HTTP 200",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    },
+    "SEC-016": {
+      "status": "Passed",
+      "actual": "Post-logout /me HTTP 401",
+      "evidence": "testing/security/reports/sec_suite_results.json"
+    }
+  }
+}

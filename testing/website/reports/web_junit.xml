@@ -1,12 +1,12 @@
-<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="3.869239">
-<testsuite name="jobguard_web.spec.ts" timestamp="2026-12-16T04:03:51.308Z" hostname="" tests="4" failures="0" skipped="0" time="2.17" errors="0">
-<testcase name="JobGuard AI Website E2E Suite › WEB-001: Unauthenticated user redirects to /login" classname="jobguard_web.spec.ts" time="0.44">
+<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="5.737179">
+<testsuite name="jobguard_web.spec.ts" timestamp="2026-12-16T05:55:01.507Z" hostname="" tests="4" failures="0" skipped="0" time="3.955" errors="0">
+<testcase name="JobGuard AI Website E2E Suite › WEB-001: Unauthenticated user redirects to /login" classname="jobguard_web.spec.ts" time="0.884">
 </testcase>
-<testcase name="JobGuard AI Website E2E Suite › WEB-002: Login page renders form inputs cleanly" classname="jobguard_web.spec.ts" time="0.396">
+<testcase name="JobGuard AI Website E2E Suite › WEB-002: Login page renders form inputs cleanly" classname="jobguard_web.spec.ts" time="0.577">
 </testcase>
-<testcase name="JobGuard AI Website E2E Suite › WEB-003: Register page renders all required registration fields" classname="jobguard_web.spec.ts" time="0.349">
+<testcase name="JobGuard AI Website E2E Suite › WEB-003: Register page renders all required registration fields" classname="jobguard_web.spec.ts" time="0.587">
 </testcase>
-<testcase name="JobGuard AI Website E2E Suite › WEB-004: Register, Login, Dashboard, Search, Vault, Tracker &amp; Profile E2E flow" classname="jobguard_web.spec.ts" time="0.985">
+<testcase name="JobGuard AI Website E2E Suite › WEB-004: Register, Login, Dashboard, Search, Vault, Tracker &amp; Profile E2E flow" classname="jobguard_web.spec.ts" time="1.907">
 </testcase>
 </testsuite>
 </testsuites>
